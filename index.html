@@ -1070,6 +1070,562 @@ h1.editable-title:focus {
 .backup-cancel-btn:active {
   transform: scale(0.96);
 }
+
+/* 목표 달성 · 예상 벌금 (제자반 경건생활 기준표) */
+.goal-sheet {
+  margin-top: 12px;
+  background: var(--sheet);
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  padding: 12px;
+}
+
+.goal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.goal-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.goal-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.goal-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border: 1.5px solid var(--sky);
+  border-radius: 999px;
+  background: var(--sky-soft);
+  color: var(--sky);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.goal-badge.is-all {
+  border-color: var(--o-color);
+  background: var(--o-soft);
+  color: var(--o-color);
+}
+
+.goal-rules-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  border: 1.5px solid var(--divider);
+  background: var(--sheet);
+  color: var(--ink-muted);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+.goal-rules-btn .glyph {
+  width: 13px;
+  height: 13px;
+  transition: transform 0.15s ease;
+}
+
+.goal-rules-btn.open {
+  border-color: var(--sky);
+  background: var(--sky-soft);
+  color: var(--sky);
+}
+
+.goal-rules-btn.open .glyph {
+  transform: rotate(180deg);
+}
+
+.goal-role-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.goal-role-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  margin-right: 1px;
+  white-space: nowrap;
+}
+
+.goal-role-chip {
+  appearance: none;
+  border: 1.5px solid var(--divider);
+  background: var(--sheet);
+  color: var(--ink-muted);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.1s, background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.goal-role-chip:active {
+  transform: scale(0.96);
+}
+
+.goal-role-chip.active {
+  border-color: var(--sky);
+  background: var(--sky-soft);
+  color: var(--sky);
+  font-weight: 700;
+}
+
+.goal-list {
+  margin-top: 10px;
+  border-top: 1.2px solid var(--divider);
+}
+
+.goal-row {
+  padding: 8px 0 7px;
+  border-bottom: 1px dashed var(--divider);
+}
+
+.goal-row:last-child {
+  border-bottom: none;
+  padding-bottom: 3px;
+}
+
+.goal-main {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 28px;
+}
+
+.goal-name {
+  flex: 0 0 auto;
+  min-width: 48px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.goal-row.is-done .goal-name {
+  color: var(--o-color);
+}
+
+.goal-bar {
+  flex: 1 1 auto;
+  display: flex;
+  gap: 3px;
+  min-width: 24px;
+  max-width: 96px;
+}
+
+.goal-cell {
+  flex: 1 1 0;
+  max-width: 18px;
+  height: 13px;
+  border: 1.5px solid var(--border);
+  border-radius: 4px;
+  background: var(--sheet);
+}
+
+.goal-cell.on {
+  background: var(--o-soft);
+  border-color: var(--o-color);
+}
+
+.goal-row.is-done .goal-cell.on {
+  background: var(--o-color);
+}
+
+.goal-count {
+  flex: 0 0 auto;
+  min-width: 36px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.goal-status {
+  flex: 1 1 auto;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  line-height: 1.2;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.goal-left {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.goal-fine {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--x-color);
+}
+
+.goal-done {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--o-soft);
+  color: var(--o-color);
+  border: 1.5px solid var(--o-color);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.goal-sub {
+  margin: 3px 0 0 55px;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--ink-muted);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.goal-sub-o {
+  color: var(--o-color);
+  font-weight: 700;
+}
+
+.goal-sub-x {
+  color: var(--x-color);
+  font-weight: 700;
+}
+
+.goal-extra {
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1.2px solid var(--divider);
+}
+
+.goal-extra-title {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.goal-extra-title span {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+.goal-extra-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 7px;
+}
+
+.goal-chip {
+  appearance: none;
+  border: 1.5px solid var(--divider);
+  background: var(--sheet);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  min-height: 44px;
+  padding: 0 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.1s, background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.goal-chip:active {
+  transform: scale(0.96);
+}
+
+.goal-chip.on {
+  border-color: var(--x-color);
+  background: var(--x-soft);
+  color: var(--x-color);
+  font-weight: 700;
+}
+
+.goal-chip.is-auto {
+  border-style: dashed;
+}
+
+.goal-hint {
+  margin-top: 7px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--x-color);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.goal-hint[hidden] {
+  display: none;
+}
+
+.goal-memory-note {
+  margin-top: 6px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--ink-muted);
+}
+
+.goal-memory-note b {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.goal-total {
+  appearance: none;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  background: var(--sheet);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.goal-total:active {
+  transform: scale(0.99);
+}
+
+.goal-total-label {
+  min-width: 0;
+}
+
+.goal-total.has-fine .goal-total-label {
+  color: var(--x-color);
+}
+
+.goal-total.is-zero {
+  border-color: var(--o-color);
+  background: var(--o-soft);
+}
+
+.goal-total.is-zero .goal-total-label {
+  color: var(--o-color);
+}
+
+.goal-total-more {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.goal-total.is-zero .goal-total-more {
+  color: var(--o-color);
+}
+
+.goal-total-more .glyph {
+  width: 13px;
+  height: 13px;
+  transition: transform 0.15s ease;
+}
+
+.goal-total.open .goal-total-more .glyph {
+  transform: rotate(180deg);
+}
+
+.goal-breakdown {
+  margin-top: 8px;
+  border: 1.5px dashed var(--divider);
+  border-radius: 12px;
+  padding: 6px 10px;
+  background: var(--sheet);
+}
+
+.goal-breakdown[hidden] {
+  display: none;
+}
+
+.goal-bd-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 0;
+  font-size: 13px;
+  border-bottom: 1px dashed var(--divider);
+}
+
+.goal-bd-row:last-child {
+  border-bottom: none;
+}
+
+.goal-bd-label {
+  min-width: 0;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.goal-bd-note {
+  display: block;
+  margin-top: 1px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+.goal-bd-amt {
+  flex: 0 0 auto;
+  color: var(--x-color);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.goal-bd-total {
+  border-bottom: none;
+}
+
+.goal-bd-total .goal-bd-label {
+  font-weight: 700;
+}
+
+.goal-bd-empty {
+  padding: 6px 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--o-color);
+  line-height: 1.4;
+}
+
+.goal-rules {
+  margin-top: 10px;
+}
+
+.goal-rules[hidden] {
+  display: none;
+}
+
+.goal-rules-box {
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.goal-rules table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.goal-rules th,
+.goal-rules td {
+  padding: 6px 8px;
+  text-align: left;
+  vertical-align: top;
+  font-size: 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+
+.goal-rules thead th {
+  background: var(--sky-soft);
+  color: var(--sky);
+  font-weight: 700;
+  border-bottom: 1.5px solid var(--border);
+}
+
+.goal-rules tbody td:first-child {
+  width: 37%;
+  border-right: 1.2px solid var(--divider);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.goal-rules tbody td:last-child {
+  color: var(--ink);
+}
+
+.goal-rules tbody tr + tr td {
+  border-top: 1px solid var(--divider);
+}
+
+.goal-rule-step {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.goal-rules-notes {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ink-muted);
+}
+
+.goal-rules-notes li {
+  position: relative;
+  padding-left: 10px;
+}
+
+.goal-rules-notes li::before {
+  content: '·';
+  position: absolute;
+  left: 2px;
+  top: 0;
+  color: var(--sky);
+  font-weight: 700;
+}
+
+
 </style>
 </head>
 <body>
@@ -1172,6 +1728,69 @@ h1.editable-title:focus {
     </div>
 
     <div class="attend-block" id="attendBlock" aria-label="주중 모임 참석"></div>
+  </section>
+
+  <section class="goal-sheet" id="goalSheet" aria-label="목표 달성과 예상 벌금">
+    <div class="goal-header">
+      <div class="goal-title-wrap">
+        <span class="goal-title">목표 달성</span>
+        <span class="goal-badge" id="goalBadge">0 / 5 달성</span>
+      </div>
+      <button type="button" class="goal-rules-btn" id="goalRulesBtn" aria-expanded="false" aria-controls="goalRules">
+        <span>벌금 규칙</span>
+        <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+      </button>
+    </div>
+    <div class="goal-role-row" role="group" aria-label="내 직책 선택">
+      <span class="goal-role-label">내 직책</span>
+      <button type="button" class="goal-role-chip" data-role="leader" aria-pressed="false">임원 · 구역장 · 부구역장</button>
+      <button type="button" class="goal-role-chip" data-role="member" aria-pressed="true">제자반</button>
+    </div>
+    <div class="goal-list" id="goalList"></div>
+    <div class="goal-extra">
+      <div class="goal-extra-title">추가 확인 <span>해당하면 눌러요</span></div>
+      <div class="goal-extra-chips" id="goalExtraChips" role="group" aria-label="추가 벌금 확인">
+        <button type="button" class="goal-chip" data-fine="wed" aria-pressed="false" aria-label="수요예배 근무 외 결석 10,000원">수요예배 근무 외 결석</button>
+        <button type="button" class="goal-chip" data-fine="youth2_am" aria-pressed="false" aria-label="2청자리 오전 근무 외 결석 5,000원">2청자리 오전</button>
+        <button type="button" class="goal-chip" data-fine="youth2_pm" aria-pressed="false" aria-label="2청자리 오후 근무 외 결석 5,000원">2청자리 오후</button>
+        <button type="button" class="goal-chip" data-fine="disciple_nomsg" aria-pressed="false" aria-label="제자반 연락 없이 결석 30,000원">제자반 무단결석</button>
+        <button type="button" class="goal-chip" data-fine="prayer2" aria-pressed="false" aria-label="2청 기도회 불참 10,000원">2청 기도회 불참</button>
+      </div>
+      <div class="goal-hint" id="goalHint" hidden></div>
+      <div class="goal-memory-note" id="goalMemoryNote">말씀 암송은 위 종합의 <b>말씀암송</b> 체크로 계산해요 (미체크 3,000원)</div>
+    </div>
+    <button type="button" class="goal-total" id="goalTotal" aria-expanded="false" aria-controls="goalBreakdown">
+      <span class="goal-total-label" id="goalTotalLabel">예상 벌금 0원</span>
+      <span class="goal-total-more"><span>내역</span><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+    </button>
+    <div class="goal-breakdown" id="goalBreakdown" hidden></div>
+    <div class="goal-rules" id="goalRules" hidden>
+      <div class="goal-rules-box">
+        <table>
+          <thead>
+            <tr><th scope="col">항목</th><th scope="col">벌금 기준</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>말씀 5장 읽기<br>(주 4회)</td><td><span class="goal-rule-step">0회 4,000</span> · <span class="goal-rule-step">1회 3,000</span> · <span class="goal-rule-step">2회 2,000</span> · <span class="goal-rule-step">3회 1,000원</span></td></tr>
+            <tr><td>큐티<br>(주 4회)</td><td><span class="goal-rule-step">0회 4,000</span> · <span class="goal-rule-step">1회 3,000</span> · <span class="goal-rule-step">2회 2,000</span> · <span class="goal-rule-step">3회 1,000원</span></td></tr>
+            <tr><td>감사 제목<br>(오전·오후 5개씩, 각 주 4회)</td><td><span class="goal-rule-step">0회 4,000</span> · <span class="goal-rule-step">1회 3,000</span> · <span class="goal-rule-step">2회 2,000</span> · <span class="goal-rule-step">3회 1,000원</span><br>(오전·오후 중 적은 횟수 기준)</td></tr>
+            <tr><td>잠언 1장 읽기<br>(주 3회)</td><td><span class="goal-rule-step">0회 1,500</span> · <span class="goal-rule-step">1회 1,000</span> · <span class="goal-rule-step">2회 500원</span></td></tr>
+            <tr><td>말씀 암송<br>(제자반 때 검사)</td><td>암송 X 3,000원</td></tr>
+            <tr><td>새벽기도<br>(주 3회)</td><td>금요일 불참 — <span class="goal-rule-step">임원·구역장·부구역장</span> <span class="goal-rule-step">30,000원</span> / <span class="goal-rule-step">제자반 5,000원</span><br>다른 요일 <span class="goal-rule-step">0회 10,000</span> · <span class="goal-rule-step">1회 5,000원</span></td></tr>
+            <tr><td>수요예배 참석</td><td><span class="goal-rule-step">근무 외 결석 10,000원</span> (사유에 '근무'가 있으면 0원)</td></tr>
+            <tr><td>2청자리 착석</td><td>근무 외 결석 — <span class="goal-rule-step">오전 5,000</span> · <span class="goal-rule-step">오후 5,000원</span></td></tr>
+            <tr><td>제자반 참석<br>(매주 토요일 6~7시)</td><td>연락 없이 결석 30,000원</td></tr>
+            <tr><td>2청 기도회</td><td>불참 10,000원</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="goal-rules-notes">
+        <li>모든 공예배 필참 (주일 오전/오후 예배, 수요예배, 금새기)</li>
+        <li>제자반 결석 시 목사님께 연락 필수</li>
+        <li>매주 감사 헌금 (금액 자유)</li>
+        <li>십일조 필수!!</li>
+      </ul>
+    </div>
   </section>
 
   <div class="actions-bar">
@@ -1722,6 +2341,7 @@ h1.editable-title:focus {
           // 해제할 때도 'N'을 남겨서 예전 체크 기록으로 되살아나지 않게 한다.
           localStorage.setItem(attendKey(weekKey, item.key), next || 'N');
           renderAttend(weekKey);
+          renderGoals(weekKey);
         });
         btns.appendChild(btn);
       });
@@ -1745,6 +2365,7 @@ h1.editable-title:focus {
         if (input.value) localStorage.setItem(rk, input.value);
         else localStorage.removeItem(rk);
         updateLabelReason(input.value);
+        renderGoals(weekKey);
       });
       reasonWrap.appendChild(input);
       row.appendChild(reasonWrap);
@@ -1787,6 +2408,7 @@ h1.editable-title:focus {
           btn.setAttribute('aria-pressed', now ? 'true' : 'false');
           row.classList.toggle('is-all-clear', isDayAllClear(weekKey, day.key));
           renderCounts(weekKey);
+          renderGoals(weekKey);
         });
         grid.appendChild(btn);
       });
@@ -1806,10 +2428,12 @@ h1.editable-title:focus {
         const now = toggleKey(k);
         btn.classList.toggle('checked', now);
         btn.setAttribute('aria-pressed', now ? 'true' : 'false');
+        renderGoals(weekKey);
       });
       extraRow2.appendChild(btn);
     });
 
+    renderGoals(weekKey);
     renderCounts(weekKey);
     if (monthDrawer.classList.contains('open')) {
       renderMonthStats();
@@ -2324,6 +2948,273 @@ h1.editable-title:focus {
     styleDrawer.classList.toggle('open', willOpen);
     styleToggle.classList.toggle('active', willOpen);
     styleToggle.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+  });
+
+  // --- 목표 달성 · 예상 벌금 계산 (제자반 경건생활 기준표) ---
+  const GOAL_ROLE_KEY = 'devotion_role';
+  const GOAL_WORD_FINE = [4000, 3000, 2000, 1000];
+  const GOAL_PROVERBS_FINE = [1500, 1000, 500];
+  const GOAL_DAWN_OTHER_FINE = [10000, 5000];
+  const GOAL_FRIDAY_FINE = { leader: 30000, member: 5000 };
+  const goalSheet = document.getElementById('goalSheet');
+  const goalBadge = document.getElementById('goalBadge');
+  const goalList = document.getElementById('goalList');
+  const goalRulesBtn = document.getElementById('goalRulesBtn');
+  const goalRules = document.getElementById('goalRules');
+  const goalExtraChips = document.getElementById('goalExtraChips');
+  const goalHint = document.getElementById('goalHint');
+  const goalTotal = document.getElementById('goalTotal');
+  const goalTotalLabel = document.getElementById('goalTotalLabel');
+  const goalBreakdown = document.getElementById('goalBreakdown');
+
+  function goalStepFine(n, table) {
+    return n >= table.length ? 0 : table[n];
+  }
+
+  function goalWon(n) {
+    return n.toLocaleString('ko-KR') + '원';
+  }
+
+  function getGoalRole() {
+    return localStorage.getItem(GOAL_ROLE_KEY) === 'leader' ? 'leader' : 'member';
+  }
+
+  // 금요새기: 종합의 O/X가 먼저, 없으면 주간 표의 금요일 새벽기도 체크를 참석으로 본다.
+  function getFridayState(weekKey) {
+    const att = getAttend(weekKey, ATTEND_ITEMS[0]);
+    if (att === 'O' || att === 'X') return att;
+    if (localStorage.getItem(attendKey(weekKey, 'friday')) === null
+        && isChecked(storageKey(weekKey, 'fri_dawn'))) return 'O';
+    return '';
+  }
+
+  function computeGoals(weekKey) {
+    const role = getGoalRole();
+    const c = { word: 0, qt: 0, proverbs: 0, thanksAm: 0, thanksPm: 0, dawnOther: 0 };
+    DAYS.forEach(function(day) {
+      if (isChecked(storageKey(weekKey, day.key + '_word'))) c.word++;
+      if (isChecked(storageKey(weekKey, day.key + '_qt'))) c.qt++;
+      if (isChecked(storageKey(weekKey, day.key + '_proverbs'))) c.proverbs++;
+      if (isChecked(storageKey(weekKey, day.key + '_thanks_am'))) c.thanksAm++;
+      if (isChecked(storageKey(weekKey, day.key + '_thanks_pm'))) c.thanksPm++;
+      if (day.key !== 'fri' && isChecked(storageKey(weekKey, day.key + '_dawn'))) c.dawnOther++;
+    });
+    const thanksMin = Math.min(c.thanksAm, c.thanksPm);
+    const fridayState = getFridayState(weekKey);
+
+    const fineWord = goalStepFine(c.word, GOAL_WORD_FINE);
+    const fineQt = goalStepFine(c.qt, GOAL_WORD_FINE);
+    const fineThanks = goalStepFine(thanksMin, GOAL_WORD_FINE);
+    const fineProverbs = goalStepFine(c.proverbs, GOAL_PROVERBS_FINE);
+    const fineFriday = fridayState === 'X' ? GOAL_FRIDAY_FINE[role] : 0;
+    const fineDawnOther = goalStepFine(c.dawnOther, GOAL_DAWN_OTHER_FINE);
+    const fineDawn = fineFriday + fineDawnOther;
+    const memoryDone = isChecked(storageKey(weekKey, 'extra_memory'));
+    const fineMemory = memoryDone ? 0 : 3000;
+
+    const wedAttend = getAttend(weekKey, ATTEND_ITEMS[1]);
+    const wedReason = (localStorage.getItem(attendReasonKey(weekKey, 'wed')) || '').trim();
+    const wedWork = wedReason.indexOf('근무') !== -1;
+    const wedToggle = isChecked(storageKey(weekKey, 'fine_wed'));
+    const wedAuto = wedAttend === 'X' && !wedWork;
+    const wedOn = wedToggle || wedAuto;
+    const fineWed = wedOn ? 10000 : 0;
+
+    const youth2Am = isChecked(storageKey(weekKey, 'fine_youth2_am'));
+    const youth2Pm = isChecked(storageKey(weekKey, 'fine_youth2_pm'));
+    const fineYouth2Am = youth2Am ? 5000 : 0;
+    const fineYouth2Pm = youth2Pm ? 5000 : 0;
+    const discipleNomsg = isChecked(storageKey(weekKey, 'fine_disciple_nomsg'));
+    const fineDisciple = discipleNomsg ? 30000 : 0;
+    const prayer2Off = isChecked(storageKey(weekKey, 'fine_prayer2'));
+    const finePrayer2 = prayer2Off ? 10000 : 0;
+
+    const dWord = c.word >= 4;
+    const dQt = c.qt >= 4;
+    const dThanks = thanksMin >= 4;
+    const dProverbs = c.proverbs >= 3;
+    const dDawn = fridayState === 'O' && c.dawnOther >= 2;
+    const achieved = [dWord, dQt, dThanks, dProverbs, dDawn].filter(Boolean).length;
+
+    // 진행 막대 5줄 (달성하면 민트/체크, 미달이면 남은 횟수와 예상 벌금)
+    const rows = [
+      { id: 'word', name: '말씀', count: c.word, target: 4, done: dWord, fine: fineWord,
+        left: dWord ? '' : (4 - c.word) + '회 남음', sub: '' },
+      { id: 'qt', name: '큐티', count: c.qt, target: 4, done: dQt, fine: fineQt,
+        left: dQt ? '' : (4 - c.qt) + '회 남음', sub: '' },
+      { id: 'thanks', name: '감사', count: thanksMin, target: 4, done: dThanks, fine: fineThanks,
+        left: dThanks ? '' : (4 - thanksMin) + '회 남음',
+        sub: '오전 ' + c.thanksAm + '/4 · 오후 ' + c.thanksPm + '/4 <span class="goal-sub-note">(오전·오후 중 적은 횟수 기준)</span>' },
+      { id: 'proverbs', name: '잠언', count: c.proverbs, target: 3, done: dProverbs, fine: fineProverbs,
+        left: dProverbs ? '' : (3 - c.proverbs) + '회 남음', sub: '' },
+      { id: 'dawn', name: '새벽기도', count: c.dawnOther, target: 2, done: dDawn, fine: fineDawn,
+        left: dDawn ? '' : (c.dawnOther < 2 ? (2 - c.dawnOther) + '회 남음'
+          : (fridayState === 'X' ? '금새기 불참' : '금새기 확인')),
+        sub: fridayState === 'O'
+          ? '<span class="goal-sub-o">금새기 O</span> · 참석'
+          : (fridayState === 'X'
+            ? '<span class="goal-sub-x">금새기 X</span> · 불참 '
+              + (role === 'leader' ? '임원·구역장·부구역장 ' : '제자반 ') + goalWon(fineFriday)
+            : '금새기 O/X 아직 확인 안 함') }
+    ];
+
+    const breakdown = [];
+    if (fineWord) breakdown.push({ label: '말씀 5장 읽기', note: c.word + '회 / 목표 4회', amount: fineWord });
+    if (fineQt) breakdown.push({ label: '큐티', note: c.qt + '회 / 목표 4회', amount: fineQt });
+    if (fineThanks) breakdown.push({ label: '감사 제목', note: '오전 ' + c.thanksAm + '/4 · 오후 ' + c.thanksPm + '/4 (오전·오후 중 적은 횟수 기준)', amount: fineThanks });
+    if (fineProverbs) breakdown.push({ label: '잠언 1장 읽기', note: c.proverbs + '회 / 목표 3회', amount: fineProverbs });
+    if (fineFriday) breakdown.push({ label: '새벽기도 · 금요새기 불참', note: role === 'leader' ? '임원 · 구역장 · 부구역장' : '제자반', amount: fineFriday });
+    if (fineDawnOther) breakdown.push({ label: '새벽기도 · 다른 요일', note: c.dawnOther + '회 / 목표 2회', amount: fineDawnOther });
+    if (fineMemory) breakdown.push({ label: '말씀 암송', note: '아직 체크 안 함 · 종합의 말씀암송', amount: fineMemory });
+    if (fineWed) breakdown.push({ label: '수요예배 근무 외 결석', note: (wedAuto && !wedToggle) ? "불참 사유에 '근무' 없음" : '', amount: fineWed });
+    if (fineYouth2Am) breakdown.push({ label: '2청자리 근무 외 결석 · 오전', note: '', amount: fineYouth2Am });
+    if (fineYouth2Pm) breakdown.push({ label: '2청자리 근무 외 결석 · 오후', note: '', amount: fineYouth2Pm });
+    if (fineDisciple) breakdown.push({ label: '제자반 연락 없이 결석', note: '', amount: fineDisciple });
+    if (finePrayer2) breakdown.push({ label: '2청 기도회 불참', note: '', amount: finePrayer2 });
+
+    let total = 0;
+    breakdown.forEach(function(x) { total += x.amount; });
+
+    return {
+      role: role, c: c, fridayState: fridayState, wedAttend: wedAttend, wedWork: wedWork,
+      wedToggle: wedToggle, wedAuto: wedAuto, wedOn: wedOn, memoryDone: memoryDone,
+      rows: rows, breakdown: breakdown, total: total, achieved: achieved,
+      allDone: achieved === 5, pendingFriday: fridayState === '' && c.dawnOther >= 2
+    };
+  }
+
+  function renderGoalRows(g) {
+    goalList.innerHTML = g.rows.map(function(r) {
+      const shown = Math.min(r.count, r.target);
+      let cells = '';
+      for (let i = 0; i < r.target; i++) {
+        cells += '<span class="goal-cell' + (i < shown ? ' on' : '') + '"></span>';
+      }
+      const countText = shown + '/' + r.target;
+      const status = r.done
+        ? '<span class="goal-done">✓ 달성</span>'
+        : '<span class="goal-left">' + r.left + '</span>'
+          + (r.fine > 0 ? '<span class="goal-fine">' + goalWon(r.fine) + '</span>' : '');
+      return '<div class="goal-row' + (r.done ? ' is-done' : '') + '" data-goal="' + r.id + '">'
+        + '<div class="goal-main">'
+        + '<span class="goal-name">' + r.name + '</span>'
+        + '<span class="goal-bar" aria-hidden="true">' + cells + '</span>'
+        + '<span class="goal-count">' + countText + '</span>'
+        + '<span class="goal-status">' + status + '</span>'
+        + '</div>'
+        + (r.sub ? '<div class="goal-sub">' + r.sub + '</div>' : '')
+        + '</div>';
+    }).join('');
+  }
+
+  function renderGoalBreakdown(g) {
+    if (!g.breakdown.length) {
+      const msg = g.allDone
+        ? '✓ 모든 목표를 달성했어요. 예상 벌금이 없어요!'
+        : (g.pendingFriday
+          ? '예상 벌금은 없어요. 금새기 O/X를 확인하면 5/5 달성!'
+          : '지금 계산된 벌금은 없어요.');
+      goalBreakdown.innerHTML = '<div class="goal-bd-empty">' + msg + '</div>';
+      return;
+    }
+    let html = g.breakdown.map(function(x) {
+      return '<div class="goal-bd-row">'
+        + '<span class="goal-bd-label">' + x.label
+        + (x.note ? '<span class="goal-bd-note">' + x.note + '</span>' : '')
+        + '</span>'
+        + '<span class="goal-bd-amt">' + goalWon(x.amount) + '</span>'
+        + '</div>';
+    }).join('');
+    html += '<div class="goal-bd-row goal-bd-total"><span class="goal-bd-label">합계</span>'
+      + '<span class="goal-bd-amt">' + goalWon(g.total) + '</span></div>';
+    goalBreakdown.innerHTML = html;
+  }
+
+  function renderGoals(weekKeyArg) {
+    const weekKey = weekKeyArg || fmtKey(activeMonday);
+    const g = computeGoals(weekKey);
+
+    document.querySelectorAll('#goalSheet .goal-role-chip').forEach(function(btn) {
+      const on = btn.dataset.role === g.role;
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+
+    goalBadge.textContent = g.achieved + ' / 5 달성';
+    goalBadge.classList.toggle('is-all', g.allDone);
+
+    renderGoalRows(g);
+
+    const chipState = {
+      wed: g.wedOn,
+      youth2_am: isChecked(storageKey(weekKey, 'fine_youth2_am')),
+      youth2_pm: isChecked(storageKey(weekKey, 'fine_youth2_pm')),
+      disciple_nomsg: isChecked(storageKey(weekKey, 'fine_disciple_nomsg')),
+      prayer2: isChecked(storageKey(weekKey, 'fine_prayer2'))
+    };
+    goalExtraChips.querySelectorAll('.goal-chip').forEach(function(btn) {
+      const on = !!chipState[btn.dataset.fine];
+      btn.classList.toggle('on', on);
+      btn.classList.toggle('is-auto', btn.dataset.fine === 'wed' && g.wedAuto && !g.wedToggle);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+
+    let hint = '';
+    if (g.wedAuto && !g.wedToggle) hint = "수요예배 불참 사유에 '근무'가 없어 10,000원이 계산돼요 · 사유에 '근무'를 적으면 빠져요";
+    else if (g.wedAttend === 'X' && g.wedWork && !g.wedToggle) hint = "수요예배는 사유에 '근무'가 있어 벌금에서 빠졌어요";
+    goalHint.textContent = hint;
+    goalHint.hidden = !hint;
+
+    goalTotalLabel.textContent = g.total === 0
+      ? ('예상 벌금 0원' + (g.allDone ? ' (달성 완료!)' : ''))
+      : ('예상 벌금 ' + goalWon(g.total));
+    goalTotal.classList.toggle('is-zero', g.total === 0);
+    goalTotal.classList.toggle('has-fine', g.total > 0);
+
+    renderGoalBreakdown(g);
+    return g;
+  }
+
+  document.querySelectorAll('#goalSheet .goal-role-chip').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      localStorage.setItem(GOAL_ROLE_KEY, btn.dataset.role === 'leader' ? 'leader' : 'member');
+      renderGoals();
+    });
+  });
+
+  goalExtraChips.addEventListener('click', function(e) {
+    const btn = e.target && e.target.closest ? e.target.closest('.goal-chip') : null;
+    if (!btn) return;
+    const weekKey = fmtKey(activeMonday);
+    const fineKey = btn.dataset.fine;
+    if (fineKey === 'wed') {
+      const g = computeGoals(weekKey);
+      if (g.wedAuto && !g.wedToggle) {
+        // 종합의 수요예배 X 사유로 이미 계산 중 → 사유 칸에 '근무'를 적도록 안내한다.
+        const input = document.querySelector('#attendBlock .attend-row[data-attend="wed"] .attend-reason-input');
+        if (input) {
+          input.scrollIntoView({ block: 'center', behavior: 'smooth' });
+          input.focus();
+        }
+        return;
+      }
+    }
+    toggleKey(storageKey(weekKey, 'fine_' + fineKey));
+    renderGoals(weekKey);
+  });
+
+  goalRulesBtn.addEventListener('click', function() {
+    const willOpen = goalRules.hidden;
+    goalRules.hidden = !willOpen;
+    goalRulesBtn.classList.toggle('open', willOpen);
+    goalRulesBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+  });
+
+  goalTotal.addEventListener('click', function() {
+    const willOpen = goalBreakdown.hidden;
+    goalBreakdown.hidden = !willOpen;
+    goalTotal.classList.toggle('open', willOpen);
+    goalTotal.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
   });
 
   // --- 기록 백업 · 불러오기 (JSON) ---
