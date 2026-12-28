@@ -201,103 +201,6 @@ h1.editable-title:focus {
 .month-drawer.open {
   display: block;
 }
-
-.month-drawer-title {
-  font-family: inherit;
-  font-size: 16px;
-  color: var(--ink);
-  margin-bottom: 10px;
-}
-
-.month-stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px 4px;
-}
-
-.month-stats .count-chip {
-  text-align: center;
-}
-
-/* 미리보기 영역 */
-.preview-block {
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px dashed var(--divider);
-}
-
-.grass-week-head {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 5px;
-  margin-bottom: 4px;
-}
-
-.grass-week-head span {
-  text-align: center;
-  font-size: 10.5px;
-  font-weight: 600;
-  color: var(--ink-muted);
-}
-
-.grass-grid {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 5px;
-}
-
-.grass-cell {
-  aspect-ratio: 1 / 1;
-  border-radius: 6px;
-  background: var(--ground);
-  border: 1px solid var(--divider);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 9.5px;
-  font-weight: 600;
-  color: var(--ink-muted);
-  opacity: 0.7;
-}
-
-.grass-cell.blank {
-  background: transparent;
-  border: none;
-}
-
-.grass-cell.lv1 {
-  background: var(--sky-soft);
-  border-color: var(--sky-soft);
-  color: var(--sky);
-  opacity: 1;
-}
-
-.grass-cell.lv2 {
-  background: #B9E3FA;
-  border-color: #B9E3FA;
-  color: #1B5F86;
-  opacity: 1;
-}
-
-.grass-cell.lv3 {
-  background: #6FC4F4;
-  border-color: #6FC4F4;
-  color: #FFFFFF;
-  opacity: 1;
-}
-
-.grass-cell.lv4 {
-  background: var(--sky);
-  border-color: var(--sky);
-  color: #FFFFFF;
-  opacity: 1;
-}
-
-.grass-cell.today {
-  outline: 2px solid var(--ink);
-  outline-offset: 1px;
-}
-
 /* Top Table */
 .sheet {
   background: var(--sheet);
@@ -1841,63 +1744,110 @@ h1.editable-title:focus {
 }
 
 .goal-rules-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rule-card {
   border: 1.5px solid var(--border);
-  border-radius: 12px;
+  border-radius: 14px;
+  background: var(--sheet);
   overflow: hidden;
 }
 
-.goal-rules table {
-  width: 100%;
-  border-collapse: collapse;
-  table-layout: fixed;
-}
-
-.goal-rules th,
-.goal-rules td {
-  padding: 6px 8px;
-  text-align: left;
-  vertical-align: top;
-  font-size: 12px;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-  word-break: keep-all;
-}
-
-.goal-rules thead th {
+.rule-card-head {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 10px 14px;
   background: var(--sky-soft);
-  color: var(--sky);
-  font-weight: 700;
-  border-bottom: 1.5px solid var(--border);
-}
-
-.goal-rules tbody td:first-child {
-  width: 37%;
-  border-right: 1.2px solid var(--divider);
+  border-bottom: 1.2px solid var(--divider);
+  font-size: 13.5px;
   font-weight: 700;
   color: var(--ink);
 }
 
-.goal-rules tbody td:last-child {
-  color: var(--ink);
+.rule-card-head span {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-muted);
 }
 
-.goal-rules tbody tr + tr td {
+.rule-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+}
+
+.rule-row + .rule-row {
   border-top: 1px solid var(--divider);
 }
 
-.goal-rule-step {
-  display: inline-block;
+.rule-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rule-name {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.3;
+  word-break: keep-all;
+}
+
+.rule-note {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  line-height: 1.35;
+  word-break: keep-all;
+}
+
+.rule-val {
+  flex: 0 0 auto;
+  max-width: 62%;
+  text-align: right;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.45;
+  word-break: keep-all;
+}
+
+.rule-val b {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.rule-amt {
+  font-weight: 700;
+  font-size: 13.5px;
+  color: var(--goal-red-ink);
   white-space: nowrap;
+}
+
+.rule-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .goal-rules-notes {
   list-style: none;
-  margin: 8px 0 0;
-  padding: 0;
+  margin: 0;
+  padding: 0 2px;
   display: flex;
   flex-direction: column;
   gap: 3px;
-  font-size: 12px;
+  font-size: 11.5px;
   line-height: 1.4;
   color: var(--ink-muted);
 }
@@ -2108,8 +2058,9 @@ h1.editable-title:focus {
   color: var(--divider);
 }
 
-/* 항목명 · 부제 · 숫자 · 칩 · 범례 · 팁은 읽기 쉬운 고딕체로 —
-   큰제목·중제목(경건생활 · 이번 주 목표 · 벌금 · 종합 · 요일 월~주일)만 둥근 글씨체(--app-font) 그대로 */
+/* 항목명 · 부제 · 범례 · 안내문 · 팁은 읽기 쉬운 고딕체로 —
+   큰제목·중제목(경건생활 · 이번 주 목표 · 벌금 · 종합 · 요일 월~주일)과
+   하늘색·강조색 글자/숫자·날짜는 둥근 꾸미기 글씨체(--app-font) 그대로 */
 :root {
   --item-font: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
 }
@@ -2117,45 +2068,65 @@ h1.editable-title:focus {
 .item-label,
 .count-chip,
 .attend-label-name,
-.goal-badge,
-.goal-rules-btn,
-.goal-step-tag,
 .goal-step-name,
-.goal-step-val,
-.goal-pct,
 .goal-all-count,
-.goal-all-msg,
 .goal-role-label,
 .goal-role-label span,
-.goal-role-chip,
 .goal-legend,
 .goal-name,
 .goal-count,
 .goal-left,
-.goal-fine,
-.goal-done,
 .goal-sub,
 .goal-more,
 .goal-extra-title,
 .goal-extra-title span,
-.goal-chip,
-.goal-hint,
 .goal-memory-note,
-.goal-total-label,
-.goal-total-more,
 .goal-bd-label,
 .goal-bd-note,
-.goal-bd-amt,
-.goal-bd-empty,
-.goal-rules th,
-.goal-rules td,
+.rule-card-head,
+.rule-name,
+.rule-note,
+.rule-val,
+.rule-amt,
 .goal-rules-notes,
 .onboard-tip,
 .fines-role-current,
-.fines-role-toggle,
 .fines-sub,
 .fines-short-row {
   font-family: var(--item-font);
+}
+
+/* 꾸미기 글씨체 포인트 — 하늘색·강조색으로 표시된 글자/숫자와 날짜(1/1 등)는
+   고딕체가 아닌 꾸미기 글씨체(--app-font)로. 항목명·안내문·라벨·규칙표 본문만 고딕체를 유지한다. */
+.week-label,
+.today-pill,
+.month-pill,
+.day-date,
+.count-num,
+.attend-btn,
+.goal-badge,
+.goal-rules-btn,
+.goal-role-chip,
+.goal-chip,
+.goal-step-tag,
+.goal-step-val,
+.goal-pct,
+.goal-all-msg,
+.goal-fine,
+.goal-done,
+.goal-sub-o,
+.goal-sub-x,
+.goal-hint,
+.goal-total-label,
+.goal-total-more,
+.goal-bd-amt,
+.goal-bd-empty,
+.goal-more-cta,
+.fines-role-current b,
+.fines-role-toggle,
+.fines-short-amt,
+.fines-short-done {
+  font-family: var(--app-font);
 }
 
 /* 처음 사용하는 분들을 위한 구간별 팁 (탭하면 그 팁만 사라지고 다시 안 보인다) */
@@ -2250,8 +2221,7 @@ h1.editable-title:focus {
         <svg class="glyph" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
       </button>
       <span class="week-break" aria-hidden="true"></span>
-      <button type="button" class="today-pill" id="goToday" hidden>이번 주</button>
-      <button type="button" class="month-pill" id="monthToggle" aria-expanded="false">월간 누적</button>
+      <button type="button" class="today-pill" id="goToday" hidden>이번 주로 ↺</button>
       <button type="button" class="month-pill" id="finesToggle" aria-expanded="false" aria-controls="finesDrawer">벌금</button>
       <button type="button" class="month-pill" id="styleToggle" aria-expanded="false">꾸미기</button>
       <button type="button" class="month-pill" id="backupToggle" aria-expanded="false">백업</button>
@@ -2345,40 +2315,81 @@ h1.editable-title:focus {
     </button>
     <div class="goal-rules" id="goalRules" hidden>
       <div class="goal-rules-box">
-        <table>
-          <thead>
-            <tr><th scope="col">항목</th><th scope="col">벌금 기준</th></tr>
-          </thead>
-          <tbody>
-            <tr><td>말씀 5장 읽기<br>(주 4회)</td><td><span class="goal-rule-step">0회 4,000</span> · <span class="goal-rule-step">1회 3,000</span> · <span class="goal-rule-step">2회 2,000</span> · <span class="goal-rule-step">3회 1,000원</span></td></tr>
-            <tr><td>큐티<br>(주 4회)</td><td><span class="goal-rule-step">0회 4,000</span> · <span class="goal-rule-step">1회 3,000</span> · <span class="goal-rule-step">2회 2,000</span> · <span class="goal-rule-step">3회 1,000원</span></td></tr>
-            <tr><td>감사 제목<br>(오전·오후 5개씩, 각 주 4회)</td><td><span class="goal-rule-step">0회 4,000</span> · <span class="goal-rule-step">1회 3,000</span> · <span class="goal-rule-step">2회 2,000</span> · <span class="goal-rule-step">3회 1,000원</span><br>(오전·오후 중 적은 횟수 기준)</td></tr>
-            <tr><td>잠언 1장 읽기<br>(주 3회)</td><td><span class="goal-rule-step">0회 1,500</span> · <span class="goal-rule-step">1회 1,000</span> · <span class="goal-rule-step">2회 500원</span></td></tr>
-            <tr><td>말씀 암송<br>(제자반 때 검사)</td><td>암송 X 3,000원</td></tr>
-            <tr><td>새벽기도<br>(주 3회)</td><td>금요일 불참 — <span class="goal-rule-step">임원·구역장·부구역장</span> <span class="goal-rule-step">30,000원</span> / <span class="goal-rule-step">제자반 5,000원</span><br>다른 요일 <span class="goal-rule-step">0회 10,000</span> · <span class="goal-rule-step">1회 5,000원</span></td></tr>
-            <tr><td>수요예배 참석</td><td><span class="goal-rule-step">근무 외 결석 10,000원</span> (사유에 '근무'가 있으면 0원)</td></tr>
-            <tr><td>2청자리 착석</td><td>근무 외 결석 — <span class="goal-rule-step">오전 5,000</span> · <span class="goal-rule-step">오후 5,000원</span></td></tr>
-            <tr><td>제자반 참석<br>(매주 토요일 6~7시)</td><td>연락 없이 결석 30,000원</td></tr>
-            <tr><td>2청 기도회</td><td>불참 10,000원</td></tr>
-          </tbody>
-        </table>
+        <div class="rule-card">
+          <div class="rule-card-head">기본 경건 <span>횟수별</span></div>
+          <div class="rule-row">
+            <div class="rule-item">
+              <span class="rule-name">말씀 · 큐티 · 감사</span>
+              <span class="rule-note">감사는 오전·오후 중 적은 횟수</span>
+            </div>
+            <div class="rule-val">주 4회 · 부족 1회당 <b class="rule-amt">1,000원</b></div>
+          </div>
+          <div class="rule-row">
+            <div class="rule-item">
+              <span class="rule-name">잠언</span>
+            </div>
+            <div class="rule-val">주 3회 · 부족 1회당 <b class="rule-amt">500원</b></div>
+          </div>
+          <div class="rule-row">
+            <div class="rule-item">
+              <span class="rule-name">새벽기도</span>
+              <span class="rule-note">주 3회 · 다른 요일</span>
+            </div>
+            <div class="rule-val">0회 <b class="rule-amt">10,000원</b> · 1회 <b class="rule-amt">5,000원</b></div>
+          </div>
+        </div>
+        <div class="rule-card">
+          <div class="rule-card-head">필수 참석 <span>불참 시</span></div>
+          <div class="rule-row">
+            <div class="rule-item">
+              <span class="rule-name">금새기</span>
+            </div>
+            <div class="rule-val rule-stack">
+              <span>임원·구역장·부구역장 <b class="rule-amt">30,000원</b></span>
+              <span>제자반 <b class="rule-amt">5,000원</b></span>
+            </div>
+          </div>
+          <div class="rule-row">
+            <div class="rule-item">
+              <span class="rule-name">말씀 암송</span>
+              <span class="rule-note">제자반 때 검사</span>
+            </div>
+            <div class="rule-val"><b class="rule-amt">3,000원</b></div>
+          </div>
+          <div class="rule-row">
+            <div class="rule-item">
+              <span class="rule-name">수요예배</span>
+              <span class="rule-note">근무 외 결석 · 사유에 '근무'면 0원</span>
+            </div>
+            <div class="rule-val"><b class="rule-amt">10,000원</b></div>
+          </div>
+          <div class="rule-row">
+            <div class="rule-item">
+              <span class="rule-name">2청자리</span>
+              <span class="rule-note">근무 외 결석</span>
+            </div>
+            <div class="rule-val">오전 <b class="rule-amt">5,000원</b> · 오후 <b class="rule-amt">5,000원</b></div>
+          </div>
+          <div class="rule-row">
+            <div class="rule-item">
+              <span class="rule-name">제자반</span>
+              <span class="rule-note">연락 없이 결석 (토 6~7시)</span>
+            </div>
+            <div class="rule-val"><b class="rule-amt">30,000원</b></div>
+          </div>
+          <div class="rule-row">
+            <div class="rule-item">
+              <span class="rule-name">2청 기도회</span>
+              <span class="rule-note">불참</span>
+            </div>
+            <div class="rule-val"><b class="rule-amt">10,000원</b></div>
+          </div>
+        </div>
+        <ul class="goal-rules-notes">
+          <li>모든 공예배 필참 · 제자반 결석 시 목사님께 연락 필수</li>
+          <li>매주 감사 헌금 (금액 자유) · 십일조 필수</li>
+        </ul>
       </div>
-      <ul class="goal-rules-notes">
-        <li>모든 공예배 필참 (주일 오전/오후 예배, 수요예배, 금새기)</li>
-        <li>제자반 결석 시 목사님께 연락 필수</li>
-        <li>매주 감사 헌금 (금액 자유)</li>
-        <li>십일조 필수!!</li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="month-drawer" id="monthDrawer" aria-label="이번 달 누적">
-    <div class="month-drawer-title" id="monthDrawerTitle"></div>
-    <div class="month-stats" id="monthStats"></div>
-
-    <div class="preview-block">
-      <div class="grass-week-head"><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span><span>일</span></div>
-      <div class="grass-grid" id="grassGrid"></div>
     </div>
   </section>
 
@@ -2470,10 +2481,6 @@ h1.editable-title:focus {
       <button type="button" class="save-btn" id="saveImageBtn">
         <svg class="glyph" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
         <span>표 이미지로 저장</span>
-      </button>
-      <button type="button" class="save-btn" id="saveMonthImageBtn">
-        <svg class="glyph" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-        <span>한 달 이미지로 저장</span>
       </button>
     </div>
     <div class="export-preview" id="exportPreview">
@@ -2858,78 +2865,6 @@ h1.editable-title:focus {
     return counts;
   }
 
-  const monthToggle = document.getElementById('monthToggle');
-  const monthDrawer = document.getElementById('monthDrawer');
-  const monthDrawerTitle = document.getElementById('monthDrawerTitle');
-  const monthStats = document.getElementById('monthStats');
-  const grassGrid = document.getElementById('grassGrid');
-
-  function renderPreview() {
-    const refDate = addDays(activeMonday, 3);
-    const firstOfMonth = new Date(refDate.getFullYear(), refDate.getMonth(), 1);
-    const lastOfMonth = new Date(refDate.getFullYear(), refDate.getMonth() + 1, 0);
-
-    let cells = '';
-    const lead = (firstOfMonth.getDay() + 6) % 7;
-    for (let i = 0; i < lead; i++) {
-      cells += '<span class="grass-cell blank"></span>';
-    }
-    for (let d = new Date(firstOfMonth.getTime()); d <= lastOfMonth; d = addDays(d, 1)) {
-      const mKey = fmtKey(getMonday(d));
-      const dayKey = DAYS[(d.getDay() + 6) % 7].key;
-      let n = 0;
-      DAILY_ITEMS.forEach(function(it) {
-        if (isChecked(storageKey(mKey, dayKey + '_' + it.key))) n++;
-      });
-      let level = 0;
-      if (n > 0) level = 1;
-      if (n >= 3) level = 2;
-      if (n >= 5) level = 3;
-      if (isDayAllClear(mKey, dayKey)) level = 4;
-      const isToday = fmtKey(d) === todayKey;
-      cells += '<span class="grass-cell lv' + level + (isToday ? ' today' : '') + '">' + d.getDate() + '</span>';
-    }
-    grassGrid.innerHTML = cells;
-  }
-
-  function renderMonthStats() {
-    const refDate = addDays(activeMonday, 3);
-    const targetYear = refDate.getFullYear();
-    const targetMonth = refDate.getMonth();
-    monthDrawerTitle.textContent = (targetMonth + 1) + '월 누적 기록';
-
-    const totals = { dawn: 0, qt: 0, word: 0, proverbs: 0, thanks: 0, allClear: 0 };
-    const firstOfMonth = new Date(targetYear, targetMonth, 1);
-    const lastOfMonth = new Date(targetYear, targetMonth + 1, 0);
-
-    for (let d = new Date(firstOfMonth.getTime()); d <= lastOfMonth; d = addDays(d, 1)) {
-      const mKey = fmtKey(getMonday(d));
-      const dayIdx = (d.getDay() + 6) % 7;
-      const dayKey = DAYS[dayIdx].key;
-      if (isChecked(storageKey(mKey, dayKey + '_dawn'))) totals.dawn++;
-      if (isChecked(storageKey(mKey, dayKey + '_qt'))) totals.qt++;
-      if (isChecked(storageKey(mKey, dayKey + '_word'))) totals.word++;
-      if (isChecked(storageKey(mKey, dayKey + '_proverbs'))) totals.proverbs++;
-      if (isChecked(storageKey(mKey, dayKey + '_thanks_am'))) totals.thanks++;
-      if (isChecked(storageKey(mKey, dayKey + '_thanks_pm'))) totals.thanks++;
-      if (isDayAllClear(mKey, dayKey)) totals.allClear++;
-    }
-
-    const items = [
-      { label: '새벽기도', val: totals.dawn },
-      { label: '큐티', val: totals.qt },
-      { label: '말씀', val: totals.word },
-      { label: '잠언', val: totals.proverbs },
-      { label: '감사', val: totals.thanks },
-      { label: '올클리어', val: totals.allClear, suffix: '일' }
-    ];
-    monthStats.innerHTML = items.map(function(it) {
-      return countChipHtml(it.label, it.val, it.suffix);
-    }).join('');
-
-    renderPreview();
-  }
-
   function countChipHtml(label, val, suffix) {
     return '<span class="count-chip">' + label + ' (<span class="count-num">' + val + '</span>' + (suffix || '') + ')</span>';
   }
@@ -2947,10 +2882,6 @@ h1.editable-title:focus {
     countsRow.innerHTML = list.map(function(item) {
       return countChipHtml(item.label, item.val);
     }).join('');
-
-    if (monthDrawer.classList.contains('open')) {
-      renderMonthStats();
-    }
   }
 
   function buildCheckItem(k, label) {
@@ -3107,9 +3038,6 @@ h1.editable-title:focus {
 
     renderGoals(weekKey);
     renderCounts(weekKey);
-    if (monthDrawer.classList.contains('open')) {
-      renderMonthStats();
-    }
   }
 
   function roundRect(ctx, x, y, w, h, r) {
@@ -3173,134 +3101,6 @@ h1.editable-title:focus {
       a.click();
       document.body.removeChild(a);
     }
-  }
-
-  function exportMonthPng() {
-    const refDate = addDays(activeMonday, 3);
-    const targetYear = refDate.getFullYear();
-    const targetMonth = refDate.getMonth();
-    const firstOfMonth = new Date(targetYear, targetMonth, 1);
-    const lastOfMonth = new Date(targetYear, targetMonth + 1, 0);
-
-    const totals = { dawn: 0, qt: 0, word: 0, proverbs: 0, thanks: 0, allClear: 0 };
-    for (let d = new Date(firstOfMonth.getTime()); d <= lastOfMonth; d = addDays(d, 1)) {
-      const mKey = fmtKey(getMonday(d));
-      const dayIdx = (d.getDay() + 6) % 7;
-      const dayKey = DAYS[dayIdx].key;
-      if (isChecked(storageKey(mKey, dayKey + '_dawn'))) totals.dawn++;
-      if (isChecked(storageKey(mKey, dayKey + '_qt'))) totals.qt++;
-      if (isChecked(storageKey(mKey, dayKey + '_word'))) totals.word++;
-      if (isChecked(storageKey(mKey, dayKey + '_proverbs'))) totals.proverbs++;
-      if (isChecked(storageKey(mKey, dayKey + '_thanks_am'))) totals.thanks++;
-      if (isChecked(storageKey(mKey, dayKey + '_thanks_pm'))) totals.thanks++;
-      if (isDayAllClear(mKey, dayKey)) totals.allClear++;
-    }
-
-    const W = 1080;
-    const H = 1080;
-    const canvas = document.createElement('canvas');
-    canvas.width = W;
-    canvas.height = H;
-    const ctx = canvas.getContext('2d');
-
-    ctx.fillStyle = '#FFFFFF';
-    ctx.fillRect(0, 0, W, H);
-
-    ctx.fillStyle = '#18181B';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.font = '48px ' + activeFont.exportFont;
-    ctx.fillText((pageTitle.textContent || DEFAULT_TITLE).trim(), W / 2, 72);
-
-    ctx.fillStyle = '#71717A';
-    ctx.font = '600 22px ' + activeFont.exportFont;
-    ctx.fillText(targetYear + '년 ' + (targetMonth + 1) + '월 한 달 기록', W / 2, 118);
-
-    // Stats box
-    const bx = 64, bw = 952;
-    const statsList = [
-      { label: '새벽기도', val: totals.dawn },
-      { label: '큐티', val: totals.qt },
-      { label: '말씀', val: totals.word },
-      { label: '잠언', val: totals.proverbs },
-      { label: '감사', val: totals.thanks },
-      { label: '올클리어', val: totals.allClear + '일' }
-    ];
-    ctx.strokeStyle = '#18181B';
-    ctx.lineWidth = 2.6;
-    roundRect(ctx, bx, 152, bw, 88, 18);
-    ctx.stroke();
-
-    const sSpan = bw / statsList.length;
-    statsList.forEach(function(it, idx) {
-      const cx = bx + sSpan * idx + sSpan / 2;
-      ctx.fillStyle = '#71717A';
-      ctx.font = '600 18px ' + activeFont.exportFont;
-      ctx.fillText(it.label, cx, 180);
-      ctx.fillStyle = activeColor.light;
-      ctx.font = '700 28px ' + activeFont.exportFont;
-      ctx.fillText(String(it.val), cx, 214);
-    });
-
-    // Calendar grid box
-    const gy = 266, gh = 740;
-    ctx.strokeStyle = '#18181B';
-    ctx.lineWidth = 3;
-    roundRect(ctx, bx, gy, bw, gh, 22);
-    ctx.stroke();
-
-    const padX = 34, padTop = 30;
-    const gridW = bw - padX * 2;
-    const cellGap = 14;
-    const cellW = (gridW - cellGap * 6) / 7;
-    const startPad = (firstOfMonth.getDay() + 6) % 7;
-    const totalDays = lastOfMonth.getDate();
-    const numRows = Math.ceil((startPad + totalDays) / 7);
-    const headerH = 38;
-    const gridH = gh - padTop - headerH - 30;
-    const cellH = Math.min(96, (gridH - cellGap * (numRows - 1)) / numRows);
-
-    DAYS.forEach(function(d, idx) {
-      const cx = bx + padX + idx * (cellW + cellGap) + cellW / 2;
-      ctx.fillStyle = '#71717A';
-      ctx.font = '600 20px ' + activeFont.exportFont;
-      ctx.fillText(d.label, cx, gy + padTop + 12);
-    });
-
-    const grassColors = ['#F4F4F5', '#DCFCE7', '#DCFCE7', '#86EFAC', '#86EFAC', '#4ADE80', '#16A34A'];
-    for (let dayNum = 1; dayNum <= totalDays; dayNum++) {
-      const slot = startPad + (dayNum - 1);
-      const col = slot % 7;
-      const row = Math.floor(slot / 7);
-      const cx = bx + padX + col * (cellW + cellGap);
-      const cy = gy + padTop + headerH + row * (cellH + cellGap);
-
-      const dObj = new Date(targetYear, targetMonth, dayNum);
-      const mKey = fmtKey(getMonday(dObj));
-      const dKey = DAYS[col].key;
-      let done = 0;
-      DAILY_ITEMS.forEach(function(it) {
-        if (isChecked(storageKey(mKey, dKey + '_' + it.key))) done++;
-      });
-
-      ctx.fillStyle = grassColors[done] || '#F4F4F5';
-      roundRect(ctx, cx, cy, cellW, cellH, 16);
-      ctx.fill();
-
-      ctx.fillStyle = done >= 6 ? '#FFFFFF' : '#18181B';
-      ctx.textAlign = 'center';
-      ctx.font = '700 26px ' + activeFont.exportFont;
-      ctx.fillText(String(dayNum), cx + cellW / 2, cy + cellH / 2 - (done > 0 ? 10 : 0));
-
-      if (done > 0) {
-        ctx.fillStyle = done >= 6 ? '#ECFDF5' : '#15803D';
-        ctx.font = '600 16px ' + activeFont.exportFont;
-        ctx.fillText(done === 6 ? '★ 6/6' : done + '/6', cx + cellW / 2, cy + cellH / 2 + 18);
-      }
-    }
-
-    const mm = String(targetMonth + 1).padStart(2, '0');
-    downloadCanvasPng(canvas, '경건생활_' + targetYear + '-' + mm + '.png');
   }
 
   // 종합 표 참석 줄: X + 사유가 있으면 "제자반 (사유)"처럼 라벨 옆에 괄호로 붙여 그린다.
@@ -3603,15 +3403,6 @@ h1.editable-title:focus {
   });
 
   document.getElementById('saveImageBtn').addEventListener('click', exportSheetPng);
-  document.getElementById('saveMonthImageBtn').addEventListener('click', exportMonthPng);
-
-  monthToggle.addEventListener('click', function() {
-    const willOpen = !monthDrawer.classList.contains('open');
-    monthDrawer.classList.toggle('open', willOpen);
-    monthToggle.classList.toggle('active', willOpen);
-    monthToggle.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-    if (willOpen) renderMonthStats();
-  });
 
   const styleToggle = document.getElementById('styleToggle');
   const styleDrawer = document.getElementById('styleDrawer');
