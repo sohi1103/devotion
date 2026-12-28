@@ -2394,57 +2394,188 @@ h1.editable-title:focus {
 }
 
 
+
 /* ==========================================================================
-   v9 — 제목 옆 작은 손글씨 이름 칸 (devotion_name)
+   v10 — 요일별 바로 지우기 버튼 · 불참 사유 빠른 버튼(일 · 목사님 허락) · 헤더 밑줄 정렬
    ========================================================================== */
-.title-line {
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: 8px;
-  max-width: 100%;
-  min-width: 0;
-}
-
-.title-line h1.editable-title {
-  flex: 0 1 auto;
-  min-width: 0;
-  margin: 0;
-}
-
-.name-input {
-  flex: 0 0 auto;
-  width: 54px;
-  min-width: 0;
-  max-width: 42vw;
-  margin: 0 0 1px;
-  padding: 0 3px 1px;
-  border: none;
-  border-bottom: 1.5px dashed var(--divider);
-  border-radius: 0;
-  background: transparent;
-  color: var(--sky);
-  font-family: var(--app-font);
-  font-size: 21px;
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: 0.01em;
-  text-align: center;
-  outline: none;
+.day-clear {
   appearance: none;
-  -webkit-appearance: none;
-  caret-color: var(--sky);
-}
-
-.name-input::placeholder {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 26px;
+  margin-top: 2px;
+  padding: 0 7px;
+  border: 1px solid var(--divider);
+  border-radius: 999px;
+  background: var(--sheet);
   color: var(--ink-muted);
-  font-weight: 400;
-  opacity: 1;
+  font-family: var(--item-font);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
 }
 
-.name-input:focus {
-  border-bottom-style: solid;
-  border-bottom-color: var(--sky);
+/* 손가락 터치 영역은 44px 이상으로 넓힌다 */
+.day-clear::after {
+  content: '';
+  position: absolute;
+  inset: -9px -5px;
+}
+
+.day-clear.is-empty {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.day-clear:active {
+  background: var(--sky-soft);
+  border-color: var(--sky);
+  color: var(--sky);
+}
+
+.day-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  transform: translate(-50%, 14px);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 24px);
+  padding: 7px 8px 7px 14px;
+  border-radius: 999px;
+  background: #18181B;
+  color: #FFFFFF;
+  font-family: var(--item-font);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+  z-index: 80;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease, transform 0.18s ease;
+}
+
+.day-toast[hidden] {
+  display: none;
+}
+
+.day-toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  pointer-events: auto;
+}
+
+.day-toast-msg {
+  white-space: nowrap;
+}
+
+.day-toast-undo {
+  appearance: none;
+  border: none;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  color: #FFFFFF;
+  font-family: var(--item-font);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.day-toast-undo[hidden] {
+  display: none;
+}
+
+.day-toast-undo:active {
+  background: rgba(255, 255, 255, 0.32);
+}
+
+@media (prefers-color-scheme: dark) {
+  .day-toast {
+    background: #F4F4F5;
+    color: #18181B;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  }
+  .day-toast-undo {
+    background: rgba(24, 24, 27, 0.1);
+    color: #18181B;
+  }
+}
+
+.attend-quick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.attend-quick-chip {
+  appearance: none;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1.5px solid var(--divider);
+  border-radius: 999px;
+  background: var(--sheet);
+  color: var(--ink-muted);
+  font-family: var(--item-font);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
+}
+
+.attend-quick-chip:active {
+  transform: scale(0.96);
+}
+
+.attend-quick-chip.on {
+  border-color: var(--sky);
+  background: var(--sky-soft);
+  color: var(--sky);
+  font-weight: 700;
+}
+
+.attend-quick-note {
+  font-family: var(--item-font);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  line-height: 1.25;
+}
+
+.goal-bd-row.goal-bd-exempt .goal-bd-label {
+  color: var(--ink-muted);
+}
+
+.goal-bd-row.goal-bd-exempt .goal-bd-note {
+  color: var(--o-color);
+  font-weight: 600;
+}
+
+.goal-bd-row.goal-bd-exempt .goal-bd-amt {
+  color: var(--o-color);
+}
+
+.goal-hint-ok {
+  color: var(--o-color);
+}
+
+.goal-hint-warn {
+  color: var(--x-color);
 }
 
 </style>
@@ -2452,10 +2583,7 @@ h1.editable-title:focus {
 <body>
 <div class="wrap">
   <header class="header">
-    <div class="title-line">
-      <h1 class="editable-title" id="pageTitle" contenteditable="true" spellcheck="false" enterkeyhint="done" aria-label="제목 (고치려면 탭하세요)">경건생활</h1>
-      <input class="name-input" id="nameInput" type="text" maxlength="12" placeholder="이름" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="이름 (손글씨로 적기)">
-    </div>
+    <h1 class="editable-title" id="pageTitle" contenteditable="true" spellcheck="false" enterkeyhint="done" aria-label="제목 (고치려면 탭하세요)">경건생활</h1>
     <div class="week-bar">
       <button type="button" class="week-btn" id="prevWeek" aria-label="지난주">
         <svg class="glyph" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
@@ -2578,16 +2706,17 @@ h1.editable-title:focus {
             <tr><td class="rt-name">감사</td><td class="rt-goal">주 4회<span class="rt-sub">적은 쪽 기준</span></td><td class="rt-fine">1회당 1,000원</td></tr>
             <tr><td class="rt-name">잠언</td><td class="rt-goal">주 3회</td><td class="rt-fine">1회당 500원</td></tr>
             <tr><td class="rt-name">새벽기도</td><td class="rt-goal">주 3회<span class="rt-sub">다른 요일 2회</span></td><td class="rt-fine"><span class="rt-line">0회 10,000원</span><span class="rt-line">1회 5,000원</span></td></tr>
-            <tr><td class="rt-name">금새기 불참</td><td class="rt-goal">필수 참석</td><td class="rt-fine"><span class="rt-line">리더 30,000원</span><span class="rt-line">제자반 5,000원</span></td></tr>
+            <tr><td class="rt-name">금새기 불참</td><td class="rt-goal">필수 참석<span class="rt-sub">일·목사님 허락 제외</span></td><td class="rt-fine"><span class="rt-line">리더 30,000원</span><span class="rt-line">제자반 5,000원</span></td></tr>
             <tr><td class="rt-name">말씀 암송</td><td class="rt-goal">주 1회</td><td class="rt-fine">미완료 3,000원</td></tr>
-            <tr><td class="rt-name">수요예배</td><td class="rt-goal">근무 외 결석</td><td class="rt-fine">10,000원</td></tr>
+            <tr><td class="rt-name">수요예배</td><td class="rt-goal">근무 외 결석<span class="rt-sub">일·목사님 허락 제외</span></td><td class="rt-fine">10,000원</td></tr>
             <tr><td class="rt-name">2청자리</td><td class="rt-goal">근무 외 결석</td><td class="rt-fine">오전·오후 각 5,000원</td></tr>
-            <tr><td class="rt-name">제자반</td><td class="rt-goal">연락 없이 결석</td><td class="rt-fine">30,000원</td></tr>
+            <tr><td class="rt-name">제자반</td><td class="rt-goal">연락 없이 결석<span class="rt-sub">일·목사님 허락 제외</span></td><td class="rt-fine">30,000원</td></tr>
             <tr><td class="rt-name">2청 기도회</td><td class="rt-goal">불참</td><td class="rt-fine">10,000원</td></tr>
           </tbody>
         </table>
         <ul class="goal-rules-notes">
           <li>모든 공예배 필참 · 제자반 결석 시 목사님께 연락 필수</li>
+          <li>불참 사유가 '일' · '목사님 허락'이면 벌금 면제 (금새기 · 수요예배 · 제자반)</li>
           <li>리더 = 임원 · 구역장 · 부구역장</li>
           <li>매주 감사 헌금 (금액 자유) · 십일조 필수</li>
         </ul>
@@ -2806,87 +2935,6 @@ h1.editable-title:focus {
 
   pageTitle.addEventListener('blur', applyTitle);
 
-  // --- v9: 제목 옆 손글씨 이름 칸 (devotion_name) ---
-  const NAME_KEY = 'devotion_name';
-  const nameInput = document.getElementById('nameInput');
-
-  function cleanName(raw) {
-    return (raw || '').replace(/\s+/g, ' ').trim().slice(0, 12);
-  }
-
-  function nameText() {
-    return nameInput ? cleanName(nameInput.value) : '';
-  }
-
-  function fitNameWidth() {
-    if (!nameInput) return;
-    const text = nameInput.value || nameInput.placeholder || '';
-    const cs = window.getComputedStyle(nameInput);
-    const cvs = fitNameWidth._c || (fitNameWidth._c = document.createElement('canvas'));
-    const c2 = cvs.getContext('2d');
-    if (!c2) return;
-    c2.font = (cs.fontWeight || '700') + ' ' + cs.fontSize + ' ' + cs.fontFamily;
-    const measured = c2.measureText(text).width + 16;
-    const cap = Math.min(Math.round(window.innerWidth * 0.42), 220);
-    nameInput.style.width = Math.max(48, Math.min(cap, Math.ceil(measured))) + 'px';
-  }
-
-  function saveName() {
-    if (!nameInput) return;
-    const v = nameText();
-    let prev = '';
-    try { prev = localStorage.getItem(NAME_KEY) || ''; } catch (e) {}
-    if (v === prev) return;
-    try {
-      if (v) localStorage.setItem(NAME_KEY, v);
-      else localStorage.removeItem(NAME_KEY);
-    } catch (e) {}
-  }
-
-  let nameSaveTimer = null;
-
-  (function initName() {
-    if (!nameInput) return;
-    let saved = '';
-    try { saved = localStorage.getItem(NAME_KEY) || ''; } catch (e) {}
-    nameInput.value = cleanName(saved);
-    fitNameWidth();
-    if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
-      document.fonts.ready.then(fitNameWidth).catch(function() {});
-    }
-  })();
-
-  if (nameInput) {
-    nameInput.addEventListener('input', function() {
-      fitNameWidth();
-      if (nameSaveTimer) clearTimeout(nameSaveTimer);
-      nameSaveTimer = setTimeout(function() {
-        nameSaveTimer = null;
-        saveName();
-      }, 300);
-    });
-
-    nameInput.addEventListener('blur', function() {
-      if (nameSaveTimer) { clearTimeout(nameSaveTimer); nameSaveTimer = null; }
-      const v = nameText();
-      if (nameInput.value !== v) nameInput.value = v;
-      fitNameWidth();
-      saveName();
-    });
-
-    nameInput.addEventListener('keydown', function(e) {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        nameInput.blur();
-      }
-    });
-
-    window.addEventListener('pagehide', function() {
-      if (nameSaveTimer) { clearTimeout(nameSaveTimer); nameSaveTimer = null; saveName(); }
-    });
-    window.addEventListener('resize', fitNameWidth);
-  }
-
   const FACE_KEY = 'devotion_face';
   const COLOR_KEY = 'devotion_color';
   const FONT_KEY = 'devotion_font';
@@ -2941,7 +2989,6 @@ h1.editable-title:focus {
     activeFont = found;
     document.documentElement.style.setProperty('--app-font', found.family);
     if (save) localStorage.setItem(FONT_KEY, found.id);
-    if (typeof fitNameWidth === 'function') fitNameWidth();
     document.querySelectorAll('.font-chip').forEach(function(btn) {
       btn.classList.toggle('active', btn.dataset.font === found.id);
     });
@@ -3259,13 +3306,163 @@ h1.editable-title:focus {
         if (input.value) localStorage.setItem(rk, input.value);
         else localStorage.removeItem(rk);
         updateLabelReason(input.value);
+        syncQuick();
         renderGoals(weekKey);
       });
       reasonWrap.appendChild(input);
+
+      // v10 — 빠른 사유 버튼: '일' · '목사님 허락' (누르면 입력, 다시 누르면 해제 · 자유 입력 그대로 가능)
+      const quickWrap = document.createElement('div');
+      quickWrap.className = 'attend-quick';
+      quickWrap.setAttribute('role', 'group');
+      quickWrap.setAttribute('aria-label', item.label + ' 빠른 불참 사유');
+      const quickBtns = EXCUSE_CHIPS.map(function(word) {
+        const qb = document.createElement('button');
+        qb.type = 'button';
+        qb.className = 'attend-quick-chip';
+        qb.dataset.q = word;
+        qb.textContent = word;
+        qb.setAttribute('aria-pressed', 'false');
+        qb.addEventListener('click', function() {
+          const cur = normReason(input.value);
+          const next = cur === word ? '' : word;
+          input.value = next;
+          const rk = attendReasonKey(weekKey, item.key);
+          if (next) localStorage.setItem(rk, next);
+          else localStorage.removeItem(rk);
+          updateLabelReason(next);
+          syncQuick();
+          renderGoals(weekKey);
+        });
+        quickWrap.appendChild(qb);
+        return qb;
+      });
+      function syncQuick() {
+        const cur = normReason(input.value);
+        quickBtns.forEach(function(qb) {
+          const on = cur === qb.dataset.q;
+          qb.classList.toggle('on', on);
+          qb.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+      }
+      syncQuick();
+      const quickNote = document.createElement('span');
+      quickNote.className = 'attend-quick-note';
+      quickNote.textContent = '일·목사님 허락 = 벌금 제외';
+      quickWrap.appendChild(quickNote);
+      reasonWrap.appendChild(quickWrap);
       row.appendChild(reasonWrap);
 
       attendBlock.appendChild(row);
     });
+  }
+
+  // ==========================================================================
+  // v10 — 요일별 바로 지우기 + 불참 사유 빠른 버튼(일 · 목사님 허락)과 벌금 면제
+  // ==========================================================================
+  const EXCUSE_CHIPS = ['일', '목사님 허락'];
+  let dayToastTimer = null;
+  let lastDayClear = null;
+
+  function normReason(raw) {
+    return String(raw || '').replace(/\s+/g, ' ').trim();
+  }
+
+  // 불참 사유가 '일' · '목사님 허락' · 기존 '근무'이면 벌금을 내지 않는다.
+  function isExcuseReason(raw) {
+    const r = normReason(raw);
+    if (!r) return false;
+    if (r === '일' || r === '목사님 허락') return true;
+    if (r.indexOf('목사님 허락') !== -1) return true;
+    if (r.indexOf('근무') !== -1) return true;
+    return false;
+  }
+
+  function excuseKind(raw) {
+    const r = normReason(raw);
+    if (r.indexOf('목사님 허락') !== -1) return '목사님 허락';
+    if (r === '일') return '일';
+    if (r.indexOf('근무') !== -1) return '근무';
+    return '';
+  }
+
+  function excuseNote(raw) {
+    const k = excuseKind(raw);
+    if (k === '목사님 허락') return '목사님 허락으로 면제';
+    if (k === '일') return '일(근무)로 면제';
+    if (k === '근무') return '근무로 면제';
+    return '면제';
+  }
+
+  function dayHasChecked(weekKey, dayKey) {
+    return DAILY_ITEMS.some(function(item) {
+      return isChecked(storageKey(weekKey, dayKey + '_' + item.key));
+    });
+  }
+
+  function dayToastEl() {
+    let el = document.getElementById('dayToast');
+    if (el) return el;
+    el = document.createElement('div');
+    el.id = 'dayToast';
+    el.className = 'day-toast';
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-live', 'polite');
+    el.hidden = true;
+    const msg = document.createElement('span');
+    msg.className = 'day-toast-msg';
+    const undo = document.createElement('button');
+    undo.type = 'button';
+    undo.className = 'day-toast-undo';
+    undo.textContent = '되돌리기';
+    undo.addEventListener('click', function() { undoDayClear(); });
+    el.appendChild(msg);
+    el.appendChild(undo);
+    document.body.appendChild(el);
+    return el;
+  }
+
+  function hideDayToast() {
+    const el = document.getElementById('dayToast');
+    if (dayToastTimer) { clearTimeout(dayToastTimer); dayToastTimer = null; }
+    if (!el) return;
+    el.classList.remove('show');
+    el.hidden = true;
+  }
+
+  function showDayToast(text, withUndo) {
+    const el = dayToastEl();
+    el.querySelector('.day-toast-msg').textContent = text;
+    el.querySelector('.day-toast-undo').hidden = !withUndo;
+    el.hidden = false;
+    void el.offsetWidth;
+    el.classList.add('show');
+    if (dayToastTimer) clearTimeout(dayToastTimer);
+    dayToastTimer = setTimeout(function() { hideDayToast(); }, withUndo ? 5000 : 2200);
+  }
+
+  // 요일 하나의 일일 항목 체크를 확인창 없이 한 번에 지운다. (되돌리기는 토스트에서)
+  function clearDay(weekKey, dayKey, dayLabel, dateObj) {
+    const keys = [];
+    DAILY_ITEMS.forEach(function(item) {
+      const k = storageKey(weekKey, dayKey + '_' + item.key);
+      if (isChecked(k)) keys.push(k);
+    });
+    if (!keys.length) return;
+    keys.forEach(function(k) { localStorage.removeItem(k); });
+    lastDayClear = { weekKey: weekKey, keys: keys, title: dayLabel + '(' + fmtShort(dateObj) + ')' };
+    render();
+    showDayToast(lastDayClear.title + ' 체크를 지웠어요', true);
+  }
+
+  function undoDayClear() {
+    if (!lastDayClear) { hideDayToast(); return; }
+    const info = lastDayClear;
+    lastDayClear = null;
+    info.keys.forEach(function(k) { localStorage.setItem(k, '1'); });
+    hideDayToast();
+    render();
+    showDayToast(info.title + ' 체크를 되돌렸어요', false);
   }
 
   function render() {
@@ -3290,6 +3487,18 @@ h1.editable-title:focus {
       dayCell.innerHTML = '<span class="day-name-row"><span class="day-name">' + day.label + '</span>' + STAR_SVG + '</span>' +
         '<span class="day-date">' + fmtShort(dateObj) + '</span>';
 
+      // v10 — 이 요일 체크 한 번에 지우기 (체크된 게 있을 때만 보인다 · 확인창 없음)
+      const dayClearBtn = document.createElement('button');
+      dayClearBtn.type = 'button';
+      dayClearBtn.className = 'day-clear' + (dayHasChecked(weekKey, day.key) ? '' : ' is-empty');
+      dayClearBtn.dataset.clearDay = day.key;
+      dayClearBtn.textContent = '지우기';
+      dayClearBtn.setAttribute('aria-label', day.label + ' ' + fmtShort(dateObj) + ' 체크 모두 지우기');
+      dayClearBtn.addEventListener('click', function() {
+        clearDay(weekKey, day.key, day.label, dateObj);
+      });
+      dayCell.appendChild(dayClearBtn);
+
       const grid = document.createElement('div');
       grid.className = 'items-grid';
 
@@ -3301,6 +3510,7 @@ h1.editable-title:focus {
           btn.classList.toggle('checked', now);
           btn.setAttribute('aria-pressed', now ? 'true' : 'false');
           row.classList.toggle('is-all-clear', isDayAllClear(weekKey, day.key));
+          dayClearBtn.classList.toggle('is-empty', !dayHasChecked(weekKey, day.key));
           renderCounts(weekKey);
           renderGoals(weekKey);
         });
@@ -3460,34 +3670,14 @@ h1.editable-title:focus {
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(0, 0, W, H);
 
-    // Title + v9 손글씨 이름 (이름이 있으면 제목 오른쪽 옆에 작게 함께 그린다)
+    // Title
     ctx.fillStyle = '#18181B';
-    ctx.textAlign = 'left';
-    ctx.textBaseline = 'alphabetic';
-    ctx.font = '48px ' + activeFont.exportFont;
-    const exportTitle = (pageTitle.textContent || DEFAULT_TITLE).trim();
-    const exportName = (typeof nameText === 'function') ? nameText() : '';
-    const titleW = ctx.measureText(exportTitle).width;
-    let nameW = 0;
-    if (exportName) {
-      ctx.font = '30px ' + activeFont.exportFont;
-      nameW = ctx.measureText(exportName).width;
-    }
-    const titleGap = exportName ? 14 : 0;
-    const titleStart = W / 2 - (titleW + titleGap + nameW) / 2;
-    const titleBaseY = 90;
-    ctx.font = '48px ' + activeFont.exportFont;
-    ctx.fillStyle = '#18181B';
-    ctx.fillText(exportTitle, titleStart, titleBaseY);
-    if (exportName) {
-      ctx.font = '30px ' + activeFont.exportFont;
-      ctx.fillStyle = activeColor.light;
-      ctx.fillText(exportName, titleStart + titleW + titleGap, titleBaseY);
-    }
-
-    ctx.fillStyle = '#71717A';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
+    ctx.font = '48px ' + activeFont.exportFont;
+    ctx.fillText((pageTitle.textContent || DEFAULT_TITLE).trim(), W / 2, 74);
+
+    ctx.fillStyle = '#71717A';
     ctx.font = '600 21px ' + activeFont.exportFont;
     ctx.fillText(fmtShort(activeMonday) + '(월) ~ ' + fmtShort(sundayDate) + '(일)', W / 2, 120);
 
@@ -3699,16 +3889,19 @@ h1.editable-title:focus {
   }
 
   document.getElementById('prevWeek').addEventListener('click', function() {
+    hideDayToast();
     activeMonday = addDays(activeMonday, -7);
     render();
   });
 
   document.getElementById('nextWeek').addEventListener('click', function() {
+    hideDayToast();
     activeMonday = addDays(activeMonday, 7);
     render();
   });
 
   goTodayBtn.addEventListener('click', function() {
+    hideDayToast();
     activeMonday = new Date(currentMonday.getTime());
     render();
   });
@@ -3810,7 +4003,9 @@ h1.editable-title:focus {
     const fineQt = goalStepFine(c.qt, GOAL_WORD_FINE);
     const fineThanks = goalStepFine(thanksMin, GOAL_WORD_FINE);
     const fineProverbs = goalStepFine(c.proverbs, GOAL_PROVERBS_FINE);
-    const fineFriday = fridayState === 'X' ? GOAL_FRIDAY_FINE[role] : 0;
+    const fridayReason = normReason(localStorage.getItem(attendReasonKey(weekKey, 'friday')));
+    const fridayExcused = fridayState === 'X' && isExcuseReason(fridayReason);
+    const fineFriday = (fridayState === 'X' && !fridayExcused) ? GOAL_FRIDAY_FINE[role] : 0;
     const fineDawnOther = goalStepFine(c.dawnOther, GOAL_DAWN_OTHER_FINE);
     const fineDawn = fineFriday + fineDawnOther;
     const memoryDone = isChecked(storageKey(weekKey, 'extra_memory'));
@@ -3819,17 +4014,25 @@ h1.editable-title:focus {
     const wedAttend = getAttend(weekKey, ATTEND_ITEMS[1]);
     const wedReason = (localStorage.getItem(attendReasonKey(weekKey, 'wed')) || '').trim();
     const wedWork = wedReason.indexOf('근무') !== -1;
+    const wedExcused = wedAttend === 'X' && isExcuseReason(wedReason);
     const wedToggle = isChecked(storageKey(weekKey, 'fine_wed'));
-    const wedAuto = wedAttend === 'X' && !wedWork;
+    const wedAuto = wedAttend === 'X' && !wedExcused;
     const wedOn = wedToggle || wedAuto;
     const fineWed = wedOn ? 10000 : 0;
+    const wedExemptNow = wedExcused && !wedToggle;
 
     const youth2Am = isChecked(storageKey(weekKey, 'fine_youth2_am'));
     const youth2Pm = isChecked(storageKey(weekKey, 'fine_youth2_pm'));
     const fineYouth2Am = youth2Am ? 5000 : 0;
     const fineYouth2Pm = youth2Pm ? 5000 : 0;
+    const discipleAttend = getAttend(weekKey, ATTEND_ITEMS[2]);
+    const discipleReason = (localStorage.getItem(attendReasonKey(weekKey, 'disciple')) || '').trim();
+    const discipleExcused = discipleAttend === 'X' && isExcuseReason(discipleReason);
     const discipleNomsg = isChecked(storageKey(weekKey, 'fine_disciple_nomsg'));
-    const fineDisciple = discipleNomsg ? 30000 : 0;
+    const discipleAuto = discipleAttend === 'X' && !discipleExcused;
+    const discipleOn = discipleNomsg || discipleAuto;
+    const fineDisciple = discipleOn ? 30000 : 0;
+    const discipleExemptNow = discipleExcused && !discipleNomsg;
     const prayer2Off = isChecked(storageKey(weekKey, 'fine_prayer2'));
     const finePrayer2 = prayer2Off ? 10000 : 0;
 
@@ -3876,8 +4079,10 @@ h1.editable-title:focus {
         sub: fridayState === 'O'
           ? '<span class="goal-sub-o">금새기 O</span> · 참석'
           : (fridayState === 'X'
-            ? '<span class="goal-sub-x">금새기 X</span> · 불참 '
-              + GOAL_ROLE_LABEL[role] + ' ' + goalWon(fineFriday)
+            ? (fridayExcused
+              ? '<span class="goal-sub-x">금새기 X</span> · 불참 <span class="goal-sub-o">' + excuseNote(fridayReason) + '</span>'
+              : '<span class="goal-sub-x">금새기 X</span> · 불참 '
+                + GOAL_ROLE_LABEL[role] + ' ' + goalWon(fineFriday))
             : '금새기 O/X 아직 확인 안 함') }
     ];
 
@@ -3889,18 +4094,29 @@ h1.editable-title:focus {
     if (fineFriday) breakdown.push({ label: '새벽기도 · 금요새기 불참', note: GOAL_ROLE_LABEL[role], amount: fineFriday });
     if (fineDawnOther) breakdown.push({ label: '새벽기도 · 다른 요일', note: c.dawnOther + '회 / 목표 2회', amount: fineDawnOther });
     if (fineMemory) breakdown.push({ label: '말씀 암송', note: '아직 체크 안 함 · 종합의 말씀암송', amount: fineMemory });
-    if (fineWed) breakdown.push({ label: '수요예배 근무 외 결석', note: (wedAuto && !wedToggle) ? "불참 사유에 '근무' 없음" : '', amount: fineWed });
+    if (fineWed) breakdown.push({ label: '수요예배 근무 외 결석', note: (wedAuto && !wedToggle) ? "불참 사유에 '일'·'목사님 허락'·'근무' 없음" : '', amount: fineWed });
     if (fineYouth2Am) breakdown.push({ label: '2청자리 근무 외 결석 · 오전', note: '', amount: fineYouth2Am });
     if (fineYouth2Pm) breakdown.push({ label: '2청자리 근무 외 결석 · 오후', note: '', amount: fineYouth2Pm });
-    if (fineDisciple) breakdown.push({ label: '제자반 연락 없이 결석', note: '', amount: fineDisciple });
+    if (fineDisciple) breakdown.push({ label: '제자반 연락 없이 결석', note: (discipleAuto && !discipleNomsg) ? "불참 사유에 '일'·'목사님 허락'·'근무' 없음" : '', amount: fineDisciple });
     if (finePrayer2) breakdown.push({ label: '2청 기도회 불참', note: '', amount: finePrayer2 });
+
+    // v10 — 불참 사유(일 · 목사님 허락 · 근무)로 빠진 벌금은 내역에 '면제'로 표시한다.
+    const exemptions = [];
+    if (fridayExcused) exemptions.push({ label: '금요새기 불참', note: excuseNote(fridayReason) });
+    if (wedExemptNow) exemptions.push({ label: '수요예배 불참', note: excuseNote(wedReason) });
+    if (discipleExemptNow) exemptions.push({ label: '제자반 불참', note: excuseNote(discipleReason) });
 
     let total = 0;
     breakdown.forEach(function(x) { total += x.amount; });
 
     return {
-      role: role, c: c, fridayState: fridayState, wedAttend: wedAttend, wedWork: wedWork,
-      wedToggle: wedToggle, wedAuto: wedAuto, wedOn: wedOn, memoryDone: memoryDone,
+      role: role, c: c, fridayState: fridayState, fridayExcused: fridayExcused,
+      fridayExcuseKind: excuseKind(fridayReason), wedAttend: wedAttend, wedWork: wedWork,
+      wedExcused: wedExcused, wedExemptNow: wedExemptNow, wedExcuseKind: excuseKind(wedReason),
+      wedToggle: wedToggle, wedAuto: wedAuto, wedOn: wedOn,
+      discipleAttend: discipleAttend, discipleExcused: discipleExcused, discipleExemptNow: discipleExemptNow,
+      discipleAuto: discipleAuto, discipleNomsg: discipleNomsg, discipleOn: discipleOn,
+      discipleExcuseKind: excuseKind(discipleReason), memoryDone: memoryDone, exemptions: exemptions,
       rows: rows, breakdown: breakdown, total: total, achieved: achieved,
       weekly: { done: weeklyDone, total: weeklyTotal },
       allDone: achieved === 5, pendingFriday: fridayState === '' && c.dawnOther >= 2
@@ -3949,7 +4165,9 @@ h1.editable-title:focus {
       dawn: (g.fridayState === 'O'
           ? '금새기 O'
           : (g.fridayState === 'X'
-            ? '금새기 X · ' + GOAL_ROLE_LABEL[g.role] + ' ' + goalWon(GOAL_FRIDAY_FINE[g.role])
+            ? (g.fridayExcused
+              ? '금새기 X · 면제(' + g.fridayExcuseKind + ')'
+              : '금새기 X · ' + GOAL_ROLE_LABEL[g.role] + ' ' + goalWon(GOAL_FRIDAY_FINE[g.role]))
             : '금새기 O/X 확인 전'))
         + ' · 다른 요일 ' + g.c.dawnOther + '회'
     };
@@ -3997,7 +4215,8 @@ h1.editable-title:focus {
   }
 
   function renderGoalBreakdown(g) {
-    if (!g.breakdown.length) {
+    const exemptions = g.exemptions || [];
+    if (!g.breakdown.length && !exemptions.length) {
       const msg = g.allDone
         ? '✓ 모든 목표를 달성했어요. 예상 벌금이 없어요!'
         : (g.pendingFriday
@@ -4012,6 +4231,14 @@ h1.editable-title:focus {
         + (x.note ? '<span class="goal-bd-note">' + x.note + '</span>' : '')
         + '</span>'
         + '<span class="goal-bd-amt">' + goalWon(x.amount) + '</span>'
+        + '</div>';
+    }).join('');
+    html += exemptions.map(function(x) {
+      return '<div class="goal-bd-row goal-bd-exempt">'
+        + '<span class="goal-bd-label">' + x.label
+        + '<span class="goal-bd-note">' + x.note + '</span>'
+        + '</span>'
+        + '<span class="goal-bd-amt">면제</span>'
         + '</div>';
     }).join('');
     html += '<div class="goal-bd-row goal-bd-total"><span class="goal-bd-label">합계</span>'
@@ -4042,20 +4269,31 @@ h1.editable-title:focus {
       wed: g.wedOn,
       youth2_am: isChecked(storageKey(weekKey, 'fine_youth2_am')),
       youth2_pm: isChecked(storageKey(weekKey, 'fine_youth2_pm')),
-      disciple_nomsg: isChecked(storageKey(weekKey, 'fine_disciple_nomsg')),
+      disciple_nomsg: g.discipleOn,
       prayer2: isChecked(storageKey(weekKey, 'fine_prayer2'))
     };
     goalExtraChips.querySelectorAll('.goal-chip').forEach(function(btn) {
       const on = !!chipState[btn.dataset.fine];
       btn.classList.toggle('on', on);
-      btn.classList.toggle('is-auto', btn.dataset.fine === 'wed' && g.wedAuto && !g.wedToggle);
+      btn.classList.toggle('is-auto',
+        (btn.dataset.fine === 'wed' && g.wedAuto && !g.wedToggle)
+        || (btn.dataset.fine === 'disciple_nomsg' && g.discipleAuto && !g.discipleNomsg));
       btn.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
 
-    let hint = '';
-    if (g.wedAuto && !g.wedToggle) hint = "수요예배 불참 사유에 '근무'가 없어 10,000원이 계산돼요 · 사유에 '근무'를 적으면 빠져요";
-    else if (g.wedAttend === 'X' && g.wedWork && !g.wedToggle) hint = "수요예배는 사유에 '근무'가 있어 벌금에서 빠졌어요";
-    goalHint.textContent = hint;
+    // v10 — 수요예배 · 제자반 · 금요새기: 불참 사유가 '일'·'목사님 허락'·'근무'면 벌금에서 빠진다.
+    const hintWarn = [];
+    const hintOk = [];
+    if (g.wedAuto && !g.wedToggle) hintWarn.push("수요예배 불참 사유에 '일'·'목사님 허락'이 없어 10,000원이 계산돼요");
+    else if (g.wedExemptNow) hintOk.push('수요예배(' + g.wedExcuseKind + ')');
+    if (g.discipleAuto && !g.discipleNomsg) hintWarn.push("제자반 불참 사유에 '일'·'목사님 허락'이 없어 30,000원이 계산돼요");
+    else if (g.discipleExemptNow) hintOk.push('제자반(' + g.discipleExcuseKind + ')');
+    if (g.fridayExcused) hintOk.push('금요새기(' + g.fridayExcuseKind + ')');
+    const hintParts = [];
+    hintWarn.forEach(function(t) { hintParts.push('<span class="goal-hint-warn">' + t + '</span>'); });
+    if (hintOk.length) hintParts.push('<span class="goal-hint-ok">불참 사유로 벌금 면제: ' + hintOk.join(' · ') + '</span>');
+    const hint = hintParts.join('<br>');
+    goalHint.innerHTML = hint;
     goalHint.hidden = !hint;
 
     // 종합 최종 벌금 — 왼쪽 회색 역할 배지 + 오른쪽 금액(0원 초록 · 1원 이상 빨강)
@@ -4116,11 +4354,14 @@ h1.editable-title:focus {
     if (!btn) return;
     const weekKey = fmtKey(activeMonday);
     const fineKey = btn.dataset.fine;
-    if (fineKey === 'wed') {
+    if (fineKey === 'wed' || fineKey === 'disciple_nomsg') {
       const g = computeGoals(weekKey);
-      if (g.wedAuto && !g.wedToggle) {
-        // 종합의 수요예배 X 사유로 이미 계산 중 → 사유 칸에 '근무'를 적도록 안내한다.
-        const input = document.querySelector('#attendBlock .attend-row[data-attend="wed"] .attend-reason-input');
+      const isWedAuto = fineKey === 'wed' && g.wedAuto && !g.wedToggle;
+      const isDiscipleAuto = fineKey === 'disciple_nomsg' && g.discipleAuto && !g.discipleNomsg;
+      if (isWedAuto || isDiscipleAuto) {
+        // 종합의 불참 X 사유로 이미 계산 중 → 사유 칸에 면제 사유(일·목사님 허락)를 적도록 안내한다.
+        const which = fineKey === 'wed' ? 'wed' : 'disciple';
+        const input = document.querySelector('#attendBlock .attend-row[data-attend="' + which + '"] .attend-reason-input');
         if (input) {
           input.scrollIntoView({ block: 'center', behavior: 'smooth' });
           input.focus();
@@ -4199,10 +4440,6 @@ h1.editable-title:focus {
     function refreshUiFromStorage() {
       pageTitle.textContent = localStorage.getItem(TITLE_KEY) || DEFAULT_TITLE;
       document.title = pageTitle.textContent;
-      if (nameInput) {
-        nameInput.value = cleanName(localStorage.getItem(NAME_KEY) || '');
-        fitNameWidth();
-      }
       applyColorTheme(localStorage.getItem(COLOR_KEY) || 'sky', false);
       applyFontTheme(localStorage.getItem(FONT_KEY) || 'gaegu', false);
       syncFaceUi();
