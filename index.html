@@ -3758,11 +3758,13 @@ h1.editable-title:focus {
   }
 
   // 종합 표 참석 줄: X + 사유가 있으면 "제자반 (사유)"처럼 라벨 옆에 괄호로 붙여 그린다.
-  function drawAttendLabel(ctx, label, reason, rightX, y, availW) {
+  function drawAttendLabel(ctx, label, reason, rightX, y, availW, font) {
     const BASE_SIZE = 21;
     const MAX_REASON_SIZE = 19;
     const MIN_REASON_SIZE = 13;
-    ctx.font = '500 ' + BASE_SIZE + 'px ' + activeFont.exportFont;
+    // v15 — 금요새기·수요예배·제자반 라벨과 불참 사유 글씨도 고딕(Pretendard)
+    const itemFont = font || activeFont.exportFont;
+    ctx.font = '500 ' + BASE_SIZE + 'px ' + itemFont;
     const labelW = ctx.measureText(label).width;
     let reasonSize = MAX_REASON_SIZE;
     let reasonText = '';
@@ -3772,7 +3774,7 @@ h1.editable-title:focus {
       reasonText = '(' + reason + ')';
       const maxReasonW = availW - labelW;
       const measure = function(txt) {
-        ctx.font = '400 ' + reasonSize + 'px ' + activeFont.exportFont;
+        ctx.font = '400 ' + reasonSize + 'px ' + itemFont;
         return ctx.measureText(' ' + txt).width;
       };
       if (maxReasonW >= 24) {
@@ -3798,13 +3800,13 @@ h1.editable-title:focus {
 
     ctx.fillStyle = '#18181B';
     ctx.textAlign = 'right';
-    ctx.font = '500 ' + BASE_SIZE + 'px ' + activeFont.exportFont;
+    ctx.font = '500 ' + BASE_SIZE + 'px ' + itemFont;
     ctx.fillText(label, rightX - reasonW, y);
 
     if (reasonText) {
       ctx.fillStyle = '#71717A';
       ctx.textAlign = 'left';
-      ctx.font = '400 ' + reasonSize + 'px ' + activeFont.exportFont;
+      ctx.font = '400 ' + reasonSize + 'px ' + itemFont;
       ctx.fillText(' ' + reasonText, rightX - reasonW, y);
     }
   }
@@ -3818,6 +3820,9 @@ h1.editable-title:focus {
     canvas.width = W;
     canvas.height = H;
     const ctx = canvas.getContext('2d');
+
+    // v15 — 항목명은 웹 화면과 같은 고딕(Pretendard), 큰제목·요일·날짜·하늘색 숫자·벌금 금액은 꾸미기 글씨체 그대로
+    const itemGothic = '"Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
 
     // White sheet background
     ctx.fillStyle = '#FFFFFF';
@@ -3881,8 +3886,9 @@ h1.editable-title:focus {
         const cx = tx + dayColW + colW * cIdx;
         ctx.fillStyle = '#18181B';
         ctx.textAlign = 'right';
-        ctx.font = '500 20px ' + activeFont.exportFont;
-        const labelX = cx + colW - 44;
+        // v15 — 항목명은 고딕(Pretendard) · 체크박스(bx = cx + colW - 36)와 12px 간격
+        ctx.font = '500 19px ' + itemGothic;
+        const labelX = cx + colW - 48;
         ctx.fillText(item.label, labelX, cy + 1);
 
         const bx = cx + colW - 36;
@@ -3973,13 +3979,36 @@ h1.editable-title:focus {
     cList.forEach(function(item, idx) {
       const cx = tx + sLeftW + cSpan * idx + cSpan / 2;
       const cy = sy + sRowH / 2;
+      // v15 — 항목명은 고딕, 괄호 안 하늘색 숫자는 꾸미기 글씨체 그대로 · measureText 로 괄호 정중앙 배치
+      const numText = String(item.val);
+      const cLabelFont = '500 20px ' + itemGothic;
+      const cParenFont = '500 22px ' + itemGothic;
+      const cNumFont = '700 28px ' + activeFont.exportFont;
+      ctx.font = cLabelFont;
+      const cLabelW = ctx.measureText(item.label).width;
+      ctx.font = cParenFont;
+      const cOpenW = ctx.measureText('(').width;
+      const cCloseW = ctx.measureText(')').width;
+      ctx.font = cNumFont;
+      const cNumW = ctx.measureText(numText).width;
+      const cGapLabel = 6;
+      const cPadIn = 6;
+      const cTotalW = cLabelW + cGapLabel + cOpenW + cPadIn + cNumW + cPadIn + cCloseW;
+      const cStartX = cx - cTotalW / 2;
       ctx.fillStyle = '#18181B';
-      ctx.textAlign = 'center';
-      ctx.font = '500 20px ' + activeFont.exportFont;
-      ctx.fillText(item.label + ' (    )', cx, cy);
+      ctx.textAlign = 'left';
+      ctx.font = cLabelFont;
+      ctx.fillText(item.label, cStartX, cy);
+      ctx.font = cParenFont;
+      ctx.fillText('(', cStartX + cLabelW + cGapLabel, cy - 1);
       ctx.fillStyle = activeColor.light;
-      ctx.font = '700 28px ' + activeFont.exportFont;
-      ctx.fillText(String(item.val), cx + (item.label.length * 9) + 4, cy + 1);
+      ctx.textAlign = 'center';
+      ctx.font = cNumFont;
+      ctx.fillText(numText, cStartX + cLabelW + cGapLabel + cOpenW + cPadIn + cNumW / 2, cy + 1);
+      ctx.fillStyle = '#18181B';
+      ctx.textAlign = 'left';
+      ctx.font = cParenFont;
+      ctx.fillText(')', cStartX + cLabelW + cGapLabel + cOpenW + cPadIn + cNumW + cPadIn, cy - 1);
     });
 
     // Extra rows
@@ -3994,7 +4023,7 @@ h1.editable-title:focus {
       const inlineReason = state === 'X' ? rawReason.trim() : '';
       const colLeft = tx + sLeftW + eSpan * cIdx;
 
-      drawAttendLabel(ctx, item.label, inlineReason, cx - 4, cy - 6, (cx - 4) - (colLeft + 2));
+      drawAttendLabel(ctx, item.label, inlineReason, cx - 4, cy - 6, (cx - 4) - (colLeft + 2), itemGothic);
 
       ['O', 'X'].forEach(function(v, i) {
         const on = state === v;
@@ -4021,8 +4050,9 @@ h1.editable-title:focus {
       const cx = tx + sLeftW + eSpan * cIdx + eSpan / 2;
       ctx.fillStyle = '#18181B';
       ctx.textAlign = 'right';
-      ctx.font = '500 21px ' + activeFont.exportFont;
-      ctx.fillText(item.label, cx + 18, cy3 + 1);
+      // v15 — 말씀암송·2청자리 항목명도 고딕 · 체크박스(bx = cx + 28)와 12px 간격
+      ctx.font = '500 21px ' + itemGothic;
+      ctx.fillText(item.label, cx + 16, cy3 + 1);
 
       const bx = cx + 28;
       const by = cy3 - 10;
