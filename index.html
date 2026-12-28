@@ -723,7 +723,7 @@ h1.editable-title:focus {
   font-weight: 700;
 }
 
-/* v12 — 종합 그림: 기본 아기 토끼 그림 + 내 사진으로 바꾸기 */
+/* v13 — 종합 그림: 심플 선화 기본 친구 3종(토끼·강아지·곰돌이) + 내 사진 */
 .face-btn.face-slot {
   width: 76px;
   height: 84px;
@@ -914,6 +914,49 @@ h1.editable-title:focus {
 
 .face-style-status.is-error {
   color: var(--x-color);
+}
+
+/* v13 — 기본 친구 고르기 칩 (토끼 · 강아지 · 곰돌이 · 랜덤) */
+.char-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.char-chip {
+  appearance: none;
+  border: 1.5px solid var(--divider);
+  background: var(--sheet);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1;
+  min-height: 40px;
+  padding: 0 7px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
+}
+
+.char-chip:active {
+  transform: scale(0.96);
+}
+
+.char-chip.active {
+  border-color: var(--sky);
+  background: var(--sky-soft);
+  color: var(--sky);
+  font-weight: 700;
+}
+
+.char-chip-emoji {
+  font-size: 14px;
+  line-height: 1;
 }
 
 
@@ -2657,17 +2700,23 @@ h1.editable-title:focus {
       <div class="font-row" id="fontRow"></div>
     </div>
     <div class="style-group">
-      <div class="style-label">종합 그림</div>
+      <div class="style-label">종합 그림 · 기본 친구</div>
+      <div class="char-row" id="charRow" role="group" aria-label="기본 친구 고르기">
+        <button type="button" class="char-chip" data-char="bunny" aria-pressed="false"><span class="char-chip-emoji" aria-hidden="true">🐰</span>토끼</button>
+        <button type="button" class="char-chip" data-char="puppy" aria-pressed="false"><span class="char-chip-emoji" aria-hidden="true">🐶</span>강아지</button>
+        <button type="button" class="char-chip" data-char="bear" aria-pressed="false"><span class="char-chip-emoji" aria-hidden="true">🐻</span>곰돌이</button>
+        <button type="button" class="char-chip char-chip-random" id="charRandomBtn" data-char="random" aria-pressed="false"><span class="char-chip-emoji" aria-hidden="true">🎲</span>랜덤</button>
+      </div>
       <div class="face-style-row">
         <div class="face-style-preview" id="facePreview" aria-hidden="true">
-          <img class="face-style-preview-img" id="facePreviewImg" src="assets/default-bunny.png" alt="">
+          <img class="face-style-preview-img" id="facePreviewImg" src="assets/char-bunny.png" alt="">
         </div>
         <div class="face-style-buttons">
-          <button type="button" class="face-style-btn" id="facePickBtn">그림 바꾸기</button>
-          <button type="button" class="face-style-btn face-style-reset" id="faceResetBtn" disabled aria-disabled="true">기본 그림으로</button>
+          <button type="button" class="face-style-btn" id="facePickBtn">내 사진 넣기</button>
+          <button type="button" class="face-style-btn face-style-reset" id="faceResetBtn" disabled aria-disabled="true">기본 친구로</button>
         </div>
       </div>
-      <div class="face-style-status" id="faceStyleStatus" role="status">기본 아기 토끼 그림을 쓰고 있어요 · 눌러서 원하는 사진으로 바꿀 수 있어요</div>
+      <div class="face-style-status" id="faceStyleStatus" role="status">기본 친구를 쓰고 있어요 · 칩을 눌러 바꿀 수 있어요</div>
     </div>
   </section>
 
@@ -2829,15 +2878,15 @@ h1.editable-title:focus {
 
   <section class="summary-sheet" aria-label="종합">
     <div class="onboard-tip tip-face tip-in-sheet" data-tip="face" role="button" tabindex="0">
-      <span class="tip-text">아기 토끼 그림을 눌러 원하는 사진으로 바꿀 수 있어요 · 탭하면 닫기</span>
+      <span class="tip-text">종합 칸 그림을 눌러 원하는 사진으로 바꿀 수 있어요 · 탭하면 닫기</span>
     </div>
     <div class="summary-left">
       <div class="summary-title">종합</div>
           <div class="face-wrap">
-      <button type="button" class="face-btn face-slot has-image" id="faceBtn" aria-label="종합 그림 바꾸기 (기본 아기 토끼)">
-        <img class="face-slot-img" id="faceImg" src="assets/default-bunny.png" alt="기본 아기 토끼 그림">
+      <button type="button" class="face-btn face-slot has-image" id="faceBtn" aria-label="종합 그림 바꾸기 (기본 친구)">
+        <img class="face-slot-img" id="faceImg" src="assets/char-bunny.png" alt="기본 친구 그림">
       </button>
-      <button type="button" class="face-reset-mini" id="faceResetMini" hidden>기본 그림으로</button>
+      <button type="button" class="face-reset-mini" id="faceResetMini" hidden>기본 친구로</button>
       <input type="file" id="faceInput" accept="image/*" hidden>
     </div>
     </div>
@@ -3082,12 +3131,47 @@ h1.editable-title:focus {
   const faceResetBtn = document.getElementById('faceResetBtn');
   const faceResetMini = document.getElementById('faceResetMini');
   const faceStyleStatus = document.getElementById('faceStyleStatus');
-  // v12: 기본 그림은 귀 접힌 아기 토끼(같은 출처 PNG — PNG 저장 캔버스가 오염되지 않는다).
-  const DEFAULT_FACE_SRC = 'assets/default-bunny.png';
+  // v13: 기본 친구는 심플 선화 3종(토끼·강아지·곰돌이). 같은 출처 PNG — PNG 저장 캔버스가 오염되지 않는다.
+  const CHAR_KEY = 'devotion_default_char';
+  const CHAR_IDS = ['bunny', 'puppy', 'bear'];
+  const CHAR_SRC = {
+    bunny: 'assets/char-bunny.png',
+    puppy: 'assets/char-puppy.png',
+    bear: 'assets/char-bear.png'
+  };
+  const CHAR_LABEL = { bunny: '토끼', puppy: '강아지', bear: '곰돌이' };
+  const CHAR_ALT = { bunny: '토끼 그림', puppy: '강아지 그림', bear: '곰돌이 그림' };
+  const charChips = Array.prototype.slice.call(document.querySelectorAll('.char-chip[data-char]'));
+  // 세 친구 그림을 미리 받아 둔다 — 처음 칩을 눌렀을 때나 PNG 저장 때 바로 그려지도록.
+  CHAR_IDS.forEach(function(id) { const pre = new Image(); pre.src = CHAR_SRC[id]; });
 
   function getCustomFace() {
     const saved = localStorage.getItem(FACE_KEY);
     return saved && saved.indexOf('data:image/') === 0 ? saved : '';
+  }
+
+  function isCharId(id) {
+    return !!id && Object.prototype.hasOwnProperty.call(CHAR_SRC, id);
+  }
+
+  // 세 친구 중 하나를 뽑는다. excludeId 가 있으면 그 친구만 빼고 뽑아 '다시 뽑기'가 항상 바뀌게 한다.
+  function pickRandomChar(excludeId) {
+    const pool = CHAR_IDS.filter(function(id) { return id !== excludeId; });
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  // 처음 연 사람(저장된 기본 친구가 없을 때)은 세 친구 중 하나를 랜덤으로 받아 저장한다.
+  // → 새로고침해도 같은 친구가 보인다.
+  function ensureDefaultChar() {
+    const saved = localStorage.getItem(CHAR_KEY);
+    if (isCharId(saved)) return saved;
+    const picked = pickRandomChar('');
+    try { localStorage.setItem(CHAR_KEY, picked); } catch (e) {}
+    return picked;
+  }
+
+  function setDefaultChar(id) {
+    try { localStorage.setItem(CHAR_KEY, id); } catch (e) {}
   }
 
   function setFaceStatus(msg, isError) {
@@ -3099,27 +3183,52 @@ h1.editable-title:focus {
   function syncFaceUi() {
     const custom = getCustomFace();
     const has = !!custom;
-    const src = has ? custom : DEFAULT_FACE_SRC;
+    const charId = ensureDefaultChar();
+    const src = has ? custom : CHAR_SRC[charId];
     if (faceImg.getAttribute('src') !== src) faceImg.src = src;
     if (facePreviewImg.getAttribute('src') !== src) facePreviewImg.src = src;
     faceImg.hidden = false;
     facePreviewImg.hidden = false;
-    faceImg.alt = has ? '내가 넣은 종합 그림' : '기본 아기 토끼 그림';
+    faceImg.alt = has ? '내가 넣은 사진' : CHAR_ALT[charId];
     faceBtn.classList.add('has-image');
     faceBtn.classList.toggle('is-custom', has);
-    faceBtn.setAttribute('aria-label', has ? '종합 그림 바꾸기 (내 그림)' : '종합 그림 바꾸기 (기본 아기 토끼)');
+    faceBtn.setAttribute('aria-label', has ? '종합 그림 바꾸기 (내 사진)' : '종합 그림 바꾸기 (기본 친구 ' + CHAR_LABEL[charId] + ')');
     facePreview.classList.remove('is-empty');
-    facePickBtn.textContent = '그림 바꾸기';
+    facePickBtn.textContent = has ? '내 사진 바꾸기' : '내 사진 넣기';
     faceResetBtn.disabled = !has;
     faceResetBtn.classList.toggle('is-on', has);
     faceResetBtn.setAttribute('aria-disabled', has ? 'false' : 'true');
     if (faceResetMini) faceResetMini.hidden = !has;
+    charChips.forEach(function(chip) {
+      const on = !has && chip.getAttribute('data-char') === charId;
+      chip.classList.toggle('active', on);
+      chip.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
     setFaceStatus(has
-      ? '내 그림을 쓰고 있어요 · 기본 그림으로 되돌릴 수 있어요'
-      : '기본 아기 토끼 그림을 쓰고 있어요 · 눌러서 원하는 사진으로 바꿀 수 있어요', false);
+      ? '내 사진을 쓰고 있어요 · 기본 친구로 되돌릴 수 있어요'
+      : '기본 친구 ' + CHAR_LABEL[charId] + '를 쓰고 있어요 · 칩을 눌러 바꿀 수 있어요', false);
   }
 
   syncFaceUi();
+
+  // 기본 친구 칩 — 누르면 내 사진을 해제하고 고른 친구(또는 랜덤)로 바로 바꾼다.
+  charChips.forEach(function(chip) {
+    chip.addEventListener('click', function() {
+      const pick = chip.getAttribute('data-char');
+      if (pick === 'random') {
+        const next = pickRandomChar(ensureDefaultChar());
+        setDefaultChar(next);
+        localStorage.removeItem(FACE_KEY);
+        syncFaceUi();
+        setFaceStatus('🎲 랜덤으로 기본 친구 ' + CHAR_LABEL[next] + '가 나왔어요', false);
+      } else if (isCharId(pick)) {
+        setDefaultChar(pick);
+        localStorage.removeItem(FACE_KEY);
+        syncFaceUi();
+        setFaceStatus('기본 친구 ' + CHAR_LABEL[pick] + '로 바꿨어요', false);
+      }
+    });
+  });
 
   function openFacePicker() {
     faceInput.click();
@@ -3171,7 +3280,7 @@ h1.editable-title:focus {
           }
           localStorage.setItem(FACE_KEY, out);
           syncFaceUi();
-          setFaceStatus('내 그림으로 바꿨어요 · 기본 그림으로 되돌릴 수 있어요', false);
+          setFaceStatus('내 사진으로 바꿨어요 · 기본 친구로 되돌릴 수 있어요', false);
         } catch (e) {
           setFaceStatus('그림을 저장하지 못했어요. 저장 공간을 확인해 주세요.', true);
         }
@@ -3185,7 +3294,7 @@ h1.editable-title:focus {
   function resetFaceToDefault() {
     localStorage.removeItem(FACE_KEY);
     syncFaceUi();
-    setFaceStatus('기본 아기 토끼 그림으로 돌아왔어요 · 눌러서 다시 바꿀 수 있어요', false);
+    setFaceStatus('기본 친구 ' + CHAR_LABEL[ensureDefaultChar()] + '로 돌아왔어요', false);
   }
 
   faceResetBtn.addEventListener('click', resetFaceToDefault);
@@ -3820,7 +3929,7 @@ h1.editable-title:focus {
     ctx.font = '28px ' + activeFont.exportFont;
     ctx.fillText('종합', tx + sLeftW / 2, sy + 44);
 
-    // v12: 종합 칸 그림 — 내 그림이 있으면 그 그림, 없으면 기본 아기 토끼를 칸 안에 꼭 맞게 그린다
+    // v13: 종합 칸 그림 — 내 사진이 있으면 그 사진, 없으면 랜덤 배정·선택한 기본 친구(토끼/강아지/곰돌이)를 칸 안에 꼭 맞게 그린다
     try {
       const faceEl = document.getElementById('faceImg');
       const boxY = sy + 66;
