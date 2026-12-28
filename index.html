@@ -1735,137 +1735,6 @@ h1.editable-title:focus {
   line-height: 1.4;
 }
 
-.goal-rules {
-  margin-top: 10px;
-}
-
-.goal-rules[hidden] {
-  display: none;
-}
-
-.goal-rules-box {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.rule-card {
-  border: 1.5px solid var(--border);
-  border-radius: 14px;
-  background: var(--sheet);
-  overflow: hidden;
-}
-
-.rule-card-head {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  padding: 10px 14px;
-  background: var(--sky-soft);
-  border-bottom: 1.2px solid var(--divider);
-  font-size: 13.5px;
-  font-weight: 700;
-  color: var(--ink);
-}
-
-.rule-card-head span {
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--ink-muted);
-}
-
-.rule-row {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 11px 14px;
-}
-
-.rule-row + .rule-row {
-  border-top: 1px solid var(--divider);
-}
-
-.rule-item {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.rule-name {
-  font-size: 13.5px;
-  font-weight: 700;
-  color: var(--ink);
-  line-height: 1.3;
-  word-break: keep-all;
-}
-
-.rule-note {
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--ink-muted);
-  line-height: 1.35;
-  word-break: keep-all;
-}
-
-.rule-val {
-  flex: 0 0 auto;
-  max-width: 62%;
-  text-align: right;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--ink);
-  line-height: 1.45;
-  word-break: keep-all;
-}
-
-.rule-val b {
-  font-weight: 700;
-  color: var(--ink);
-}
-
-.rule-amt {
-  font-weight: 700;
-  font-size: 13.5px;
-  color: var(--goal-red-ink);
-  white-space: nowrap;
-}
-
-.rule-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.goal-rules-notes {
-  list-style: none;
-  margin: 0;
-  padding: 0 2px;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  font-size: 11.5px;
-  line-height: 1.4;
-  color: var(--ink-muted);
-}
-
-.goal-rules-notes li {
-  position: relative;
-  padding-left: 10px;
-}
-
-.goal-rules-notes li::before {
-  content: '·';
-  position: absolute;
-  left: 2px;
-  top: 0;
-  color: var(--sky);
-  font-weight: 700;
-}
-
 /* 2단계 목표 요약 — 1차 벌금 면제 · 최종 전체 경건 100% */
 .goal-steps {
   margin-top: 10px;
@@ -2083,11 +1952,6 @@ h1.editable-title:focus {
 .goal-memory-note,
 .goal-bd-label,
 .goal-bd-note,
-.rule-card-head,
-.rule-name,
-.rule-note,
-.rule-val,
-.rule-amt,
 .goal-rules-notes,
 .onboard-tip,
 .fines-role-current,
@@ -2206,6 +2070,329 @@ h1.editable-title:focus {
 }
 
 
+
+/* ==========================================================================
+   v8 — 종합 최종 벌금(회색 역할 배지 + 큰 금액) · 3열 심플 벌금 규칙표
+   ========================================================================== */
+.goal-final-wrap {
+  margin-top: 14px;
+}
+
+.goal-final-title {
+  font-family: var(--app-font);
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: 0.01em;
+  margin: 0 0 6px 2px;
+}
+
+.goal-final {
+  --final-ink: #1F7A4C;
+  --final-bg: #EEF8F2;
+  --final-line: #A9D9BC;
+  --role-bg: #EEEFF2;
+  --role-ink: #52525B;
+  appearance: none;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 58px;
+  padding: 9px 12px;
+  border: 1.5px solid var(--final-line);
+  border-radius: 14px;
+  background: var(--final-bg);
+  color: var(--ink);
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.goal-final:active {
+  transform: scale(0.99);
+}
+
+.goal-final.has-fine {
+  --final-ink: #C93443;
+  --final-bg: #FDEEF0;
+  --final-line: #F2B3BB;
+}
+
+.goal-final-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.goal-final-label {
+  font-family: var(--item-font);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.goal-final-role,
+.summary-final-role {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--role-bg, #EEEFF2);
+  color: var(--role-ink, #52525B);
+  font-family: var(--item-font);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.goal-final-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.goal-final-amt {
+  font-family: var(--app-font);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.05;
+  color: var(--final-ink);
+  white-space: nowrap;
+}
+
+.goal-final-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  font-family: var(--item-font);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.goal-final-more .glyph {
+  width: 13px;
+  height: 13px;
+  transition: transform 0.15s ease;
+}
+
+.goal-final.open .goal-final-more .glyph {
+  transform: rotate(180deg);
+}
+
+/* 종합 카드 맨 아래 1줄 요약 바 — [역할 배지] 최종 벌금 0원 › (누르면 목표 · 벌금으로 이동) */
+.summary-final-bar {
+  --final-ink: #1F7A4C;
+  --role-bg: #EEEFF2;
+  --role-ink: #52525B;
+  grid-column: 1 / -1;
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 7px 12px;
+  border: none;
+  border-top: 1.2px solid var(--divider);
+  background: var(--sheet);
+  color: var(--ink);
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.summary-final-bar:active {
+  background: var(--today-bg);
+}
+
+.summary-final-bar.has-fine {
+  --final-ink: #C93443;
+}
+
+.summary-final-label {
+  font-family: var(--item-font);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.summary-final-amt {
+  font-family: var(--app-font);
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--final-ink);
+  white-space: nowrap;
+}
+
+.summary-final-arrow {
+  margin-left: auto;
+  width: 16px;
+  height: 16px;
+  color: var(--ink-muted);
+  flex: 0 0 auto;
+}
+
+@media (prefers-color-scheme: dark) {
+  .goal-final,
+  .summary-final-bar {
+    --role-bg: #2F3239;
+    --role-ink: #D4D4D8;
+  }
+
+  .goal-final {
+    --final-ink: #7FE0A8;
+    --final-bg: #16261E;
+    --final-line: #2F6B4A;
+  }
+
+  .goal-final.has-fine {
+    --final-ink: #FF9AA2;
+    --final-bg: #3A2226;
+    --final-line: #7A3B45;
+  }
+
+  .summary-final-bar {
+    --final-ink: #7FE0A8;
+  }
+
+  .summary-final-bar.has-fine {
+    --final-ink: #FF9AA2;
+  }
+}
+
+/* 벌금 규칙표 — 3안 심플 3열 표: 항목 | 기준 | 벌금 */
+.goal-rules {
+  margin-top: 10px;
+}
+
+.goal-rules[hidden] {
+  display: none;
+}
+
+.goal-rules-box {
+  --rule-line: #EFEFF2;
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  background: var(--sheet);
+  padding: 12px 12px 10px;
+}
+
+.rule-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  font-family: var(--item-font);
+}
+
+.rule-table th {
+  padding: 0 4px 8px;
+  text-align: left;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-muted);
+  border-bottom: 1.5px solid var(--ink);
+  white-space: nowrap;
+}
+
+.rule-table th:nth-child(1) { width: 26%; }
+.rule-table th:nth-child(2) { width: 30%; }
+.rule-table th:nth-child(3) { width: 44%; }
+.rule-table th:last-child,
+.rule-table td:last-child { text-align: right; }
+
+.rule-table td {
+  padding: 9px 3px;
+  border-bottom: 1px solid var(--rule-line);
+  vertical-align: middle;
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--ink);
+  word-break: keep-all;
+}
+
+.rule-table tbody tr:last-child td { border-bottom: none; }
+
+.rule-table .rt-name {
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.rule-table .rt-goal {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.rule-table .rt-sub {
+  display: block;
+  margin-top: 1px;
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--ink-muted);
+}
+
+.rule-table .rt-fine {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #C93443;
+  white-space: nowrap;
+}
+
+.rule-table .rt-line {
+  display: block;
+}
+
+.goal-rules-notes {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 8px 2px 0;
+  border-top: 1px solid var(--rule-line);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-family: var(--item-font);
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--ink-muted);
+}
+
+.goal-rules-notes li {
+  position: relative;
+  padding-left: 10px;
+}
+
+.goal-rules-notes li::before {
+  content: '·';
+  position: absolute;
+  left: 2px;
+  top: 0;
+  color: var(--sky);
+  font-weight: 700;
+}
+
+@media (prefers-color-scheme: dark) {
+  .goal-rules-box {
+    --rule-line: #32353C;
+  }
+
+  .rule-table .rt-fine {
+    color: #FF9AA2;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -2304,89 +2491,47 @@ h1.editable-title:focus {
       <div class="goal-hint" id="goalHint" hidden></div>
       <div class="goal-memory-note" id="goalMemoryNote">말씀 암송은 종합의 <b>말씀암송</b> 체크로 계산해요 (미체크 3,000원)</div>
     </div>
-    <button type="button" class="goal-total" id="goalTotal" aria-expanded="false" aria-controls="goalBreakdown">
-      <span class="goal-total-label" id="goalTotalLabel">예상 벌금 0원</span>
-      <span class="goal-total-more"><span>내역</span><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
-    </button>
-    <div class="goal-breakdown" id="goalBreakdown" hidden></div>
+    <div class="goal-final-wrap" id="goalFinalWrap">
+      <div class="goal-final-title">종합 최종 벌금</div>
+      <button type="button" class="goal-final is-zero" id="goalTotal" aria-expanded="false" aria-controls="goalBreakdown" aria-label="종합 최종 벌금 내역 펼치기">
+        <span class="goal-final-left">
+          <span class="goal-final-label">최종 벌금</span>
+          <span class="goal-final-role" id="goalFinalRole">제자반</span>
+        </span>
+        <span class="goal-final-right">
+          <span class="goal-final-amt" id="goalFinalAmt">0원</span>
+          <span class="goal-final-more"><span>내역</span><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+        </span>
+      </button>
+      <div class="goal-breakdown" id="goalBreakdown" hidden></div>
+    </div>
     <button type="button" class="goal-total fines-rules-toggle" id="goalRulesBtn" aria-expanded="false" aria-controls="goalRules">
       <span class="goal-total-label">벌금 규칙표</span>
       <span class="goal-total-more"><span>보기</span><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
     </button>
     <div class="goal-rules" id="goalRules" hidden>
       <div class="goal-rules-box">
-        <div class="rule-card">
-          <div class="rule-card-head">기본 경건 <span>횟수별</span></div>
-          <div class="rule-row">
-            <div class="rule-item">
-              <span class="rule-name">말씀 · 큐티 · 감사</span>
-              <span class="rule-note">감사는 오전·오후 중 적은 횟수</span>
-            </div>
-            <div class="rule-val">주 4회 · 부족 1회당 <b class="rule-amt">1,000원</b></div>
-          </div>
-          <div class="rule-row">
-            <div class="rule-item">
-              <span class="rule-name">잠언</span>
-            </div>
-            <div class="rule-val">주 3회 · 부족 1회당 <b class="rule-amt">500원</b></div>
-          </div>
-          <div class="rule-row">
-            <div class="rule-item">
-              <span class="rule-name">새벽기도</span>
-              <span class="rule-note">주 3회 · 다른 요일</span>
-            </div>
-            <div class="rule-val">0회 <b class="rule-amt">10,000원</b> · 1회 <b class="rule-amt">5,000원</b></div>
-          </div>
-        </div>
-        <div class="rule-card">
-          <div class="rule-card-head">필수 참석 <span>불참 시</span></div>
-          <div class="rule-row">
-            <div class="rule-item">
-              <span class="rule-name">금새기</span>
-            </div>
-            <div class="rule-val rule-stack">
-              <span>임원·구역장·부구역장 <b class="rule-amt">30,000원</b></span>
-              <span>제자반 <b class="rule-amt">5,000원</b></span>
-            </div>
-          </div>
-          <div class="rule-row">
-            <div class="rule-item">
-              <span class="rule-name">말씀 암송</span>
-              <span class="rule-note">제자반 때 검사</span>
-            </div>
-            <div class="rule-val"><b class="rule-amt">3,000원</b></div>
-          </div>
-          <div class="rule-row">
-            <div class="rule-item">
-              <span class="rule-name">수요예배</span>
-              <span class="rule-note">근무 외 결석 · 사유에 '근무'면 0원</span>
-            </div>
-            <div class="rule-val"><b class="rule-amt">10,000원</b></div>
-          </div>
-          <div class="rule-row">
-            <div class="rule-item">
-              <span class="rule-name">2청자리</span>
-              <span class="rule-note">근무 외 결석</span>
-            </div>
-            <div class="rule-val">오전 <b class="rule-amt">5,000원</b> · 오후 <b class="rule-amt">5,000원</b></div>
-          </div>
-          <div class="rule-row">
-            <div class="rule-item">
-              <span class="rule-name">제자반</span>
-              <span class="rule-note">연락 없이 결석 (토 6~7시)</span>
-            </div>
-            <div class="rule-val"><b class="rule-amt">30,000원</b></div>
-          </div>
-          <div class="rule-row">
-            <div class="rule-item">
-              <span class="rule-name">2청 기도회</span>
-              <span class="rule-note">불참</span>
-            </div>
-            <div class="rule-val"><b class="rule-amt">10,000원</b></div>
-          </div>
-        </div>
+        <table class="rule-table" aria-label="벌금 규칙표">
+          <thead>
+            <tr><th scope="col">항목</th><th scope="col">기준</th><th scope="col">벌금</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="rt-name">말씀</td><td class="rt-goal">주 4회</td><td class="rt-fine">1회당 1,000원</td></tr>
+            <tr><td class="rt-name">큐티</td><td class="rt-goal">주 4회</td><td class="rt-fine">1회당 1,000원</td></tr>
+            <tr><td class="rt-name">감사</td><td class="rt-goal">주 4회<span class="rt-sub">적은 쪽 기준</span></td><td class="rt-fine">1회당 1,000원</td></tr>
+            <tr><td class="rt-name">잠언</td><td class="rt-goal">주 3회</td><td class="rt-fine">1회당 500원</td></tr>
+            <tr><td class="rt-name">새벽기도</td><td class="rt-goal">주 3회<span class="rt-sub">다른 요일 2회</span></td><td class="rt-fine"><span class="rt-line">0회 10,000원</span><span class="rt-line">1회 5,000원</span></td></tr>
+            <tr><td class="rt-name">금새기 불참</td><td class="rt-goal">필수 참석</td><td class="rt-fine"><span class="rt-line">리더 30,000원</span><span class="rt-line">제자반 5,000원</span></td></tr>
+            <tr><td class="rt-name">말씀 암송</td><td class="rt-goal">주 1회</td><td class="rt-fine">미완료 3,000원</td></tr>
+            <tr><td class="rt-name">수요예배</td><td class="rt-goal">근무 외 결석</td><td class="rt-fine">10,000원</td></tr>
+            <tr><td class="rt-name">2청자리</td><td class="rt-goal">근무 외 결석</td><td class="rt-fine">오전·오후 각 5,000원</td></tr>
+            <tr><td class="rt-name">제자반</td><td class="rt-goal">연락 없이 결석</td><td class="rt-fine">30,000원</td></tr>
+            <tr><td class="rt-name">2청 기도회</td><td class="rt-goal">불참</td><td class="rt-fine">10,000원</td></tr>
+          </tbody>
+        </table>
         <ul class="goal-rules-notes">
           <li>모든 공예배 필참 · 제자반 결석 시 목사님께 연락 필수</li>
+          <li>리더 = 임원 · 구역장 · 부구역장</li>
           <li>매주 감사 헌금 (금액 자유) · 십일조 필수</li>
         </ul>
       </div>
@@ -2474,6 +2619,13 @@ h1.editable-title:focus {
     </div>
 
     <div class="attend-block" id="attendBlock" aria-label="주중 모임 참석"></div>
+
+    <button type="button" class="summary-final-bar is-zero" id="summaryFinalBar" aria-label="종합 최종 벌금 보기">
+      <span class="summary-final-role" id="summaryFinalRole">제자반</span>
+      <span class="summary-final-label">최종 벌금</span>
+      <span class="summary-final-amt" id="summaryFinalAmt">0원</span>
+      <svg class="glyph summary-final-arrow" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+    </button>
   </section>
 
   <div class="actions-bar">
@@ -3440,7 +3592,11 @@ h1.editable-title:focus {
   const goalExtraChips = document.getElementById('goalExtraChips');
   const goalHint = document.getElementById('goalHint');
   const goalTotal = document.getElementById('goalTotal');
-  const goalTotalLabel = document.getElementById('goalTotalLabel');
+  const goalFinalRole = document.getElementById('goalFinalRole');
+  const goalFinalAmt = document.getElementById('goalFinalAmt');
+  const summaryFinalBar = document.getElementById('summaryFinalBar');
+  const summaryFinalRole = document.getElementById('summaryFinalRole');
+  const summaryFinalAmt = document.getElementById('summaryFinalAmt');
   const goalBreakdown = document.getElementById('goalBreakdown');
   const goalSteps = document.getElementById('goalSteps');
   const goalStep1Val = document.getElementById('goalStep1Val');
@@ -3743,11 +3899,19 @@ h1.editable-title:focus {
     goalHint.textContent = hint;
     goalHint.hidden = !hint;
 
-    goalTotalLabel.textContent = g.total === 0
-      ? ('예상 벌금 0원' + (g.allDone ? ' (달성 완료!)' : ''))
-      : ('예상 벌금 ' + goalWon(g.total));
+    // 종합 최종 벌금 — 왼쪽 회색 역할 배지 + 오른쪽 금액(0원 초록 · 1원 이상 빨강)
+    const finalRoleLabel = GOAL_ROLE_LABEL[g.role];
+    const finalAmtText = goalWon(g.total);
+    goalFinalRole.textContent = finalRoleLabel;
+    goalFinalAmt.textContent = finalAmtText;
     goalTotal.classList.toggle('is-zero', g.total === 0);
     goalTotal.classList.toggle('has-fine', g.total > 0);
+    if (summaryFinalBar) {
+      summaryFinalRole.textContent = finalRoleLabel;
+      summaryFinalAmt.textContent = finalAmtText;
+      summaryFinalBar.classList.toggle('is-zero', g.total === 0);
+      summaryFinalBar.classList.toggle('has-fine', g.total > 0);
+    }
 
     renderGoalBreakdown(g);
     return g;
@@ -3822,6 +3986,14 @@ h1.editable-title:focus {
     goalTotal.classList.toggle('open', willOpen);
     goalTotal.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
   });
+
+  // 종합 카드 맨 아래 요약 바 → 벌금 페이지로 이동
+  if (summaryFinalBar) {
+    summaryFinalBar.addEventListener('click', function() {
+      setFinesOpen(true);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
 
   // --- 기록 백업 · 불러오기 (JSON) ---
   (function initBackup() {
