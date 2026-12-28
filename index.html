@@ -1071,13 +1071,19 @@ h1.editable-title:focus {
   transform: scale(0.96);
 }
 
-/* 목표 달성 · 예상 벌금 (제자반 경건생활 기준표) */
+/* 이번 주 목표 · 예상 벌금 (임원·구역장·부구역장·제자반 4역할 기준표) */
 .goal-sheet {
-  margin-top: 12px;
+  margin: 0 0 16px;
   background: var(--sheet);
   border: 2px solid var(--border);
   border-radius: 16px;
   padding: 12px;
+}
+
+.month-pill.fines-pill {
+  border-color: var(--sky);
+  color: var(--sky);
+  font-weight: 700;
 }
 
 .goal-header {
@@ -1157,35 +1163,54 @@ h1.editable-title:focus {
   transform: rotate(180deg);
 }
 
-.goal-role-row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
+/* 내 역할 4칩 — 임원 | 구역장 | 부구역장 | 제자반 중 정확히 1개 */
+.goal-role {
   margin-top: 10px;
 }
 
 .goal-role-label {
-  font-size: 12px;
-  font-weight: 600;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.3;
+}
+
+.goal-role-label span {
+  font-size: 11px;
+  font-weight: 500;
   color: var(--ink-muted);
-  margin-right: 1px;
-  white-space: nowrap;
+}
+
+.goal-role-chips {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.goal-role-chips[hidden] {
+  display: none;
 }
 
 .goal-role-chip {
   appearance: none;
+  flex: 1 1 0;
+  min-width: 0;
   border: 1.5px solid var(--divider);
   background: var(--sheet);
   color: var(--ink-muted);
   font-family: inherit;
   font-size: 13px;
   font-weight: 600;
-  min-height: 36px;
-  padding: 0 12px;
+  min-height: 38px;
+  padding: 0 4px;
   border-radius: 999px;
   cursor: pointer;
   white-space: nowrap;
+  text-align: center;
   transition: transform 0.1s, background 0.15s, border-color 0.15s, color 0.15s;
 }
 
@@ -1198,6 +1223,212 @@ h1.editable-title:focus {
   background: var(--sky-soft);
   color: var(--sky);
   font-weight: 700;
+}
+
+/* 이번 주 목표 카드 맨 아래 — 벌금 페이지로 가는 작은 링크 */
+.goal-more {
+  appearance: none;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  min-height: 38px;
+  padding: 8px 2px 4px;
+  border: none;
+  border-top: 1px dashed var(--divider);
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+  text-align: left;
+}
+
+.goal-more:active {
+  opacity: 0.65;
+}
+
+.goal-more-label {
+  min-width: 0;
+}
+
+.goal-more-cta {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--sky);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.goal-more-cta .glyph {
+  width: 13px;
+  height: 13px;
+}
+
+/* 벌금 페이지(상단 ‘벌금’ 버튼으로 여는 시트) */
+.fines-drawer {
+  padding: 14px 14px 16px;
+}
+
+.fines-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.fines-title {
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.fines-role-current {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.fines-role-current b {
+  color: var(--sky);
+  font-weight: 700;
+}
+
+.fines-role-toggle {
+  appearance: none;
+  border: 1.2px solid var(--divider);
+  background: var(--sheet);
+  color: var(--ink-muted);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  min-height: 28px;
+  padding: 0 9px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.fines-role-toggle.open {
+  border-color: var(--sky);
+  background: var(--sky-soft);
+  color: var(--sky);
+}
+
+.fines-role-chips {
+  margin-top: 8px;
+}
+
+.fines-sub {
+  margin-top: 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.3;
+}
+
+.fines-short {
+  margin-top: 6px;
+  border-top: 1.2px solid var(--divider);
+}
+
+.fines-short-row {
+  --goal-color: var(--goal-red);
+  --goal-track: var(--goal-red-soft);
+  --goal-ink: var(--goal-red-ink);
+  padding: 7px 0;
+  border-bottom: 1px dashed var(--divider);
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.fines-short-row:last-child {
+  border-bottom: none;
+}
+
+.fines-short-row.is-green {
+  --goal-color: var(--goal-green);
+  --goal-track: var(--goal-green-soft);
+  --goal-ink: var(--goal-green-ink);
+}
+
+.fines-short-row.is-blue {
+  --goal-color: var(--goal-blue);
+  --goal-track: var(--goal-blue-soft);
+  --goal-ink: var(--goal-blue-ink);
+}
+
+.fines-short-main {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.fines-short-name {
+  flex: 0 0 auto;
+  min-width: 52px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.fines-short-meta {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+
+.fines-short-amt {
+  flex: 0 0 auto;
+  font-weight: 700;
+  color: var(--goal-red-ink);
+  white-space: nowrap;
+}
+
+.fines-short-done {
+  flex: 1 1 auto;
+  font-weight: 700;
+  color: var(--goal-ink);
+  white-space: nowrap;
+}
+
+.fines-short-row.is-blue .fines-short-done {
+  color: var(--goal-blue-ink);
+}
+
+.fines-short-note {
+  margin: 2px 0 0 58px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  line-height: 1.35;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.fines-drawer .goal-extra {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1.2px solid var(--divider);
+}
+
+.fines-drawer .goal-total {
+  margin-top: 12px;
 }
 
 .goal-list {
@@ -1232,7 +1463,8 @@ h1.editable-title:focus {
 }
 
 /* 3색 진행 막대 — 빨강: 벌금 구간 · 초록: 벌금 면제 ~ 100% 미만 · 파랑: 100% */
-.goal-sheet {
+.goal-sheet,
+.fines-drawer {
   --goal-red: #ef6c75;
   --goal-red-ink: #d6434f;
   --goal-red-soft: #fdecef;
@@ -1245,7 +1477,8 @@ h1.editable-title:focus {
 }
 
 @media (prefers-color-scheme: dark) {
-  .goal-sheet {
+  .goal-sheet,
+  .fines-drawer {
     --goal-red-ink: #ff9aa2;
     --goal-red-soft: #3a2226;
     --goal-green-ink: #7fe0a8;
@@ -1875,26 +2108,8 @@ h1.editable-title:focus {
   color: var(--divider);
 }
 
-.goal-week {
-  margin: 0 0 16px;
-}
-
-.goal-week-head {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 2px 8px;
-  margin-bottom: 2px;
-}
-
-.goal-week-note {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--ink-muted);
-  line-height: 1.3;
-}
-
-/* 항목명(말씀·큐티·새벽기도·감사 등)은 읽기 쉬운 고딕체로 — 큰제목·중제목은 기존 둥근 글씨체 그대로 */
+/* 항목명 · 부제 · 숫자 · 칩 · 범례 · 팁은 읽기 쉬운 고딕체로 —
+   큰제목·중제목(경건생활 · 이번 주 목표 · 벌금 · 종합 · 요일 월~주일)만 둥근 글씨체(--app-font) 그대로 */
 :root {
   --item-font: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
 }
@@ -1902,11 +2117,44 @@ h1.editable-title:focus {
 .item-label,
 .count-chip,
 .attend-label-name,
+.goal-badge,
+.goal-rules-btn,
+.goal-step-tag,
+.goal-step-name,
+.goal-step-val,
+.goal-pct,
+.goal-all-count,
+.goal-all-msg,
+.goal-role-label,
+.goal-role-label span,
+.goal-role-chip,
+.goal-legend,
 .goal-name,
-.goal-chip,
+.goal-count,
+.goal-left,
+.goal-fine,
+.goal-done,
 .goal-sub,
+.goal-more,
+.goal-extra-title,
+.goal-extra-title span,
+.goal-chip,
+.goal-hint,
+.goal-memory-note,
+.goal-total-label,
+.goal-total-more,
 .goal-bd-label,
-.goal-rules tbody td:first-child {
+.goal-bd-note,
+.goal-bd-amt,
+.goal-bd-empty,
+.goal-rules th,
+.goal-rules td,
+.goal-rules-notes,
+.onboard-tip,
+.fines-role-current,
+.fines-role-toggle,
+.fines-sub,
+.fines-short-row {
   font-family: var(--item-font);
 }
 
@@ -2004,6 +2252,7 @@ h1.editable-title:focus {
       <span class="week-break" aria-hidden="true"></span>
       <button type="button" class="today-pill" id="goToday" hidden>이번 주</button>
       <button type="button" class="month-pill" id="monthToggle" aria-expanded="false">월간 누적</button>
+      <button type="button" class="month-pill" id="finesToggle" aria-expanded="false" aria-controls="finesDrawer">벌금</button>
       <button type="button" class="month-pill" id="styleToggle" aria-expanded="false">꾸미기</button>
       <button type="button" class="month-pill" id="backupToggle" aria-expanded="false">백업</button>
     </div>
@@ -2056,126 +2305,23 @@ h1.editable-title:focus {
     <div class="backup-status" id="backupStatus" role="status" hidden></div>
   </section>
 
-  <section class="month-drawer" id="monthDrawer" aria-label="이번 달 누적">
-    <div class="month-drawer-title" id="monthDrawerTitle"></div>
-    <div class="month-stats" id="monthStats"></div>
-
-    <div class="preview-block">
-      <div class="grass-week-head"><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span><span>일</span></div>
-      <div class="grass-grid" id="grassGrid"></div>
-    </div>
-  </section>
-
-  <div class="onboard-tip tip-week" data-tip="week" role="button" tabindex="0">
-    <span class="tip-text">칸을 눌러 체크하고, 결석·불참 사유도 적을 수 있어요 · 탭하면 닫기</span>
-  </div>
-
-  <section class="sheet" id="dailySheet" aria-label="요일별 경건생활 체크표"></section>
-
-  <section class="goal-sheet goal-week" id="goalWeek" aria-label="이번 주 목표 달성 막대">
-    <div class="goal-week-head">
-      <span class="goal-title">이번 주 목표</span>
-      <span class="goal-week-note">직책·벌금 규칙은 아래 ‘목표 달성’ 카드에서 바꿔요</span>
-    </div>
-    <div class="goal-steps z-red" id="goalWeekSteps">
-      <div class="goal-step-row" aria-label="1차 목표 · 벌금 면제">
-        <span class="goal-step-tag">1차 목표</span>
-        <span class="goal-step-name">벌금 면제</span>
-        <span class="goal-step-val" id="goalWeekStep1">예상 26,500원</span>
-      </div>
-      <div class="goal-step-row" aria-label="최종 목표 · 전체 경건 100%">
-        <span class="goal-step-tag tag-final">최종 목표</span>
-        <span class="goal-step-name">전체 경건 100%</span>
-        <span class="goal-pct" id="goalWeekPct">0%</span>
-      </div>
-      <div class="goal-all-track" id="goalWeekTrack" role="progressbar" aria-label="전체 경건 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-        <span class="goal-all-fill" id="goalWeekFill"></span>
-      </div>
-      <div class="goal-all-meta">
-        <span class="goal-all-count" id="goalWeekCount">0 / 47칸</span>
-        <span class="goal-all-msg" id="goalWeekMsg">올클리어까지 47칸 남았어요</span>
+  <section class="month-drawer fines-drawer" id="finesDrawer" aria-label="벌금 계산과 규칙">
+    <div class="fines-head">
+      <div class="fines-title">벌금</div>
+      <div class="fines-role-current">
+        <span>내 역할</span>
+        <b id="finesRoleLabel">제자반</b>
+        <button type="button" class="fines-role-toggle" id="finesRoleToggle" aria-expanded="false" aria-controls="finesRoleChips">변경</button>
       </div>
     </div>
-    <div class="goal-legend" aria-label="막대 색 안내 — 빨강 벌금 구간, 초록 벌금 면제, 파랑 100%, 세로 눈금은 면제 기준">
-      <span><i class="lg-dot lg-red"></i>벌금 구간</span><span class="lg-sep">·</span>
-      <span><i class="lg-dot lg-green"></i>면제</span><span class="lg-sep">·</span>
-      <span><i class="lg-dot lg-blue"></i>100%</span><span class="lg-sep">·</span>
-      <span><i class="lg-mark"></i>면제 기준</span>
-    </div>
-    <div class="goal-list" id="goalWeekList"></div>
-  </section>
-
-  <section class="summary-sheet" aria-label="종합">
-    <div class="onboard-tip tip-face tip-in-sheet" data-tip="face" role="button" tabindex="0">
-      <span class="tip-text">여기를 눌러 원하는 사진·일러스트를 넣어 보세요 · 탭하면 닫기</span>
-    </div>
-    <div class="summary-left">
-      <div class="summary-title">종합</div>
-          <div class="face-wrap">
-      <button type="button" class="face-btn face-slot" id="faceBtn" aria-label="종합 그림 넣기">
-        <img class="face-slot-img" id="faceImg" alt="종합 그림" hidden>
-        <span class="face-slot-empty" id="faceEmpty">
-          <span class="face-slot-plus" aria-hidden="true">+</span>
-          <span class="face-slot-label">그림 넣기</span>
-        </span>
-      </button>
-      <input type="file" id="faceInput" accept="image/*" hidden>
-    </div>
-    </div>
-
-    <div class="summary-right">
-      <div class="counts-row" id="countsRow"></div>
-      <div class="extra-row" id="extraRow2"></div>
-    </div>
-
-    <div class="attend-block" id="attendBlock" aria-label="주중 모임 참석"></div>
-  </section>
-
-  <div class="onboard-tip tip-goal" data-tip="goal" role="button" tabindex="0">
-    <span class="tip-text">🔴 벌금 구간 · 🟢 면제 · 🔵 100%! 직책도 눌러 바꿀 수 있어요 · 탭하면 닫기</span>
-  </div>
-  <section class="goal-sheet" id="goalSheet" aria-label="목표 달성과 예상 벌금">
-    <div class="goal-header">
-      <div class="goal-title-wrap">
-        <span class="goal-title">목표 달성</span>
-        <span class="goal-badge" id="goalBadge">0 / 5 달성</span>
-      </div>
-      <button type="button" class="goal-rules-btn" id="goalRulesBtn" aria-expanded="false" aria-controls="goalRules">
-        <span>벌금 규칙</span>
-        <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
-      </button>
-    </div>
-    <div class="goal-steps z-red" id="goalSteps">
-      <div class="goal-step-row" aria-label="1차 목표 · 벌금 면제">
-        <span class="goal-step-tag">1차 목표</span>
-        <span class="goal-step-name">벌금 면제</span>
-        <span class="goal-step-val" id="goalStep1Val">예상 26,500원</span>
-      </div>
-      <div class="goal-step-row" aria-label="최종 목표 · 전체 경건 100%">
-        <span class="goal-step-tag tag-final">최종 목표</span>
-        <span class="goal-step-name">전체 경건 100%</span>
-        <span class="goal-pct" id="goalPct">0%</span>
-      </div>
-      <div class="goal-all-track" id="goalAllTrack" role="progressbar" aria-label="전체 경건 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-        <span class="goal-all-fill" id="goalAllFill"></span>
-      </div>
-      <div class="goal-all-meta">
-        <span class="goal-all-count" id="goalAllCount">0 / 47칸</span>
-        <span class="goal-all-msg" id="goalAllMsg">올클리어까지 47칸 남았어요</span>
-      </div>
-    </div>
-    <div class="goal-legend" id="goalLegend" aria-label="막대 색 안내 — 빨강 벌금 구간, 초록 벌금 면제, 파랑 100%, 세로 눈금은 면제 기준">
-      <span><i class="lg-dot lg-red"></i>벌금 구간</span><span class="lg-sep">·</span>
-      <span><i class="lg-dot lg-green"></i>면제</span><span class="lg-sep">·</span>
-      <span><i class="lg-dot lg-blue"></i>100%</span><span class="lg-sep">·</span>
-      <span><i class="lg-mark"></i>면제 기준</span>
-    </div>
-    <div class="goal-role-row" role="group" aria-label="내 직책 선택">
-      <span class="goal-role-label">내 직책</span>
-      <button type="button" class="goal-role-chip" data-role="leader" aria-pressed="false">임원 · 구역장 · 부구역장</button>
+    <div class="goal-role-chips fines-role-chips" id="finesRoleChips" role="group" aria-label="내 역할 변경" hidden>
+      <button type="button" class="goal-role-chip" data-role="exec" aria-pressed="false">임원</button>
+      <button type="button" class="goal-role-chip" data-role="district" aria-pressed="false">구역장</button>
+      <button type="button" class="goal-role-chip" data-role="vice" aria-pressed="false">부구역장</button>
       <button type="button" class="goal-role-chip" data-role="member" aria-pressed="true">제자반</button>
     </div>
-    <div class="goal-list" id="goalList"></div>
+    <div class="fines-sub">항목별 부족 횟수 · 금액</div>
+    <div class="fines-short" id="finesShortList"></div>
     <div class="goal-extra">
       <div class="goal-extra-title">추가 확인 <span>해당하면 눌러요</span></div>
       <div class="goal-extra-chips" id="goalExtraChips" role="group" aria-label="추가 벌금 확인">
@@ -2186,13 +2332,17 @@ h1.editable-title:focus {
         <button type="button" class="goal-chip" data-fine="prayer2" aria-pressed="false" aria-label="2청 기도회 불참 10,000원">2청 기도회 불참</button>
       </div>
       <div class="goal-hint" id="goalHint" hidden></div>
-      <div class="goal-memory-note" id="goalMemoryNote">말씀 암송은 위 종합의 <b>말씀암송</b> 체크로 계산해요 (미체크 3,000원)</div>
+      <div class="goal-memory-note" id="goalMemoryNote">말씀 암송은 종합의 <b>말씀암송</b> 체크로 계산해요 (미체크 3,000원)</div>
     </div>
     <button type="button" class="goal-total" id="goalTotal" aria-expanded="false" aria-controls="goalBreakdown">
       <span class="goal-total-label" id="goalTotalLabel">예상 벌금 0원</span>
       <span class="goal-total-more"><span>내역</span><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
     </button>
     <div class="goal-breakdown" id="goalBreakdown" hidden></div>
+    <button type="button" class="goal-total fines-rules-toggle" id="goalRulesBtn" aria-expanded="false" aria-controls="goalRules">
+      <span class="goal-total-label">벌금 규칙표</span>
+      <span class="goal-total-more"><span>보기</span><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
+    </button>
     <div class="goal-rules" id="goalRules" hidden>
       <div class="goal-rules-box">
         <table>
@@ -2220,6 +2370,99 @@ h1.editable-title:focus {
         <li>십일조 필수!!</li>
       </ul>
     </div>
+  </section>
+
+  <section class="month-drawer" id="monthDrawer" aria-label="이번 달 누적">
+    <div class="month-drawer-title" id="monthDrawerTitle"></div>
+    <div class="month-stats" id="monthStats"></div>
+
+    <div class="preview-block">
+      <div class="grass-week-head"><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span><span>일</span></div>
+      <div class="grass-grid" id="grassGrid"></div>
+    </div>
+  </section>
+
+  <div class="onboard-tip tip-week" data-tip="week" role="button" tabindex="0">
+    <span class="tip-text">칸을 눌러 체크하고, 결석·불참 사유도 적을 수 있어요 · 탭하면 닫기</span>
+  </div>
+
+  <section class="sheet" id="dailySheet" aria-label="요일별 경건생활 체크표"></section>
+
+  <div class="onboard-tip tip-goal" data-tip="goal" role="button" tabindex="0">
+    <span class="tip-text">🔴 벌금 구간 · 🟢 면제 · 🔵 100%! 내 역할을 고르면 금새기 벌금이 달라져요 · 탭하면 닫기</span>
+  </div>
+  <section class="goal-sheet" id="goalSheet" aria-label="이번 주 목표 달성">
+    <div class="goal-header">
+      <div class="goal-title-wrap">
+        <span class="goal-title">이번 주 목표</span>
+        <span class="goal-badge" id="goalBadge">0 / 5 달성</span>
+      </div>
+    </div>
+    <div class="goal-role" role="group" aria-label="내 역할 선택 (금새기 불참 벌금 기준)">
+      <div class="goal-role-label">내 역할 <span>금새기 불참 벌금이 달라져요</span></div>
+      <div class="goal-role-chips">
+        <button type="button" class="goal-role-chip" data-role="exec" aria-pressed="false">임원</button>
+        <button type="button" class="goal-role-chip" data-role="district" aria-pressed="false">구역장</button>
+        <button type="button" class="goal-role-chip" data-role="vice" aria-pressed="false">부구역장</button>
+        <button type="button" class="goal-role-chip" data-role="member" aria-pressed="true">제자반</button>
+      </div>
+    </div>
+    <div class="goal-steps z-red" id="goalSteps">
+      <div class="goal-step-row" aria-label="1차 목표 · 벌금 면제">
+        <span class="goal-step-tag">1차 목표</span>
+        <span class="goal-step-name">벌금 면제</span>
+        <span class="goal-step-val" id="goalStep1Val">예상 26,500원</span>
+      </div>
+      <div class="goal-step-row" aria-label="최종 목표 · 전체 경건 100%">
+        <span class="goal-step-tag tag-final">최종 목표</span>
+        <span class="goal-step-name">전체 경건 100%</span>
+        <span class="goal-pct" id="goalPct">0%</span>
+      </div>
+      <div class="goal-all-track" id="goalAllTrack" role="progressbar" aria-label="전체 경건 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <span class="goal-all-fill" id="goalAllFill"></span>
+      </div>
+      <div class="goal-all-meta">
+        <span class="goal-all-count" id="goalAllCount">0 / 47칸</span>
+        <span class="goal-all-msg" id="goalAllMsg">올클리어까지 47칸 남았어요</span>
+      </div>
+    </div>
+    <div class="goal-legend" id="goalLegend" aria-label="막대 색 안내 — 빨강 벌금 구간, 초록 벌금 면제, 파랑 100%, 세로 눈금은 면제 기준">
+      <span><i class="lg-dot lg-red"></i>벌금 구간</span><span class="lg-sep">·</span>
+      <span><i class="lg-dot lg-green"></i>면제</span><span class="lg-sep">·</span>
+      <span><i class="lg-dot lg-blue"></i>100%</span><span class="lg-sep">·</span>
+      <span><i class="lg-mark"></i>면제 기준</span>
+    </div>
+    <div class="goal-list" id="goalList"></div>
+    <button type="button" class="goal-more" id="goalMoreBtn" aria-controls="finesDrawer">
+      <span class="goal-more-label">추가 확인 · 벌금 내역 · 규칙표</span>
+      <span class="goal-more-cta">벌금 보기 <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg></span>
+    </button>
+  </section>
+
+  <section class="summary-sheet" aria-label="종합">
+    <div class="onboard-tip tip-face tip-in-sheet" data-tip="face" role="button" tabindex="0">
+      <span class="tip-text">여기를 눌러 원하는 사진·일러스트를 넣어 보세요 · 탭하면 닫기</span>
+    </div>
+    <div class="summary-left">
+      <div class="summary-title">종합</div>
+          <div class="face-wrap">
+      <button type="button" class="face-btn face-slot" id="faceBtn" aria-label="종합 그림 넣기">
+        <img class="face-slot-img" id="faceImg" alt="종합 그림" hidden>
+        <span class="face-slot-empty" id="faceEmpty">
+          <span class="face-slot-plus" aria-hidden="true">+</span>
+          <span class="face-slot-label">그림 넣기</span>
+        </span>
+      </button>
+      <input type="file" id="faceInput" accept="image/*" hidden>
+    </div>
+    </div>
+
+    <div class="summary-right">
+      <div class="counts-row" id="countsRow"></div>
+      <div class="extra-row" id="extraRow2"></div>
+    </div>
+
+    <div class="attend-block" id="attendBlock" aria-label="주중 모임 참석"></div>
   </section>
 
   <div class="actions-bar">
@@ -3379,15 +3622,28 @@ h1.editable-title:focus {
     styleToggle.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
   });
 
-  // --- 목표 달성 · 예상 벌금 계산 (제자반 경건생활 기준표) ---
+  // --- 이번 주 목표 달성 · 벌금 계산 (임원/구역장/부구역장/제자반 4역할) ---
   const GOAL_ROLE_KEY = 'devotion_role';
   const GOAL_WORD_FINE = [4000, 3000, 2000, 1000];
   const GOAL_PROVERBS_FINE = [1500, 1000, 500];
   const GOAL_DAWN_OTHER_FINE = [10000, 5000];
-  const GOAL_FRIDAY_FINE = { leader: 30000, member: 5000 };
+  // 금새기 불참 벌금 — 임원·구역장·부구역장 30,000원 / 제자반 5,000원
+  const GOAL_FRIDAY_FINE = { exec: 30000, district: 30000, vice: 30000, member: 5000 };
+  const GOAL_ROLE_LABEL = { exec: '임원', district: '구역장', vice: '부구역장', member: '제자반' };
+  const GOAL_ROLE_ALIAS = {
+    exec: 'exec', district: 'district', vice: 'vice', member: 'member',
+    leader: 'exec', '임원': 'exec', '구역장': 'district', '부구역장': 'vice', '제자반': 'member'
+  };
   const goalSheet = document.getElementById('goalSheet');
   const goalBadge = document.getElementById('goalBadge');
   const goalList = document.getElementById('goalList');
+  const goalMoreBtn = document.getElementById('goalMoreBtn');
+  const finesToggle = document.getElementById('finesToggle');
+  const finesDrawer = document.getElementById('finesDrawer');
+  const finesRoleLabel = document.getElementById('finesRoleLabel');
+  const finesRoleToggle = document.getElementById('finesRoleToggle');
+  const finesRoleChips = document.getElementById('finesRoleChips');
+  const finesShortList = document.getElementById('finesShortList');
   const goalRulesBtn = document.getElementById('goalRulesBtn');
   const goalRules = document.getElementById('goalRules');
   const goalExtraChips = document.getElementById('goalExtraChips');
@@ -3403,26 +3659,6 @@ h1.editable-title:focus {
   const goalAllCount = document.getElementById('goalAllCount');
   const goalAllMsg = document.getElementById('goalAllMsg');
 
-  // 주간(월~금) 표 아래에 붙는 같은 막대그래프 (같은 계산 결과로 함께 갱신)
-  const goalWeekList = document.getElementById('goalWeekList');
-  const goalWeekSteps = document.getElementById('goalWeekSteps');
-  const goalWeekStep1 = document.getElementById('goalWeekStep1');
-  const goalWeekPct = document.getElementById('goalWeekPct');
-  const goalWeekTrack = document.getElementById('goalWeekTrack');
-  const goalWeekFill = document.getElementById('goalWeekFill');
-  const goalWeekCount = document.getElementById('goalWeekCount');
-  const goalWeekMsg = document.getElementById('goalWeekMsg');
-
-  function goalBoards() {
-    const boards = [{ rowsEl: goalList, stepsEl: goalSteps, step1El: goalStep1Val, pctEl: goalPct,
-      fillEl: goalAllFill, trackEl: goalAllTrack, countEl: goalAllCount, msgEl: goalAllMsg }];
-    if (goalWeekList && goalWeekSteps) {
-      boards.push({ rowsEl: goalWeekList, stepsEl: goalWeekSteps, step1El: goalWeekStep1, pctEl: goalWeekPct,
-        fillEl: goalWeekFill, trackEl: goalWeekTrack, countEl: goalWeekCount, msgEl: goalWeekMsg });
-    }
-    return boards;
-  }
-
   function goalStepFine(n, table) {
     return n >= table.length ? 0 : table[n];
   }
@@ -3431,8 +3667,14 @@ h1.editable-title:focus {
     return n.toLocaleString('ko-KR') + '원';
   }
 
+  // 저장값 호환: 새 4역할 키 + 예전 'leader'(임원·구역장·부구역장 묶음 → 임원) + 한글 라벨, 기본 제자반
   function getGoalRole() {
-    return localStorage.getItem(GOAL_ROLE_KEY) === 'leader' ? 'leader' : 'member';
+    const raw = String(localStorage.getItem(GOAL_ROLE_KEY) || '').trim();
+    const mapped = GOAL_ROLE_ALIAS[raw] || 'member';
+    if (raw && raw !== mapped) {
+      try { localStorage.setItem(GOAL_ROLE_KEY, mapped); } catch (e) {}
+    }
+    return mapped;
   }
 
   // 금요새기: 종합의 O/X가 먼저, 없으면 주간 표의 금요일 새벽기도 체크를 참석으로 본다.
@@ -3529,7 +3771,7 @@ h1.editable-title:focus {
           ? '<span class="goal-sub-o">금새기 O</span> · 참석'
           : (fridayState === 'X'
             ? '<span class="goal-sub-x">금새기 X</span> · 불참 '
-              + (role === 'leader' ? '임원·구역장·부구역장 ' : '제자반 ') + goalWon(fineFriday)
+              + GOAL_ROLE_LABEL[role] + ' ' + goalWon(fineFriday)
             : '금새기 O/X 아직 확인 안 함') }
     ];
 
@@ -3538,7 +3780,7 @@ h1.editable-title:focus {
     if (fineQt) breakdown.push({ label: '큐티', note: c.qt + '회 / 목표 4회', amount: fineQt });
     if (fineThanks) breakdown.push({ label: '감사 제목', note: '오전 ' + c.thanksAm + '/4 · 오후 ' + c.thanksPm + '/4 (오전·오후 중 적은 횟수 기준)', amount: fineThanks });
     if (fineProverbs) breakdown.push({ label: '잠언 1장 읽기', note: c.proverbs + '회 / 목표 3회', amount: fineProverbs });
-    if (fineFriday) breakdown.push({ label: '새벽기도 · 금요새기 불참', note: role === 'leader' ? '임원 · 구역장 · 부구역장' : '제자반', amount: fineFriday });
+    if (fineFriday) breakdown.push({ label: '새벽기도 · 금요새기 불참', note: GOAL_ROLE_LABEL[role], amount: fineFriday });
     if (fineDawnOther) breakdown.push({ label: '새벽기도 · 다른 요일', note: c.dawnOther + '회 / 목표 2회', amount: fineDawnOther });
     if (fineMemory) breakdown.push({ label: '말씀 암송', note: '아직 체크 안 함 · 종합의 말씀암송', amount: fineMemory });
     if (fineWed) breakdown.push({ label: '수요예배 근무 외 결석', note: (wedAuto && !wedToggle) ? "불참 사유에 '근무' 없음" : '', amount: fineWed });
@@ -3589,7 +3831,33 @@ h1.editable-title:focus {
         + (r.sub ? '<div class="goal-sub">' + r.sub + '</div>' : '')
         + '</div>';
     }).join('');
-    goalBoards().forEach(function(b) { b.rowsEl.innerHTML = rowsHtml; });
+    goalList.innerHTML = rowsHtml;
+  }
+
+  // 벌금 페이지 — 항목별 부족 횟수 · 금액 요약 (메인 카드 막대와 같은 계산 결과)
+  function renderFinesShort(g) {
+    if (!finesShortList) return;
+    const wt = g.rows.length ? g.rows[0].wt : 7;
+    const notes = {
+      thanks: '오전 ' + g.c.thanksAm + '/' + wt + ' · 오후 ' + g.c.thanksPm + '/' + wt,
+      dawn: (g.fridayState === 'O'
+          ? '금새기 O'
+          : (g.fridayState === 'X'
+            ? '금새기 X · ' + GOAL_ROLE_LABEL[g.role] + ' ' + goalWon(GOAL_FRIDAY_FINE[g.role])
+            : '금새기 O/X 확인 전'))
+        + ' · 다른 요일 ' + g.c.dawnOther + '회'
+    };
+    finesShortList.innerHTML = g.rows.map(function(r) {
+      const zone = goalZone(r.fine, r.wd, r.wt);
+      const status = r.done
+        ? '<span class="fines-short-done">✓ 달성</span>'
+        : '<span class="fines-short-meta">' + r.count + '/' + r.wt + ' · ' + r.left + '</span>'
+          + (r.fine > 0 ? '<span class="fines-short-amt">' + goalWon(r.fine) + '</span>' : '');
+      return '<div class="fines-short-row is-' + zone + (r.done ? ' is-done' : '') + '" data-goal="' + r.id + '">'
+        + '<div class="fines-short-main"><span class="fines-short-name">' + r.name + '</span>' + status + '</div>'
+        + (notes[r.id] ? '<div class="fines-short-note">' + notes[r.id] + '</div>' : '')
+        + '</div>';
+    }).join('');
   }
 
   function renderGoalSteps(g) {
@@ -3609,19 +3877,17 @@ h1.editable-title:focus {
         : '올클리어까지 ' + leftN + '칸 남았어요');
     const step1Text = step1Pass ? '0원 🎉' : ('예상 ' + goalWon(g.total));
 
-    goalBoards().forEach(function(b) {
-      b.stepsEl.classList.remove('z-red', 'z-green', 'z-blue');
-      b.stepsEl.classList.add('z-' + zone);
-      b.stepsEl.classList.toggle('is-pass', step1Pass && !allClear);
-      b.stepsEl.classList.toggle('is-allclear', allClear);
-      b.step1El.textContent = step1Text;
-      b.step1El.classList.toggle('is-pass', step1Pass);
-      b.pctEl.textContent = pct + '%';
-      b.fillEl.style.width = pct + '%';
-      b.trackEl.setAttribute('aria-valuenow', String(pct));
-      b.countEl.textContent = w.done + ' / ' + w.total + '칸';
-      b.msgEl.textContent = msg;
-    });
+    goalSteps.classList.remove('z-red', 'z-green', 'z-blue');
+    goalSteps.classList.add('z-' + zone);
+    goalSteps.classList.toggle('is-pass', step1Pass && !allClear);
+    goalSteps.classList.toggle('is-allclear', allClear);
+    goalStep1Val.textContent = step1Text;
+    goalStep1Val.classList.toggle('is-pass', step1Pass);
+    goalPct.textContent = pct + '%';
+    goalAllFill.style.width = pct + '%';
+    goalAllTrack.setAttribute('aria-valuenow', String(pct));
+    goalAllCount.textContent = w.done + ' / ' + w.total + '칸';
+    goalAllMsg.textContent = msg;
   }
 
   function renderGoalBreakdown(g) {
@@ -3651,17 +3917,20 @@ h1.editable-title:focus {
     const weekKey = weekKeyArg || fmtKey(activeMonday);
     const g = computeGoals(weekKey);
 
-    document.querySelectorAll('#goalSheet .goal-role-chip').forEach(function(btn) {
+    // 역할 4칩 — 메인 카드 + 벌금 페이지(변경용) 모두 같은 상태로 맞춘다
+    document.querySelectorAll('.goal-role-chip').forEach(function(btn) {
       const on = btn.dataset.role === g.role;
       btn.classList.toggle('active', on);
       btn.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
+    if (finesRoleLabel) finesRoleLabel.textContent = GOAL_ROLE_LABEL[g.role];
 
     goalBadge.textContent = g.achieved + ' / 5 달성';
     goalBadge.classList.toggle('is-all', g.allDone);
 
     renderGoalSteps(g);
     renderGoalRows(g);
+    renderFinesShort(g);
 
     const chipState = {
       wed: g.wedOn,
@@ -3693,11 +3962,39 @@ h1.editable-title:focus {
     return g;
   }
 
-  document.querySelectorAll('#goalSheet .goal-role-chip').forEach(function(btn) {
+  document.querySelectorAll('.goal-role-chip').forEach(function(btn) {
     btn.addEventListener('click', function() {
-      localStorage.setItem(GOAL_ROLE_KEY, btn.dataset.role === 'leader' ? 'leader' : 'member');
+      const role = GOAL_ROLE_ALIAS[btn.dataset.role] || 'member';
+      localStorage.setItem(GOAL_ROLE_KEY, role);
       renderGoals();
     });
+  });
+
+  // 벌금 페이지 — 상단 ‘벌금’ 버튼 / 목표 카드의 ‘벌금 보기 ›’
+  function setFinesOpen(open) {
+    if (!finesDrawer || !finesToggle) return;
+    finesDrawer.classList.toggle('open', open);
+    finesToggle.classList.toggle('active', open);
+    finesToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) renderGoals();
+  }
+
+  if (finesToggle) finesToggle.addEventListener('click', function() {
+    setFinesOpen(!finesDrawer.classList.contains('open'));
+  });
+
+  if (goalMoreBtn) goalMoreBtn.addEventListener('click', function() {
+    setFinesOpen(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  // 벌금 페이지에서 현재 역할을 탭하면 그 자리에서도 바꿀 수 있다
+  if (finesRoleToggle && finesRoleChips) finesRoleToggle.addEventListener('click', function() {
+    const willShow = finesRoleChips.hidden;
+    finesRoleChips.hidden = !willShow;
+    finesRoleToggle.classList.toggle('open', willShow);
+    finesRoleToggle.setAttribute('aria-expanded', willShow ? 'true' : 'false');
+    finesRoleToggle.textContent = willShow ? '접기' : '변경';
   });
 
   goalExtraChips.addEventListener('click', function(e) {
