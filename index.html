@@ -2121,6 +2121,12 @@ h1.editable-title:focus {
   --final-line: #F2B3BB;
 }
 
+.goal-final.is-blue {
+  --final-ink: #2F6CB5;
+  --final-bg: #E6F0FB;
+  --final-line: #B7D2F0;
+}
+
 .goal-final-left {
   display: flex;
   align-items: center;
@@ -2219,6 +2225,11 @@ h1.editable-title:focus {
   --final-ink: #C93443;
 }
 
+/* v11 — 3색 규칙: 전체 경건 100% 올클리어면 금액 파랑 */
+.summary-final-bar.is-blue {
+  --final-ink: #2F6CB5;
+}
+
 .summary-final-label {
   font-family: var(--item-font);
   font-size: 13px;
@@ -2263,12 +2274,22 @@ h1.editable-title:focus {
     --final-line: #7A3B45;
   }
 
+  .goal-final.is-blue {
+    --final-ink: #8FC0F2;
+    --final-bg: #1B2C42;
+    --final-line: #3A5C86;
+  }
+
   .summary-final-bar {
     --final-ink: #7FE0A8;
   }
 
   .summary-final-bar.has-fine {
     --final-ink: #FF9AA2;
+  }
+
+  .summary-final-bar.is-blue {
+    --final-ink: #8FC0F2;
   }
 }
 
@@ -3660,7 +3681,7 @@ h1.editable-title:focus {
     const weekKey = fmtKey(activeMonday);
     const sundayDate = addDays(activeMonday, 6);
     const W = 1080;
-    const H = 1080;
+    const H = 1164; // v11: 종합 카드 맨 아래 '최종 벌금' 줄(+84)만큼 아래로 늘림
     const canvas = document.createElement('canvas');
     canvas.width = W;
     canvas.height = H;
@@ -3747,8 +3768,8 @@ h1.editable-title:focus {
     });
 
     // Bottom Summary Table
-    const sy = 716, sh = 276, sLeftW = 190;
-    const sRowH = sh / 3;
+    const sy = 716, sLeftW = 190, sRowH = 92, sfH = 84; // v11: sfH = 최종 벌금 줄 높이
+    const sh = sRowH * 3 + sfH; // 276 + 84 = 360 (기존 3줄 높이는 그대로)
 
     ctx.strokeStyle = '#D4D4D8';
     ctx.lineWidth = 1.6;
@@ -3763,7 +3784,7 @@ h1.editable-title:focus {
     ctx.lineWidth = 2.2;
     ctx.beginPath();
     ctx.moveTo(tx + sLeftW, sy);
-    ctx.lineTo(tx + sLeftW, sy + sh);
+    ctx.lineTo(tx + sLeftW, sy + sRowH * 3); // v11: 세로 구분선은 최종 벌금 줄 위에서 끝
     ctx.stroke();
 
     ctx.lineWidth = 3;
@@ -3781,7 +3802,7 @@ h1.editable-title:focus {
       const faceEl = document.getElementById('faceImg');
       const boxY = sy + 66;
       const boxW = sLeftW - 32;
-      const boxH = sh - 66 - 18;
+      const boxH = sRowH * 3 - 66 - 18; // v11: 그림 칸은 최종 벌금 줄 위 3줄 안에만
       if (faceEl && !faceEl.hidden && faceEl.complete && faceEl.naturalWidth > 0) {
         const ratio = Math.min(boxW / faceEl.naturalWidth, boxH / faceEl.naturalHeight);
         const dw = faceEl.naturalWidth * ratio;
@@ -3883,6 +3904,55 @@ h1.editable-title:focus {
         drawSkyCheck(ctx, bx, by, bw, bh);
       }
     });
+
+    // ---- v11: 종합 카드 맨 아래 '최종 벌금' 줄 (회색 역할 배지 + 최종 벌금 + 금액 · 빨강/초록/파랑 3색) ----
+    const fineTop = sy + sRowH * 3;
+    const fineCy = fineTop + sfH / 2;
+    const fineGothic = '"Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+
+    ctx.save();
+    // 얇은 연회색 가로 구분선 (#E5E7EB) — 카드 안쪽 전체 폭
+    ctx.strokeStyle = '#E5E7EB';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(tx + 2, fineTop);
+    ctx.lineTo(tx + tw - 2, fineTop);
+    ctx.stroke();
+
+    const fg = computeGoals(weekKey);
+    const fWk = fg.weekly || { done: 0, total: 0 };
+    const fAllClear = fWk.total > 0 && fWk.done >= fWk.total;
+    const fColor = fAllClear ? '#2F6CB5' : (fg.total > 0 ? '#C93443' : '#1F7A4C');
+    const fRoleLabel = GOAL_ROLE_LABEL[fg.role];
+
+    // 역할 배지 — 둥근 연회색 알약
+    ctx.textBaseline = 'middle';
+    ctx.font = '700 20px ' + fineGothic;
+    const badgeTextW = ctx.measureText(fRoleLabel).width;
+    const badgeH = 42;
+    const badgeW = Math.max(66, Math.ceil(badgeTextW) + 44);
+    const badgeX = tx + 28;
+    ctx.fillStyle = '#EEEFF2';
+    roundRect(ctx, badgeX, fineCy - badgeH / 2, badgeW, badgeH, badgeH / 2);
+    ctx.fill();
+    ctx.fillStyle = '#52525B';
+    ctx.textAlign = 'center';
+    ctx.fillText(fRoleLabel, badgeX + badgeW / 2, fineCy + 1);
+
+    // '최종 벌금' — 진한 회색 고딕
+    ctx.textAlign = 'left';
+    ctx.font = '600 22px ' + fineGothic;
+    ctx.fillStyle = '#3F3F46';
+    const fineLabelText = '최종 벌금';
+    const fineLabelX = badgeX + badgeW + 14;
+    ctx.fillText(fineLabelText, fineLabelX, fineCy + 1);
+    const fineLabelW = ctx.measureText(fineLabelText).width;
+
+    // 금액 — 꾸미기 글씨체(Gaegu) 굵게 · 빨강(벌금) / 초록(0원 면제) / 파랑(100% 올클리어)
+    ctx.font = '700 38px ' + activeFont.exportFont;
+    ctx.fillStyle = fColor;
+    ctx.fillText(goalWon(fg.total), fineLabelX + fineLabelW + 12, fineCy + 1);
+    ctx.restore();
 
     const fileName = '경건생활_' + weekKey + '.png';
     downloadCanvasPng(canvas, fileName);
@@ -4296,18 +4366,22 @@ h1.editable-title:focus {
     goalHint.innerHTML = hint;
     goalHint.hidden = !hint;
 
-    // 종합 최종 벌금 — 왼쪽 회색 역할 배지 + 오른쪽 금액(0원 초록 · 1원 이상 빨강)
+    // 종합 최종 벌금 — 왼쪽 회색 역할 배지 + 오른쪽 금액(0원 초록 · 1원 이상 빨강 · 100% 올클리어 파랑)
     const finalRoleLabel = GOAL_ROLE_LABEL[g.role];
     const finalAmtText = goalWon(g.total);
     goalFinalRole.textContent = finalRoleLabel;
     goalFinalAmt.textContent = finalAmtText;
-    goalTotal.classList.toggle('is-zero', g.total === 0);
+    // v11 — 3색 규칙: 빨강(벌금) · 초록(0원 면제) · 파랑(전체 경건 100% 올클리어)
+    const finalAllClear = g.weekly.total > 0 && g.weekly.done >= g.weekly.total;
+    goalTotal.classList.toggle('is-zero', g.total === 0 && !finalAllClear);
     goalTotal.classList.toggle('has-fine', g.total > 0);
+    goalTotal.classList.toggle('is-blue', finalAllClear);
     if (summaryFinalBar) {
       summaryFinalRole.textContent = finalRoleLabel;
       summaryFinalAmt.textContent = finalAmtText;
-      summaryFinalBar.classList.toggle('is-zero', g.total === 0);
+      summaryFinalBar.classList.toggle('is-zero', g.total === 0 && !finalAllClear);
       summaryFinalBar.classList.toggle('has-fine', g.total > 0);
+      summaryFinalBar.classList.toggle('is-blue', finalAllClear);
     }
 
     renderGoalBreakdown(g);
