@@ -2393,12 +2393,69 @@ h1.editable-title:focus {
   }
 }
 
+
+/* ==========================================================================
+   v9 — 제목 옆 작은 손글씨 이름 칸 (devotion_name)
+   ========================================================================== */
+.title-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.title-line h1.editable-title {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+}
+
+.name-input {
+  flex: 0 0 auto;
+  width: 54px;
+  min-width: 0;
+  max-width: 42vw;
+  margin: 0 0 1px;
+  padding: 0 3px 1px;
+  border: none;
+  border-bottom: 1.5px dashed var(--divider);
+  border-radius: 0;
+  background: transparent;
+  color: var(--sky);
+  font-family: var(--app-font);
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+  text-align: center;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  caret-color: var(--sky);
+}
+
+.name-input::placeholder {
+  color: var(--ink-muted);
+  font-weight: 400;
+  opacity: 1;
+}
+
+.name-input:focus {
+  border-bottom-style: solid;
+  border-bottom-color: var(--sky);
+}
+
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="header">
-    <h1 class="editable-title" id="pageTitle" contenteditable="true" spellcheck="false" enterkeyhint="done" aria-label="제목 (고치려면 탭하세요)">경건생활</h1>
+    <div class="title-line">
+      <h1 class="editable-title" id="pageTitle" contenteditable="true" spellcheck="false" enterkeyhint="done" aria-label="제목 (고치려면 탭하세요)">경건생활</h1>
+      <input class="name-input" id="nameInput" type="text" maxlength="12" placeholder="이름" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="이름 (손글씨로 적기)">
+    </div>
     <div class="week-bar">
       <button type="button" class="week-btn" id="prevWeek" aria-label="지난주">
         <svg class="glyph" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
@@ -2749,6 +2806,87 @@ h1.editable-title:focus {
 
   pageTitle.addEventListener('blur', applyTitle);
 
+  // --- v9: 제목 옆 손글씨 이름 칸 (devotion_name) ---
+  const NAME_KEY = 'devotion_name';
+  const nameInput = document.getElementById('nameInput');
+
+  function cleanName(raw) {
+    return (raw || '').replace(/\s+/g, ' ').trim().slice(0, 12);
+  }
+
+  function nameText() {
+    return nameInput ? cleanName(nameInput.value) : '';
+  }
+
+  function fitNameWidth() {
+    if (!nameInput) return;
+    const text = nameInput.value || nameInput.placeholder || '';
+    const cs = window.getComputedStyle(nameInput);
+    const cvs = fitNameWidth._c || (fitNameWidth._c = document.createElement('canvas'));
+    const c2 = cvs.getContext('2d');
+    if (!c2) return;
+    c2.font = (cs.fontWeight || '700') + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+    const measured = c2.measureText(text).width + 16;
+    const cap = Math.min(Math.round(window.innerWidth * 0.42), 220);
+    nameInput.style.width = Math.max(48, Math.min(cap, Math.ceil(measured))) + 'px';
+  }
+
+  function saveName() {
+    if (!nameInput) return;
+    const v = nameText();
+    let prev = '';
+    try { prev = localStorage.getItem(NAME_KEY) || ''; } catch (e) {}
+    if (v === prev) return;
+    try {
+      if (v) localStorage.setItem(NAME_KEY, v);
+      else localStorage.removeItem(NAME_KEY);
+    } catch (e) {}
+  }
+
+  let nameSaveTimer = null;
+
+  (function initName() {
+    if (!nameInput) return;
+    let saved = '';
+    try { saved = localStorage.getItem(NAME_KEY) || ''; } catch (e) {}
+    nameInput.value = cleanName(saved);
+    fitNameWidth();
+    if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+      document.fonts.ready.then(fitNameWidth).catch(function() {});
+    }
+  })();
+
+  if (nameInput) {
+    nameInput.addEventListener('input', function() {
+      fitNameWidth();
+      if (nameSaveTimer) clearTimeout(nameSaveTimer);
+      nameSaveTimer = setTimeout(function() {
+        nameSaveTimer = null;
+        saveName();
+      }, 300);
+    });
+
+    nameInput.addEventListener('blur', function() {
+      if (nameSaveTimer) { clearTimeout(nameSaveTimer); nameSaveTimer = null; }
+      const v = nameText();
+      if (nameInput.value !== v) nameInput.value = v;
+      fitNameWidth();
+      saveName();
+    });
+
+    nameInput.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        nameInput.blur();
+      }
+    });
+
+    window.addEventListener('pagehide', function() {
+      if (nameSaveTimer) { clearTimeout(nameSaveTimer); nameSaveTimer = null; saveName(); }
+    });
+    window.addEventListener('resize', fitNameWidth);
+  }
+
   const FACE_KEY = 'devotion_face';
   const COLOR_KEY = 'devotion_color';
   const FONT_KEY = 'devotion_font';
@@ -2803,6 +2941,7 @@ h1.editable-title:focus {
     activeFont = found;
     document.documentElement.style.setProperty('--app-font', found.family);
     if (save) localStorage.setItem(FONT_KEY, found.id);
+    if (typeof fitNameWidth === 'function') fitNameWidth();
     document.querySelectorAll('.font-chip').forEach(function(btn) {
       btn.classList.toggle('active', btn.dataset.font === found.id);
     });
@@ -3321,14 +3460,34 @@ h1.editable-title:focus {
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(0, 0, W, H);
 
-    // Title
+    // Title + v9 손글씨 이름 (이름이 있으면 제목 오른쪽 옆에 작게 함께 그린다)
     ctx.fillStyle = '#18181B';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
     ctx.font = '48px ' + activeFont.exportFont;
-    ctx.fillText((pageTitle.textContent || DEFAULT_TITLE).trim(), W / 2, 74);
+    const exportTitle = (pageTitle.textContent || DEFAULT_TITLE).trim();
+    const exportName = (typeof nameText === 'function') ? nameText() : '';
+    const titleW = ctx.measureText(exportTitle).width;
+    let nameW = 0;
+    if (exportName) {
+      ctx.font = '30px ' + activeFont.exportFont;
+      nameW = ctx.measureText(exportName).width;
+    }
+    const titleGap = exportName ? 14 : 0;
+    const titleStart = W / 2 - (titleW + titleGap + nameW) / 2;
+    const titleBaseY = 90;
+    ctx.font = '48px ' + activeFont.exportFont;
+    ctx.fillStyle = '#18181B';
+    ctx.fillText(exportTitle, titleStart, titleBaseY);
+    if (exportName) {
+      ctx.font = '30px ' + activeFont.exportFont;
+      ctx.fillStyle = activeColor.light;
+      ctx.fillText(exportName, titleStart + titleW + titleGap, titleBaseY);
+    }
 
     ctx.fillStyle = '#71717A';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
     ctx.font = '600 21px ' + activeFont.exportFont;
     ctx.fillText(fmtShort(activeMonday) + '(월) ~ ' + fmtShort(sundayDate) + '(일)', W / 2, 120);
 
@@ -4040,6 +4199,10 @@ h1.editable-title:focus {
     function refreshUiFromStorage() {
       pageTitle.textContent = localStorage.getItem(TITLE_KEY) || DEFAULT_TITLE;
       document.title = pageTitle.textContent;
+      if (nameInput) {
+        nameInput.value = cleanName(localStorage.getItem(NAME_KEY) || '');
+        fitNameWidth();
+      }
       applyColorTheme(localStorage.getItem(COLOR_KEY) || 'sky', false);
       applyFontTheme(localStorage.getItem(FONT_KEY) || 'gaegu', false);
       syncFaceUi();
