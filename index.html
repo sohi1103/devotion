@@ -1231,55 +1231,113 @@ h1.editable-title:focus {
   white-space: nowrap;
 }
 
-.goal-row.is-done .goal-name {
-  color: var(--o-color);
+/* 3색 진행 막대 — 빨강: 벌금 구간 · 초록: 벌금 면제 ~ 100% 미만 · 파랑: 100% */
+.goal-sheet {
+  --goal-red: #ef6c75;
+  --goal-red-ink: #d6434f;
+  --goal-red-soft: #fdecef;
+  --goal-green: #52b788;
+  --goal-green-ink: #2f8f5b;
+  --goal-green-soft: #e7f4ea;
+  --goal-blue: #4f8fd9;
+  --goal-blue-ink: #2f6cb5;
+  --goal-blue-soft: #e6f0fb;
+}
+
+@media (prefers-color-scheme: dark) {
+  .goal-sheet {
+    --goal-red-ink: #ff9aa2;
+    --goal-red-soft: #3a2226;
+    --goal-green-ink: #7fe0a8;
+    --goal-green-soft: #1b3327;
+    --goal-blue-ink: #8fc0f2;
+    --goal-blue-soft: #1b2c42;
+  }
+}
+
+.goal-row {
+  --goal-color: var(--goal-red);
+  --goal-track: var(--goal-red-soft);
+  --goal-ink: var(--goal-red-ink);
+}
+
+.goal-row.is-green {
+  --goal-color: var(--goal-green);
+  --goal-track: var(--goal-green-soft);
+  --goal-ink: var(--goal-green-ink);
+}
+
+.goal-row.is-blue {
+  --goal-color: var(--goal-blue);
+  --goal-track: var(--goal-blue-soft);
+  --goal-ink: var(--goal-blue-ink);
+}
+
+.goal-row.is-done.is-green .goal-name {
+  color: var(--goal-green-ink);
+}
+
+.goal-row.is-blue .goal-name {
+  color: var(--goal-blue-ink);
 }
 
 .goal-bar {
-  flex: 1 1 auto;
+  flex: 2 1 0;
   display: flex;
-  gap: 3px;
-  min-width: 24px;
-  max-width: 96px;
+  align-items: center;
+  min-width: 30px;
+  max-width: 160px;
 }
 
-.goal-cell {
-  flex: 1 1 0;
-  max-width: 18px;
-  height: 13px;
-  border: 1.5px solid var(--border);
-  border-radius: 4px;
-  background: var(--sheet);
+.goal-bar-track {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 11px;
+  border-radius: 999px;
+  background: var(--goal-track);
 }
 
-.goal-cell.on {
-  background: var(--o-soft);
-  border-color: var(--o-color);
+.goal-bar-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+  background: var(--goal-color);
+  transition: width 0.2s ease, background 0.2s ease;
 }
 
-.goal-row.is-done .goal-cell.on {
-  background: var(--o-color);
+.goal-bar-mark {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 2px;
+  background: rgba(24, 24, 27, 0.55);
+  z-index: 2;
 }
 
 .goal-count {
   flex: 0 0 auto;
-  min-width: 36px;
+  min-width: 34px;
   text-align: center;
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 700;
   color: var(--ink);
   white-space: nowrap;
 }
 
 .goal-status {
-  flex: 1 1 auto;
+  flex: 1 1 0;
+  min-width: 56px;
   display: inline-flex;
   flex-direction: column;
   align-items: flex-end;
   justify-content: center;
   line-height: 1.2;
   white-space: nowrap;
-  min-width: 0;
 }
 
 .goal-left {
@@ -1291,18 +1349,18 @@ h1.editable-title:focus {
 .goal-fine {
   font-size: 12.5px;
   font-weight: 700;
-  color: var(--x-color);
+  color: var(--goal-red-ink);
 }
 
 .goal-done {
   display: inline-flex;
   align-items: center;
-  padding: 2px 9px;
+  padding: 2px 7px;
   border-radius: 999px;
-  background: var(--o-soft);
-  color: var(--o-color);
-  border: 1.5px solid var(--o-color);
-  font-size: 12px;
+  background: var(--goal-track);
+  color: var(--goal-ink);
+  border: 1.5px solid var(--goal-color);
+  font-size: 11.5px;
   font-weight: 700;
   line-height: 1.3;
 }
@@ -1625,6 +1683,274 @@ h1.editable-title:focus {
   font-weight: 700;
 }
 
+/* 2단계 목표 요약 — 1차 벌금 면제 · 최종 전체 경건 100% */
+.goal-steps {
+  margin-top: 10px;
+  padding: 9px 11px 10px;
+  border: 1.5px solid var(--divider);
+  border-radius: 14px;
+  background: var(--sheet);
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.goal-steps.z-red {
+  --goal-color: var(--goal-red);
+  --goal-track: var(--goal-red-soft);
+  --goal-ink: var(--goal-red-ink);
+}
+
+.goal-steps.z-green {
+  --goal-color: var(--goal-green);
+  --goal-track: var(--goal-green-soft);
+  --goal-ink: var(--goal-green-ink);
+}
+
+.goal-steps.z-blue {
+  --goal-color: var(--goal-blue);
+  --goal-track: var(--goal-blue-soft);
+  --goal-ink: var(--goal-blue-ink);
+}
+
+.goal-steps.is-pass {
+  border-color: #a8d9b8;
+  background: #f4fbf6;
+}
+
+.goal-steps.is-allclear {
+  border-color: #8ecba6;
+  background: linear-gradient(135deg, #fff8d9 0%, #e6f7ee 100%);
+}
+
+.goal-step-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+}
+
+.goal-step-row + .goal-step-row {
+  margin-top: 2px;
+}
+
+.goal-step-tag {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--sky-soft);
+  color: var(--sky);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.goal-step-tag.tag-final {
+  background: #fff2c4;
+  color: #8a6410;
+}
+
+.goal-step-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.goal-step-val {
+  flex: 0 0 auto;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--goal-red-ink);
+  white-space: nowrap;
+}
+
+.goal-step-val.is-pass {
+  color: var(--goal-green-ink);
+}
+
+.goal-pct {
+  flex: 0 0 auto;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--goal-ink);
+  white-space: nowrap;
+}
+
+.goal-all-track {
+  position: relative;
+  margin-top: 6px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--goal-track);
+  overflow: hidden;
+}
+
+.goal-all-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: 999px;
+  background: var(--goal-color);
+  transition: width 0.25s ease, background 0.2s ease;
+}
+
+.goal-all-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 8px;
+  margin-top: 5px;
+  line-height: 1.35;
+}
+
+.goal-all-count {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.goal-all-msg {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  word-break: keep-all;
+}
+
+.goal-steps.is-pass .goal-all-msg {
+  color: var(--goal-green-ink);
+  font-weight: 700;
+}
+
+.goal-steps.is-allclear .goal-all-msg {
+  color: #237a4d;
+  font-weight: 700;
+}
+
+.goal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 4px;
+  margin-top: 7px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.goal-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.goal-legend .lg-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+}
+
+.goal-legend .lg-red { background: #ef6c75; }
+.goal-legend .lg-green { background: #52b788; }
+.goal-legend .lg-blue { background: #4f8fd9; }
+
+.goal-legend .lg-mark {
+  display: inline-block;
+  width: 2px;
+  height: 10px;
+  border-radius: 2px;
+  background: rgba(24, 24, 27, 0.55);
+}
+
+.goal-legend .lg-sep {
+  color: var(--divider);
+}
+
+/* 처음 사용하는 분들을 위한 구간별 팁 (탭하면 그 팁만 사라지고 다시 안 보인다) */
+.onboard-tip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  padding: 8px 10px;
+  border: 1.5px solid #f3df9e;
+  border-radius: 12px;
+  background: #fff7d9;
+  color: #7a5d12;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.onboard-tip[hidden] {
+  display: none;
+}
+
+.onboard-tip:active {
+  transform: scale(0.99);
+}
+
+.onboard-tip.is-gone {
+  opacity: 0;
+  transform: translateY(-3px);
+}
+
+.onboard-tip.tip-in-sheet {
+  margin: 0;
+  border: none;
+  border-bottom: 1.2px solid var(--divider);
+  border-radius: 0;
+  grid-column: 1 / -1;
+  background: #fff9e3;
+  padding: 9px 12px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .goal-steps.is-pass {
+    border-color: #2f6b4a;
+    background: #16261e;
+  }
+
+  .goal-steps.is-allclear {
+    border-color: #2f6b4a;
+    background: linear-gradient(135deg, #2c2814 0%, #16261e 100%);
+  }
+
+  .goal-step-tag.tag-final {
+    background: #3a3214;
+    color: #f1d27a;
+  }
+
+  .goal-steps.is-allclear .goal-all-msg {
+    color: #8ee0b0;
+  }
+
+  .onboard-tip {
+    border-color: #5c4d1f;
+    background: #2a2616;
+    color: #f1d27a;
+  }
+
+  .onboard-tip.tip-in-sheet {
+    background: #262214;
+    border-bottom-color: var(--divider);
+  }
+}
+
 
 </style>
 </head>
@@ -1705,9 +2031,16 @@ h1.editable-title:focus {
     </div>
   </section>
 
+  <div class="onboard-tip tip-week" data-tip="week" role="button" tabindex="0">
+    <span class="tip-text">칸을 눌러 체크하고, 결석·불참 사유도 적을 수 있어요 · 탭하면 닫기</span>
+  </div>
+
   <section class="sheet" id="dailySheet" aria-label="요일별 경건생활 체크표"></section>
 
   <section class="summary-sheet" aria-label="종합">
+    <div class="onboard-tip tip-face tip-in-sheet" data-tip="face" role="button" tabindex="0">
+      <span class="tip-text">여기를 눌러 원하는 사진·일러스트를 넣어 보세요 · 탭하면 닫기</span>
+    </div>
     <div class="summary-left">
       <div class="summary-title">종합</div>
           <div class="face-wrap">
@@ -1730,6 +2063,9 @@ h1.editable-title:focus {
     <div class="attend-block" id="attendBlock" aria-label="주중 모임 참석"></div>
   </section>
 
+  <div class="onboard-tip tip-goal" data-tip="goal" role="button" tabindex="0">
+    <span class="tip-text">🔴 벌금 구간 · 🟢 면제 · 🔵 100%! 직책도 눌러 바꿀 수 있어요 · 탭하면 닫기</span>
+  </div>
   <section class="goal-sheet" id="goalSheet" aria-label="목표 달성과 예상 벌금">
     <div class="goal-header">
       <div class="goal-title-wrap">
@@ -1740,6 +2076,31 @@ h1.editable-title:focus {
         <span>벌금 규칙</span>
         <svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
       </button>
+    </div>
+    <div class="goal-steps z-red" id="goalSteps">
+      <div class="goal-step-row" aria-label="1차 목표 · 벌금 면제">
+        <span class="goal-step-tag">1차 목표</span>
+        <span class="goal-step-name">벌금 면제</span>
+        <span class="goal-step-val" id="goalStep1Val">예상 26,500원</span>
+      </div>
+      <div class="goal-step-row" aria-label="최종 목표 · 전체 경건 100%">
+        <span class="goal-step-tag tag-final">최종 목표</span>
+        <span class="goal-step-name">전체 경건 100%</span>
+        <span class="goal-pct" id="goalPct">0%</span>
+      </div>
+      <div class="goal-all-track" id="goalAllTrack" role="progressbar" aria-label="전체 경건 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <span class="goal-all-fill" id="goalAllFill"></span>
+      </div>
+      <div class="goal-all-meta">
+        <span class="goal-all-count" id="goalAllCount">0 / 47칸</span>
+        <span class="goal-all-msg" id="goalAllMsg">올클리어까지 47칸 남았어요</span>
+      </div>
+    </div>
+    <div class="goal-legend" id="goalLegend" aria-label="막대 색 안내 — 빨강 벌금 구간, 초록 벌금 면제, 파랑 100%, 세로 눈금은 면제 기준">
+      <span><i class="lg-dot lg-red"></i>벌금 구간</span><span class="lg-sep">·</span>
+      <span><i class="lg-dot lg-green"></i>면제</span><span class="lg-sep">·</span>
+      <span><i class="lg-dot lg-blue"></i>100%</span><span class="lg-sep">·</span>
+      <span><i class="lg-mark"></i>면제 기준</span>
     </div>
     <div class="goal-role-row" role="group" aria-label="내 직책 선택">
       <span class="goal-role-label">내 직책</span>
@@ -2966,6 +3327,13 @@ h1.editable-title:focus {
   const goalTotal = document.getElementById('goalTotal');
   const goalTotalLabel = document.getElementById('goalTotalLabel');
   const goalBreakdown = document.getElementById('goalBreakdown');
+  const goalSteps = document.getElementById('goalSteps');
+  const goalStep1Val = document.getElementById('goalStep1Val');
+  const goalPct = document.getElementById('goalPct');
+  const goalAllTrack = document.getElementById('goalAllTrack');
+  const goalAllFill = document.getElementById('goalAllFill');
+  const goalAllCount = document.getElementById('goalAllCount');
+  const goalAllMsg = document.getElementById('goalAllMsg');
 
   function goalStepFine(n, table) {
     return n >= table.length ? 0 : table[n];
@@ -3036,18 +3404,37 @@ h1.editable-title:focus {
     const dDawn = fridayState === 'O' && c.dawnOther >= 2;
     const achieved = [dWord, dQt, dThanks, dProverbs, dDawn].filter(Boolean).length;
 
-    // 진행 막대 5줄 (달성하면 민트/체크, 미달이면 남은 횟수와 예상 벌금)
+    // 전체 주간 칸 — 앱에 실제로 있는 칸 수를 기준으로 센다(하드코딩 금지).
+    // 일간 6항목 × 7일 + 참석 O/X 3 + 말씀암송·2청자리 2
+    const dayTotal = DAYS.length;
+    const weeklyTotal = DAYS.length * DAILY_ITEMS.length + ATTEND_ITEMS.length + EXTRA_ROW_2.length;
+    let weeklyDone = 0;
+    DAYS.forEach(function(day) {
+      DAILY_ITEMS.forEach(function(item) {
+        if (isChecked(storageKey(weekKey, day.key + '_' + item.key))) weeklyDone++;
+      });
+    });
+    ATTEND_ITEMS.forEach(function(item) {
+      if (getAttend(weekKey, item) === 'O') weeklyDone++;
+    });
+    EXTRA_ROW_2.forEach(function(item) {
+      if (isChecked(storageKey(weekKey, 'extra_' + item.key))) weeklyDone++;
+    });
+    const dawnFriCell = fridayState === 'O' || isChecked(storageKey(weekKey, 'fri_dawn'));
+    const dawnWeekDone = c.dawnOther + (dawnFriCell ? 1 : 0);
+
+    // 진행 막대 5줄 — wt: 이번 주 전체 칸 수, target: 1차 벌금 면제 기준(눈금)
     const rows = [
-      { id: 'word', name: '말씀', count: c.word, target: 4, done: dWord, fine: fineWord,
+      { id: 'word', name: '말씀', count: c.word, target: 4, wd: c.word, wt: dayTotal, done: dWord, fine: fineWord,
         left: dWord ? '' : (4 - c.word) + '회 남음', sub: '' },
-      { id: 'qt', name: '큐티', count: c.qt, target: 4, done: dQt, fine: fineQt,
+      { id: 'qt', name: '큐티', count: c.qt, target: 4, wd: c.qt, wt: dayTotal, done: dQt, fine: fineQt,
         left: dQt ? '' : (4 - c.qt) + '회 남음', sub: '' },
-      { id: 'thanks', name: '감사', count: thanksMin, target: 4, done: dThanks, fine: fineThanks,
+      { id: 'thanks', name: '감사', count: thanksMin, target: 4, wd: thanksMin, wt: dayTotal, done: dThanks, fine: fineThanks,
         left: dThanks ? '' : (4 - thanksMin) + '회 남음',
-        sub: '오전 ' + c.thanksAm + '/4 · 오후 ' + c.thanksPm + '/4 <span class="goal-sub-note">(오전·오후 중 적은 횟수 기준)</span>' },
-      { id: 'proverbs', name: '잠언', count: c.proverbs, target: 3, done: dProverbs, fine: fineProverbs,
+        sub: '오전 ' + c.thanksAm + '/' + dayTotal + ' · 오후 ' + c.thanksPm + '/' + dayTotal + ' <span class="goal-sub-note">(오전·오후 중 적은 횟수 기준)</span>' },
+      { id: 'proverbs', name: '잠언', count: c.proverbs, target: 3, wd: c.proverbs, wt: dayTotal, done: dProverbs, fine: fineProverbs,
         left: dProverbs ? '' : (3 - c.proverbs) + '회 남음', sub: '' },
-      { id: 'dawn', name: '새벽기도', count: c.dawnOther, target: 2, done: dDawn, fine: fineDawn,
+      { id: 'dawn', name: '새벽기도', count: c.dawnOther, target: 3, wd: dawnWeekDone, wt: dayTotal, done: dDawn, fine: fineDawn,
         left: dDawn ? '' : (c.dawnOther < 2 ? (2 - c.dawnOther) + '회 남음'
           : (fridayState === 'X' ? '금새기 불참' : '금새기 확인')),
         sub: fridayState === 'O'
@@ -3079,32 +3466,69 @@ h1.editable-title:focus {
       role: role, c: c, fridayState: fridayState, wedAttend: wedAttend, wedWork: wedWork,
       wedToggle: wedToggle, wedAuto: wedAuto, wedOn: wedOn, memoryDone: memoryDone,
       rows: rows, breakdown: breakdown, total: total, achieved: achieved,
+      weekly: { done: weeklyDone, total: weeklyTotal },
       allDone: achieved === 5, pendingFriday: fridayState === '' && c.dawnOther >= 2
     };
   }
 
+  // 3단계 색: 빨강(벌금 구간) · 초록(벌금 면제 ~ 100% 미만) · 파랑(100% 완료)
+  function goalZone(fine, wd, wt) {
+    if (fine > 0) return 'red';
+    if (wd >= wt) return 'blue';
+    return 'green';
+  }
+
   function renderGoalRows(g) {
     goalList.innerHTML = g.rows.map(function(r) {
-      const shown = Math.min(r.count, r.target);
-      let cells = '';
-      for (let i = 0; i < r.target; i++) {
-        cells += '<span class="goal-cell' + (i < shown ? ' on' : '') + '"></span>';
-      }
-      const countText = shown + '/' + r.target;
+      const zone = goalZone(r.fine, r.wd, r.wt);
+      const pct = r.wt > 0 ? Math.max(0, Math.min(100, r.wd / r.wt * 100)) : 0;
+      const tick = r.wt > 0 ? Math.max(0, Math.min(100, r.target / r.wt * 100)) : 0;
       const status = r.done
         ? '<span class="goal-done">✓ 달성</span>'
         : '<span class="goal-left">' + r.left + '</span>'
           + (r.fine > 0 ? '<span class="goal-fine">' + goalWon(r.fine) + '</span>' : '');
-      return '<div class="goal-row' + (r.done ? ' is-done' : '') + '" data-goal="' + r.id + '">'
+      return '<div class="goal-row is-' + zone + (r.done ? ' is-done' : '') + '" data-goal="' + r.id
+        + '" data-zone="' + zone + '" data-wd="' + r.wd + '" data-wt="' + r.wt + '">'
         + '<div class="goal-main">'
         + '<span class="goal-name">' + r.name + '</span>'
-        + '<span class="goal-bar" aria-hidden="true">' + cells + '</span>'
-        + '<span class="goal-count">' + countText + '</span>'
+        + '<span class="goal-bar" aria-hidden="true"><span class="goal-bar-track">'
+        + '<span class="goal-bar-fill" style="width:' + pct.toFixed(1) + '%"></span>'
+        + '<span class="goal-bar-mark" style="left:' + tick.toFixed(1) + '%"></span>'
+        + '</span></span>'
+        + '<span class="goal-count">' + r.wd + '/' + r.wt + '</span>'
         + '<span class="goal-status">' + status + '</span>'
         + '</div>'
         + (r.sub ? '<div class="goal-sub">' + r.sub + '</div>' : '')
         + '</div>';
     }).join('');
+  }
+
+  function renderGoalSteps(g) {
+    const w = g.weekly;
+    const step1Pass = g.total === 0;
+    const allClear = w.total > 0 && w.done >= w.total;
+    const zone = allClear ? 'blue' : (step1Pass ? 'green' : 'red');
+    goalSteps.classList.remove('z-red', 'z-green', 'z-blue');
+    goalSteps.classList.add('z-' + zone);
+    goalSteps.classList.toggle('is-pass', step1Pass && !allClear);
+    goalSteps.classList.toggle('is-allclear', allClear);
+
+    goalStep1Val.textContent = step1Pass ? '0원 🎉' : ('예상 ' + goalWon(g.total));
+    goalStep1Val.classList.toggle('is-pass', step1Pass);
+
+    let pct = w.total > 0 ? Math.round(w.done / w.total * 100) : 0;
+    if (allClear) pct = 100;
+    else if (pct >= 100) pct = 99;
+    goalPct.textContent = pct + '%';
+    goalAllFill.style.width = pct + '%';
+    goalAllTrack.setAttribute('aria-valuenow', String(pct));
+    goalAllCount.textContent = w.done + ' / ' + w.total + '칸';
+    const leftN = w.total - w.done;
+    goalAllMsg.textContent = allClear
+      ? '이번 주 경건 100% 올클리어! ✨'
+      : (step1Pass
+        ? '1차 목표 달성! · 올클리어까지 ' + leftN + '칸 남았어요'
+        : '올클리어까지 ' + leftN + '칸 남았어요');
   }
 
   function renderGoalBreakdown(g) {
@@ -3143,6 +3567,7 @@ h1.editable-title:focus {
     goalBadge.textContent = g.achieved + ' / 5 달성';
     goalBadge.classList.toggle('is-all', g.allDone);
 
+    renderGoalSteps(g);
     renderGoalRows(g);
 
     const chipState = {
@@ -3396,7 +3821,42 @@ h1.editable-title:focus {
   })();
 
   render();
-})();
+})();  // --- 처음 사용하는 분들을 위한 구간별 팁 (탭하면 그 팁만 사라지고 다시 안 보인다) ---
+  (function initTips() {
+    const TIP_KEY = 'devotion_tips_dismissed';
+    const tips = document.querySelectorAll('.onboard-tip[data-tip]');
+    if (!tips.length) return;
+    let dismissed = {};
+    try {
+      dismissed = JSON.parse(localStorage.getItem(TIP_KEY) || '{}') || {};
+    } catch (e) {
+      dismissed = {};
+    }
+    tips.forEach(function(tip) {
+      const id = tip.dataset.tip;
+      if (dismissed[id]) {
+        tip.hidden = true;
+        return;
+      }
+      tip.hidden = false;
+      const close = function() {
+        if (tip.hidden || tip.classList.contains('is-gone')) return;
+        tip.classList.add('is-gone');
+        dismissed[id] = '1';
+        try { localStorage.setItem(TIP_KEY, JSON.stringify(dismissed)); } catch (e) {}
+        setTimeout(function() { tip.hidden = true; }, 180);
+      };
+      tip.addEventListener('click', close);
+      tip.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          close();
+        }
+      });
+    });
+  })();
+
+
 </script>
 <script>
 (function() {
