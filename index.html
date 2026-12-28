@@ -723,25 +723,26 @@ h1.editable-title:focus {
   font-weight: 700;
 }
 
-/* 꾸미기 — 종합 그림 넣기 / 바꾸기 / 빼기 (빈 점선 칸 + 내 그림) */
+/* v12 — 종합 그림: 기본 아기 토끼 그림 + 내 사진으로 바꾸기 */
 .face-btn.face-slot {
-  width: 72px;
-  height: 80px;
+  width: 76px;
+  height: 84px;
   padding: 0;
   margin: 0;
-  border: 1.6px dashed var(--sky);
+  border: 1.5px solid var(--divider);
   border-radius: 14px;
-  background: var(--sky-soft);
+  background: #FFFFFF;
   color: var(--sky);
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
 }
 
 .face-btn.face-slot:active {
-  opacity: 0.7;
+  opacity: 0.8;
+  transform: scale(0.97);
 }
 
 .face-btn.face-slot.has-image {
@@ -754,8 +755,33 @@ h1.editable-title:focus {
   height: 100%;
   object-fit: contain;
   display: block;
-  padding: 4px;
+  padding: 3px;
   border-radius: 12px;
+  background: #FFFFFF;
+}
+
+.face-reset-mini {
+  appearance: none;
+  border: 1px solid var(--sky);
+  background: var(--sky-soft);
+  color: var(--sky);
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  padding: 5px 7px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.face-reset-mini[hidden] {
+  display: none;
+}
+
+.face-reset-mini:active {
+  transform: scale(0.96);
 }
 
 .face-slot-empty {
@@ -2633,16 +2659,15 @@ h1.editable-title:focus {
     <div class="style-group">
       <div class="style-label">종합 그림</div>
       <div class="face-style-row">
-        <div class="face-style-preview is-empty" id="facePreview" aria-hidden="true">
-          <img class="face-style-preview-img" id="facePreviewImg" alt="" hidden>
-          <span class="face-style-preview-empty" id="facePreviewEmpty" aria-hidden="true">+</span>
+        <div class="face-style-preview" id="facePreview" aria-hidden="true">
+          <img class="face-style-preview-img" id="facePreviewImg" src="assets/default-bunny.png" alt="">
         </div>
         <div class="face-style-buttons">
-          <button type="button" class="face-style-btn" id="facePickBtn">그림 넣기</button>
-          <button type="button" class="face-style-btn face-style-reset" id="faceResetBtn" disabled>그림 빼기</button>
+          <button type="button" class="face-style-btn" id="facePickBtn">그림 바꾸기</button>
+          <button type="button" class="face-style-btn face-style-reset" id="faceResetBtn" disabled aria-disabled="true">기본 그림으로</button>
         </div>
       </div>
-      <div class="face-style-status" id="faceStyleStatus" role="status">원하는 그림을 넣어 꾸밀 수 있어요</div>
+      <div class="face-style-status" id="faceStyleStatus" role="status">기본 아기 토끼 그림을 쓰고 있어요 · 눌러서 원하는 사진으로 바꿀 수 있어요</div>
     </div>
   </section>
 
@@ -2804,18 +2829,15 @@ h1.editable-title:focus {
 
   <section class="summary-sheet" aria-label="종합">
     <div class="onboard-tip tip-face tip-in-sheet" data-tip="face" role="button" tabindex="0">
-      <span class="tip-text">여기를 눌러 원하는 사진·일러스트를 넣어 보세요 · 탭하면 닫기</span>
+      <span class="tip-text">아기 토끼 그림을 눌러 원하는 사진으로 바꿀 수 있어요 · 탭하면 닫기</span>
     </div>
     <div class="summary-left">
       <div class="summary-title">종합</div>
           <div class="face-wrap">
-      <button type="button" class="face-btn face-slot" id="faceBtn" aria-label="종합 그림 넣기">
-        <img class="face-slot-img" id="faceImg" alt="종합 그림" hidden>
-        <span class="face-slot-empty" id="faceEmpty">
-          <span class="face-slot-plus" aria-hidden="true">+</span>
-          <span class="face-slot-label">그림 넣기</span>
-        </span>
+      <button type="button" class="face-btn face-slot has-image" id="faceBtn" aria-label="종합 그림 바꾸기 (기본 아기 토끼)">
+        <img class="face-slot-img" id="faceImg" src="assets/default-bunny.png" alt="기본 아기 토끼 그림">
       </button>
+      <button type="button" class="face-reset-mini" id="faceResetMini" hidden>기본 그림으로</button>
       <input type="file" id="faceInput" accept="image/*" hidden>
     </div>
     </div>
@@ -3054,13 +3076,14 @@ h1.editable-title:focus {
   const faceBtn = document.getElementById('faceBtn');
   const faceInput = document.getElementById('faceInput');
   const faceImg = document.getElementById('faceImg');
-  const faceEmpty = document.getElementById('faceEmpty');
   const facePreview = document.getElementById('facePreview');
   const facePreviewImg = document.getElementById('facePreviewImg');
-  const facePreviewEmpty = document.getElementById('facePreviewEmpty');
   const facePickBtn = document.getElementById('facePickBtn');
   const faceResetBtn = document.getElementById('faceResetBtn');
+  const faceResetMini = document.getElementById('faceResetMini');
   const faceStyleStatus = document.getElementById('faceStyleStatus');
+  // v12: 기본 그림은 귀 접힌 아기 토끼(같은 출처 PNG — PNG 저장 캔버스가 오염되지 않는다).
+  const DEFAULT_FACE_SRC = 'assets/default-bunny.png';
 
   function getCustomFace() {
     const saved = localStorage.getItem(FACE_KEY);
@@ -3076,27 +3099,24 @@ h1.editable-title:focus {
   function syncFaceUi() {
     const custom = getCustomFace();
     const has = !!custom;
-    if (has) {
-      if (faceImg.getAttribute('src') !== custom) faceImg.src = custom;
-      if (facePreviewImg.getAttribute('src') !== custom) facePreviewImg.src = custom;
-    } else {
-      faceImg.removeAttribute('src');
-      facePreviewImg.removeAttribute('src');
-    }
-    faceImg.hidden = !has;
-    faceEmpty.hidden = has;
-    facePreviewImg.hidden = !has;
-    facePreviewEmpty.hidden = has;
-    faceBtn.classList.toggle('has-image', has);
-    faceBtn.setAttribute('aria-label', has ? '종합 그림 바꾸기' : '종합 그림 넣기');
-    facePreview.classList.toggle('is-empty', !has);
-    facePickBtn.textContent = has ? '그림 바꾸기' : '그림 넣기';
+    const src = has ? custom : DEFAULT_FACE_SRC;
+    if (faceImg.getAttribute('src') !== src) faceImg.src = src;
+    if (facePreviewImg.getAttribute('src') !== src) facePreviewImg.src = src;
+    faceImg.hidden = false;
+    facePreviewImg.hidden = false;
+    faceImg.alt = has ? '내가 넣은 종합 그림' : '기본 아기 토끼 그림';
+    faceBtn.classList.add('has-image');
+    faceBtn.classList.toggle('is-custom', has);
+    faceBtn.setAttribute('aria-label', has ? '종합 그림 바꾸기 (내 그림)' : '종합 그림 바꾸기 (기본 아기 토끼)');
+    facePreview.classList.remove('is-empty');
+    facePickBtn.textContent = '그림 바꾸기';
     faceResetBtn.disabled = !has;
     faceResetBtn.classList.toggle('is-on', has);
     faceResetBtn.setAttribute('aria-disabled', has ? 'false' : 'true');
+    if (faceResetMini) faceResetMini.hidden = !has;
     setFaceStatus(has
-      ? '내 그림을 쓰고 있어요 · 눌러서 바꾸거나 뺄 수 있어요'
-      : '원하는 그림을 넣어 꾸밀 수 있어요', false);
+      ? '내 그림을 쓰고 있어요 · 기본 그림으로 되돌릴 수 있어요'
+      : '기본 아기 토끼 그림을 쓰고 있어요 · 눌러서 원하는 사진으로 바꿀 수 있어요', false);
   }
 
   syncFaceUi();
@@ -3151,7 +3171,7 @@ h1.editable-title:focus {
           }
           localStorage.setItem(FACE_KEY, out);
           syncFaceUi();
-          setFaceStatus('내 그림을 넣었어요 · 종합 칸 그림을 눌러도 바꿀 수 있어요', false);
+          setFaceStatus('내 그림으로 바꿨어요 · 기본 그림으로 되돌릴 수 있어요', false);
         } catch (e) {
           setFaceStatus('그림을 저장하지 못했어요. 저장 공간을 확인해 주세요.', true);
         }
@@ -3162,11 +3182,14 @@ h1.editable-title:focus {
     faceInput.value = '';
   });
 
-  faceResetBtn.addEventListener('click', function() {
+  function resetFaceToDefault() {
     localStorage.removeItem(FACE_KEY);
     syncFaceUi();
-    setFaceStatus('그림을 뺐어요 · 원하는 그림을 다시 넣을 수 있어요', false);
-  });
+    setFaceStatus('기본 아기 토끼 그림으로 돌아왔어요 · 눌러서 다시 바꿀 수 있어요', false);
+  }
+
+  faceResetBtn.addEventListener('click', resetFaceToDefault);
+  if (faceResetMini) faceResetMini.addEventListener('click', resetFaceToDefault);
 
   function storageKey(weekKey, part) {
     return 'devotion_' + weekKey + '_' + part;
@@ -3797,7 +3820,7 @@ h1.editable-title:focus {
     ctx.font = '28px ' + activeFont.exportFont;
     ctx.fillText('종합', tx + sLeftW / 2, sy + 44);
 
-    // 종합 칸 그림 — 넣은 그림이 있으면 칸 안에 꼭 맞게, 없으면 점선 빈 칸
+    // v12: 종합 칸 그림 — 내 그림이 있으면 그 그림, 없으면 기본 아기 토끼를 칸 안에 꼭 맞게 그린다
     try {
       const faceEl = document.getElementById('faceImg');
       const boxY = sy + 66;
