@@ -2012,6 +2012,93 @@ h1,
   flex: 0 0 auto;
 }
 
+/* v17 — 종합 카드 맨 아래 '이번 주 한 걸음' 2색 진행 막대 (기본 목표 = 벌금 면제 기준) */
+.summary-step {
+  --step-ink: #c93443;
+  --step-fill: #ef6c75;
+  --step-track: #eceee9;
+  --step-bg: #fcfcfb;
+  --step-line: #f0f0f0;
+  grid-column: 1 / -1;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 16px 13px;
+  border-top: 1px solid var(--step-line);
+  background: var(--step-bg);
+  font-family: var(--item-font);
+}
+
+.summary-step.is-done {
+  --step-ink: #1f7a4c;
+  --step-fill: #52b788;
+}
+
+.summary-step-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 6px;
+}
+
+.summary-step-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: #444;
+}
+
+.summary-step-pct {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--step-ink);
+}
+
+.summary-step-track {
+  width: 100%;
+  height: 10px;
+  background: var(--step-track);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.summary-step-fill {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--step-fill);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.summary-step-sub {
+  margin-top: 5px;
+  font-size: 10.5px;
+  color: #777;
+}
+
+@media (prefers-color-scheme: dark) {
+  .summary-step {
+    --step-bg: #1B1E23;
+    --step-line: #3F3F46;
+    --step-track: #2F3239;
+  }
+
+  .summary-step:not(.is-done) {
+    --step-ink: #FF9AA2;
+  }
+
+  .summary-step.is-done {
+    --step-ink: #7FE0A8;
+  }
+
+  .summary-step-title {
+    color: #D4D4D8;
+  }
+
+  .summary-step-sub {
+    color: #A1A1AA;
+  }
+}
+
 @media (prefers-color-scheme: dark) {
   .goal-final,
   .summary-final-bar {
@@ -2557,6 +2644,14 @@ h1,
       <span class="summary-final-amt" id="summaryFinalAmt">0원</span>
       <svg class="glyph summary-final-arrow" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
     </button>
+    <div class="summary-step" id="summaryStep" role="progressbar" aria-label="이번 주 한 걸음 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="summary-step-head">
+        <span class="summary-step-title" id="summaryStepTitle">이번 주 한 걸음</span>
+        <span class="summary-step-pct" id="summaryStepPct">0%</span>
+      </div>
+      <div class="summary-step-track"><span class="summary-step-fill" id="summaryStepFill"></span></div>
+      <div class="summary-step-sub" id="summaryStepSub">이번 주 시작해 봐요</div>
+    </div>
   </section>
 
   <div class="actions-bar">
@@ -3490,7 +3585,7 @@ h1,
     const weekKey = fmtKey(activeMonday);
     const sundayDate = addDays(activeMonday, 6);
     const W = 1080;
-    const H = 1164; // v11: 종합 카드 맨 아래 '최종 벌금' 줄(+84)만큼 아래로 늘림
+    const H = 1248; // v17: 종합 카드 맨 아래 '이번 주 한 걸음' 막대 줄(+84)만큼 더 늘림 (v11 1164 + 84)
     const canvas = document.createElement('canvas');
     canvas.width = W;
     canvas.height = H;
@@ -3582,7 +3677,8 @@ h1,
 
     // Bottom Summary Table
     const sy = 716, sLeftW = 190, sRowH = 92, sfH = 84; // v11: sfH = 최종 벌금 줄 높이
-    const sh = sRowH * 3 + sfH; // 276 + 84 = 360 (기존 3줄 높이는 그대로)
+    const stepH = 84; // v17: '이번 주 한 걸음' 막대 줄 높이
+    const sh = sRowH * 3 + sfH + stepH; // 276 + 84 + 84 = 444
 
     ctx.strokeStyle = '#D4D4D8';
     ctx.lineWidth = 1.6;
@@ -3791,6 +3887,71 @@ h1,
     ctx.fillText(goalWon(fg.total), fineLabelX + fineLabelW + 12, fineCy + 1);
     ctx.restore();
 
+    // ---- v17: 종합 카드 맨 아래 '이번 주 한 걸음' 2색 진행 막대 (기본 목표 = 벌금 면제 기준) ----
+    const stepTop = fineTop + sfH;
+    const stepPct = goalStepProgress(fg);
+    const stepDone = fg.total === 0;
+    const stepInk = stepDone ? '#1F7A4C' : '#C93443';
+    const stepFillColor = stepDone ? '#52B788' : '#EF6C75';
+
+    // 카드 둥근 모서리 안쪽(맨 아래)만 #FCFCFB 로 칠한다
+    ctx.save();
+    roundRect(ctx, tx, sy, tw, sh, 22);
+    ctx.clip();
+    ctx.fillStyle = '#FCFCFB';
+    ctx.fillRect(tx, stepTop, tw, stepH);
+    ctx.restore();
+
+    ctx.save();
+    // 위 최종 벌금 줄과의 구분선 (#F0F0F0)
+    ctx.strokeStyle = '#E9E9E6';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.moveTo(tx + 2, stepTop);
+    ctx.lineTo(tx + tw - 2, stepTop);
+    ctx.stroke();
+
+    const stepPadX = 36;
+    const stepLeftX = tx + stepPadX;
+    const stepRightX = tx + tw - stepPadX;
+
+    // 머리줄 — 왼쪽 제목(고딕 700 21px), 오른쪽 퍼센트(고딕 800 26px)
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#444444';
+    ctx.font = '700 21px ' + fineGothic;
+    ctx.fillText(stepDone ? '이번 주도 해냈어요!' : '이번 주 한 걸음', stepLeftX, stepTop + 24);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = stepInk;
+    ctx.font = '800 26px ' + fineGothic;
+    ctx.fillText(stepPct + '%', stepRightX, stepTop + 24);
+
+    // 막대기 — 트랙 #ECEEE9, 채움 빨강/초록
+    const stepBarY = stepTop + 40;
+    const stepBarH = 15;
+    const stepBarW = stepRightX - stepLeftX;
+    ctx.fillStyle = '#ECEEE9';
+    roundRect(ctx, stepLeftX, stepBarY, stepBarW, stepBarH, stepBarH / 2);
+    ctx.fill();
+    if (stepPct > 0) {
+      ctx.save();
+      roundRect(ctx, stepLeftX, stepBarY, stepBarW, stepBarH, stepBarH / 2);
+      ctx.clip();
+      ctx.fillStyle = stepFillColor;
+      ctx.fillRect(stepLeftX, stepBarY, stepBarW * stepPct / 100, stepBarH);
+      ctx.restore();
+    }
+
+    // 아래 작은 문구 (고딕 500 16px · #777)
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#777777';
+    ctx.font = '500 16px ' + fineGothic;
+    const stepSubText = stepDone
+      ? '이번 주 기본 목표를 다 채웠어요'
+      : (stepPct === 0 ? '이번 주 시작해 봐요' : '잘 채워 가고 있어요');
+    ctx.fillText(stepSubText, stepLeftX, stepTop + 69);
+    ctx.restore();
+
     const fileName = '경건생활_' + weekKey + '.png';
     downloadCanvasPng(canvas, fileName);
   }
@@ -3847,6 +4008,11 @@ h1,
   const summaryFinalBar = document.getElementById('summaryFinalBar');
   const summaryFinalRole = document.getElementById('summaryFinalRole');
   const summaryFinalAmt = document.getElementById('summaryFinalAmt');
+  const summaryStep = document.getElementById('summaryStep');
+  const summaryStepTitle = document.getElementById('summaryStepTitle');
+  const summaryStepPct = document.getElementById('summaryStepPct');
+  const summaryStepFill = document.getElementById('summaryStepFill');
+  const summaryStepSub = document.getElementById('summaryStepSub');
   const goalBreakdown = document.getElementById('goalBreakdown');
   const goalSteps = document.getElementById('goalSteps');
   const goalStep1Val = document.getElementById('goalStep1Val');
@@ -4103,6 +4269,35 @@ h1,
     });
   }
 
+  // v17 — '이번 주 한 걸음' 진행률: 1차 목표(벌금 면제) 5개 목표 줄(wd/target) 기준.
+  // 최종 벌금이 0원이면 무조건 100%(초록)로 클램프하고, 벌금이 남아 있으면 빨강 100%는 없다.
+  function goalStepProgress(g) {
+    if (g.total === 0) return 100;
+    let done = 0, total = 0;
+    (g.rows || []).forEach(function(r) {
+      total += r.target;
+      done += Math.min(r.wd, r.target);
+    });
+    if (total <= 0) return 0;
+    let pct = Math.round(done / total * 100);
+    if (pct >= 100) pct = 99;
+    return Math.max(0, Math.min(99, pct));
+  }
+
+  function renderSummaryStep(g) {
+    if (!summaryStep) return;
+    const done = g.total === 0;
+    const pct = goalStepProgress(g);
+    summaryStep.classList.toggle('is-done', done);
+    summaryStepTitle.textContent = done ? '이번 주도 해냈어요!' : '이번 주 한 걸음';
+    summaryStepPct.textContent = pct + '%';
+    summaryStepFill.style.width = pct + '%';
+    summaryStep.setAttribute('aria-valuenow', String(pct));
+    summaryStepSub.textContent = done
+      ? '이번 주 기본 목표를 다 채웠어요'
+      : (pct === 0 ? '이번 주 시작해 봐요' : '잘 채워 가고 있어요');
+  }
+
   function renderGoalBreakdown(g) {
     const exemptions = g.exemptions || [];
     if (!g.breakdown.length && !exemptions.length) {
@@ -4201,6 +4396,8 @@ h1,
       summaryFinalBar.classList.toggle('has-fine', g.total > 0);
       summaryFinalBar.classList.toggle('is-blue', finalAllClear);
     }
+
+    renderSummaryStep(g);
 
     renderGoalBreakdown(g);
     return g;
