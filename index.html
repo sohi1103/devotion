@@ -1970,7 +1970,7 @@ h1,
   margin: 0;
   padding: 0 12px 0 0;
   border: none;
-  border-top: 1.2px solid var(--final-line);
+  border-top: 2px solid #18181B; /* v19 — '말씀암송 · 2청자리' 아래 구분선: 바깥 테두리와 같은 2px 진한 검정 */
   background: var(--final-bg);
   color: var(--ink);
   font-family: var(--item-font);
@@ -2200,6 +2200,7 @@ h1,
     --final-ink: #7FE0A8;
     --final-bg: var(--sheet);
     --final-line: var(--divider);
+    border-top-color: var(--border); /* v19 — 다크 모드에서는 바깥 테두리(#E4E4E7)와 같은 색 */
   }
 
   .summary-final-bar.has-fine {
@@ -3957,7 +3958,7 @@ h1,
       : (fAllClear ? '#2F6CB5' : (fg.total > 0 ? '#C93443' : '#1F7A4C'));
     const fRoleLabel = goalRoleInfo(fg.role).label;
     const fBandBg = fFinalOk ? '#EAF7EF' : (fFinalFine ? '#FFF0F2' : '#FFFFFF');
-    const fBandLine = fFinalOk ? '#C2E5CF' : (fFinalFine ? '#F5C6CD' : '#ECECEC');
+    const fBandLine = '#18181B'; // v19 — '말씀암송 · 2청자리' 아래 구분선은 세 상태 모두 진한 검정
     const fBadgeBg = fFinalOn ? 'rgba(255, 255, 255, 0.9)' : '#EEEFF2';
     const fBadgeLine = fFinalOk ? '#CDE5D6' : (fFinalFine ? '#F1D0D5' : null);
     const fBadgeInk = fFinalOn ? '#444444' : '#52525B';
@@ -3971,12 +3972,12 @@ h1,
     ctx.restore();
 
     ctx.save();
-    // 위 구분선 — OFF #ECECEC · 연핑크 #F5C6CD · 연초록 #C2E5CF
+    // v19 — '말씀암송 · 2청자리' 아래 구분선: OFF/연핑크/연초록 모두 바깥 테두리와 같은 진한 검정(#18181B) 3px
     ctx.strokeStyle = fBandLine;
-    ctx.lineWidth = 2.4;
+    ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.moveTo(tx + 2, fineTop);
-    ctx.lineTo(tx + tw - 2, fineTop);
+    ctx.moveTo(tx, fineTop);
+    ctx.lineTo(tx + tw, fineTop);
     ctx.stroke();
 
     // 역할 배지 — OFF 회색 알약 · ON 흰 바탕 + 연한 테두리
