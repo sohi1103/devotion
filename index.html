@@ -1951,65 +1951,137 @@ h1,
   transform: rotate(180deg);
 }
 
-/* 종합 카드 맨 아래 1줄 요약 바 — [역할 배지] 최종 벌금 0원 › (누르면 목표 · 벌금으로 이동) */
+/* 종합 카드 맨 아래 1줄 요약 바 — [역할 배지] 벌금/최종 금액 + 오른쪽 '최종?' 버튼
+   v18(B안): 평일 기본은 흰 바탕 '벌금 금액 + 최종?' 버튼(OFF),
+   토·일·지난 주이거나 버튼을 누르면 결과 색 띠 ON — 벌금은 연핑크, 0원 달성은 연초록 + '✓ 최종' 배지 */
 .summary-final-bar {
   --final-ink: #1F7A4C;
   --role-bg: #EEEFF2;
-  --role-ink: #52525B;
+  --role-ink: #444;
+  --role-line: transparent;
+  --final-bg: #FFFFFF;
+  --final-line: #ECECEC;
   grid-column: 1 / -1;
-  appearance: none;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   width: 100%;
   min-height: 44px;
   margin: 0;
-  padding: 7px 12px;
+  padding: 0 12px 0 0;
   border: none;
-  border-top: 1.2px solid var(--divider);
-  background: var(--sheet);
+  border-top: 1.2px solid var(--final-line);
+  background: var(--final-bg);
   color: var(--ink);
-  font-family: inherit;
-  cursor: pointer;
+  font-family: var(--item-font);
   text-align: left;
-}
-
-.summary-final-bar:active {
-  background: var(--today-bg);
 }
 
 .summary-final-bar.has-fine {
   --final-ink: #C93443;
 }
 
-/* v11 — 3색 규칙: 전체 경건 100% 올클리어면 금액 파랑 */
+/* v11 — 3색 규칙: 전체 경건 100% 올클리어면 금액 파랑 (OFF 상태 금액색) */
 .summary-final-bar.is-blue {
   --final-ink: #2F6CB5;
+}
+
+/* v18 B안 ON — 벌금 남음: 연핑크 띠 + 빨강 '✓ 최종' 배지 */
+.summary-final-bar.is-final-fine {
+  --final-bg: #FFF0F2;
+  --final-line: #F5C6CD;
+  --final-ink: #C93443;
+  --role-bg: rgba(255, 255, 255, 0.9);
+  --role-line: #F1D0D5;
+}
+
+/* v18 B안 ON — 0원 달성: 연초록 띠 + 초록 '✓ 최종' 배지 */
+.summary-final-bar.is-final-ok {
+  --final-bg: #EAF7EF;
+  --final-line: #C2E5CF;
+  --final-ink: #1F7A4C;
+  --role-bg: rgba(255, 255, 255, 0.9);
+  --role-line: #CDE5D6;
+}
+
+.summary-final-main {
+  appearance: none;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 4px 0 4px 14px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.summary-final-main:active {
+  opacity: 0.6;
+}
+
+.summary-final-role {
+  margin-right: 8px;
+  border: 1px solid var(--role-line);
 }
 
 .summary-final-label {
   font-family: var(--item-font);
   font-size: 13px;
-  font-weight: 600;
-  color: var(--ink-muted);
+  font-weight: 700;
+  color: #222;
   white-space: nowrap;
 }
 
 .summary-final-amt {
-  font-family: var(--app-font);
-  font-size: 19px;
-  font-weight: 700;
-  line-height: 1.1;
+  font-family: var(--item-font);
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.15;
+  margin-left: 5px;
   color: var(--final-ink);
   white-space: nowrap;
 }
 
-.summary-final-arrow {
-  margin-left: auto;
-  width: 16px;
-  height: 16px;
-  color: var(--ink-muted);
+.summary-final-toggle {
+  appearance: none;
   flex: 0 0 auto;
+  min-height: 30px;
+  margin: 0 0 0 auto;
+  padding: 4px 11px;
+  border: 1.4px solid #D4D4D4;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: #777;
+  font-family: var(--item-font);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.summary-final-toggle:active {
+  transform: scale(0.96);
+}
+
+.summary-final-bar.is-final-fine .summary-final-toggle {
+  border-color: #EF6C75;
+  background: #EF6C75;
+  color: #FFFFFF;
+  font-weight: 800;
+}
+
+.summary-final-bar.is-final-ok .summary-final-toggle {
+  border-color: #52B788;
+  background: #52B788;
+  color: #FFFFFF;
+  font-weight: 800;
 }
 
 /* v17 — 종합 카드 맨 아래 '이번 주 한 걸음' 2색 진행 막대 (기본 목표 = 벌금 면제 기준) */
@@ -2126,6 +2198,8 @@ h1,
 
   .summary-final-bar {
     --final-ink: #7FE0A8;
+    --final-bg: var(--sheet);
+    --final-line: var(--divider);
   }
 
   .summary-final-bar.has-fine {
@@ -2134,6 +2208,32 @@ h1,
 
   .summary-final-bar.is-blue {
     --final-ink: #8FC0F2;
+  }
+
+  .summary-final-bar.is-final-fine {
+    --final-bg: #3A2226;
+    --final-line: #7A3B45;
+    --final-ink: #FF9AA2;
+    --role-bg: rgba(255, 255, 255, 0.1);
+    --role-line: #7A3B45;
+  }
+
+  .summary-final-bar.is-final-ok {
+    --final-bg: #16261E;
+    --final-line: #2F6B4A;
+    --final-ink: #7FE0A8;
+    --role-bg: rgba(255, 255, 255, 0.1);
+    --role-line: #2F6B4A;
+  }
+
+  .summary-final-label {
+    color: #F4F4F5;
+  }
+
+  .summary-final-toggle {
+    border-color: #52525B;
+    background: transparent;
+    color: #A1A1AA;
   }
 }
 
@@ -2638,12 +2738,14 @@ h1,
 
     <div class="attend-block" id="attendBlock" aria-label="주중 모임 참석"></div>
 
-    <button type="button" class="summary-final-bar is-zero" id="summaryFinalBar" aria-label="종합 최종 벌금 보기">
-      <span class="summary-final-role" id="summaryFinalRole">제자반</span>
-      <span class="summary-final-label">최종 벌금</span>
-      <span class="summary-final-amt" id="summaryFinalAmt">0원</span>
-      <svg class="glyph summary-final-arrow" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
-    </button>
+    <div class="summary-final-bar is-zero" id="summaryFinalBar">
+      <button type="button" class="summary-final-main" id="summaryFinalMain" aria-label="종합 벌금 보기 · 목표 · 벌금으로 이동">
+        <span class="summary-final-role" id="summaryFinalRole">제자반</span>
+        <span class="summary-final-label" id="summaryFinalLabel">벌금</span>
+        <span class="summary-final-amt" id="summaryFinalAmt">0원</span>
+      </button>
+      <button type="button" class="summary-final-toggle" id="summaryFinalToggle" aria-pressed="false" aria-label="최종 결과로 표시">최종?</button>
+    </div>
     <div class="summary-step" id="summaryStep" role="progressbar" aria-label="이번 주 한 걸음 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
       <div class="summary-step-head">
         <span class="summary-step-title" id="summaryStepTitle">이번 주 한 걸음</span>
@@ -3838,53 +3940,99 @@ h1,
       }
     });
 
-    // ---- v11: 종합 카드 맨 아래 '최종 벌금' 줄 (회색 역할 배지 + 최종 벌금 + 금액 · 빨강/초록/파랑 3색) ----
+    // ---- v11/v18(B안): 종합 카드 맨 아래 벌금 줄 — OFF(흰 바탕 '벌금 금액' + '최종?' 버튼),
+    //      ON이면 결과 색 띠(벌금=연핑크 / 0원=연초록) + '최종 금액' + '✓ 최종' 배지 ----
     const fineTop = sy + sRowH * 3;
     const fineCy = fineTop + sfH / 2;
     const fineGothic = '"Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
 
+    const fg = computeGoals(weekKey);
+    const fWk = fg.weekly || { done: 0, total: 0 };
+    const fAllClear = fWk.total > 0 && fWk.done >= fWk.total;
+    const fFinalOn = isFinalOn(weekKey);
+    const fFinalFine = fFinalOn && fg.total > 0;
+    const fFinalOk = fFinalOn && fg.total === 0;
+    const fColor = fFinalOn
+      ? (fg.total > 0 ? '#C93443' : '#1F7A4C')
+      : (fAllClear ? '#2F6CB5' : (fg.total > 0 ? '#C93443' : '#1F7A4C'));
+    const fRoleLabel = goalRoleInfo(fg.role).label;
+    const fBandBg = fFinalOk ? '#EAF7EF' : (fFinalFine ? '#FFF0F2' : '#FFFFFF');
+    const fBandLine = fFinalOk ? '#C2E5CF' : (fFinalFine ? '#F5C6CD' : '#ECECEC');
+    const fBadgeBg = fFinalOn ? 'rgba(255, 255, 255, 0.9)' : '#EEEFF2';
+    const fBadgeLine = fFinalOk ? '#CDE5D6' : (fFinalFine ? '#F1D0D5' : null);
+    const fBadgeInk = fFinalOn ? '#444444' : '#52525B';
+
     ctx.save();
-    // 얇은 연회색 가로 구분선 (#E5E7EB) — 카드 안쪽 전체 폭
-    ctx.strokeStyle = '#E5E7EB';
+    // v18(B안) 결과 색 띠 배경 — 카드 둥근 모서리 안쪽만 칠한다
+    roundRect(ctx, tx, sy, tw, sh, 22);
+    ctx.clip();
+    ctx.fillStyle = fBandBg;
+    ctx.fillRect(tx, fineTop, tw, sfH);
+    ctx.restore();
+
+    ctx.save();
+    // 위 구분선 — OFF #ECECEC · 연핑크 #F5C6CD · 연초록 #C2E5CF
+    ctx.strokeStyle = fBandLine;
     ctx.lineWidth = 2.4;
     ctx.beginPath();
     ctx.moveTo(tx + 2, fineTop);
     ctx.lineTo(tx + tw - 2, fineTop);
     ctx.stroke();
 
-    const fg = computeGoals(weekKey);
-    const fWk = fg.weekly || { done: 0, total: 0 };
-    const fAllClear = fWk.total > 0 && fWk.done >= fWk.total;
-    const fColor = fAllClear ? '#2F6CB5' : (fg.total > 0 ? '#C93443' : '#1F7A4C');
-    const fRoleLabel = goalRoleInfo(fg.role).label;
-
-    // 역할 배지 — 둥근 연회색 알약
+    // 역할 배지 — OFF 회색 알약 · ON 흰 바탕 + 연한 테두리
     ctx.textBaseline = 'middle';
     ctx.font = '700 20px ' + fineGothic;
     const badgeTextW = ctx.measureText(fRoleLabel).width;
     const badgeH = 42;
     const badgeW = Math.max(66, Math.ceil(badgeTextW) + 44);
     const badgeX = tx + 28;
-    ctx.fillStyle = '#EEEFF2';
+    ctx.fillStyle = fBadgeBg;
     roundRect(ctx, badgeX, fineCy - badgeH / 2, badgeW, badgeH, badgeH / 2);
     ctx.fill();
-    ctx.fillStyle = '#52525B';
+    if (fBadgeLine) {
+      ctx.strokeStyle = fBadgeLine;
+      ctx.lineWidth = 2.2;
+      roundRect(ctx, badgeX, fineCy - badgeH / 2, badgeW, badgeH, badgeH / 2);
+      ctx.stroke();
+    }
+    ctx.fillStyle = fBadgeInk;
     ctx.textAlign = 'center';
     ctx.fillText(fRoleLabel, badgeX + badgeW / 2, fineCy + 1);
 
-    // '최종 벌금' — 진한 회색 고딕
+    // '최종' / '벌금' — 진한 회색 고딕
     ctx.textAlign = 'left';
     ctx.font = '600 22px ' + fineGothic;
-    ctx.fillStyle = '#3F3F46';
-    const fineLabelText = '최종 벌금';
+    ctx.fillStyle = '#222222';
+    const fineLabelText = fFinalOn ? '최종' : '벌금';
     const fineLabelX = badgeX + badgeW + 14;
     ctx.fillText(fineLabelText, fineLabelX, fineCy + 1);
     const fineLabelW = ctx.measureText(fineLabelText).width;
 
-    // 금액 — 꾸미기 글씨체(Gaegu) 굵게 · 빨강(벌금) / 초록(0원 면제) / 파랑(100% 올클리어)
+    // 금액 — 꾸미기 글씨체(Gaegu) 굵게 · 빨강(벌금) / 초록(0원 면제) / 파랑(100% 올클리어 · OFF)
     ctx.font = '700 38px ' + activeFont.exportFont;
     ctx.fillStyle = fColor;
     ctx.fillText(goalWon(fg.total), fineLabelX + fineLabelW + 12, fineCy + 1);
+
+    // 오른쪽 '최종?' / '✓ 최종' 버튼 — OFF 흰 바탕 + 회색 테두리(#D4D4D4) · ON 결과 색 배지 + 흰 글씨
+    const finalBtnText = fFinalOn ? '✓ 최종' : '최종?';
+    ctx.font = '800 21px ' + fineGothic;
+    const finalBtnTextW = ctx.measureText(finalBtnText).width;
+    const finalBtnH = 42;
+    const finalBtnW = Math.max(76, Math.ceil(finalBtnTextW) + 38);
+    const finalBtnX = tx + tw - 28 - finalBtnW;
+    const finalBtnY = fineCy - finalBtnH / 2;
+    ctx.fillStyle = fFinalOk ? '#52B788' : (fFinalFine ? '#EF6C75' : '#FFFFFF');
+    roundRect(ctx, finalBtnX, finalBtnY, finalBtnW, finalBtnH, finalBtnH / 2);
+    ctx.fill();
+    if (!fFinalOn) {
+      ctx.strokeStyle = '#D4D4D4';
+      ctx.lineWidth = 2.4;
+      roundRect(ctx, finalBtnX, finalBtnY, finalBtnW, finalBtnH, finalBtnH / 2);
+      ctx.stroke();
+    }
+    ctx.fillStyle = fFinalOn ? '#FFFFFF' : '#777777';
+    ctx.textAlign = 'center';
+    ctx.fillText(finalBtnText, finalBtnX + finalBtnW / 2, fineCy + 1);
     ctx.restore();
 
     // ---- v17: 종합 카드 맨 아래 '이번 주 한 걸음' 2색 진행 막대 (기본 목표 = 벌금 면제 기준) ----
@@ -3952,6 +4100,14 @@ h1,
     ctx.fillText(stepSubText, stepLeftX, stepTop + 69);
     ctx.restore();
 
+    // v18 — 색 띠·배경 채움이 카드 테두리 안쪽을 덮지 않도록 바깥 테두리를 한 번 더 그려 또렷하게
+    ctx.save();
+    ctx.strokeStyle = '#18181B';
+    ctx.lineWidth = 3;
+    roundRect(ctx, tx, sy, tw, sh, 22);
+    ctx.stroke();
+    ctx.restore();
+
     const fileName = '경건생활_' + weekKey + '.png';
     downloadCanvasPng(canvas, fileName);
   }
@@ -4008,6 +4164,9 @@ h1,
   const summaryFinalBar = document.getElementById('summaryFinalBar');
   const summaryFinalRole = document.getElementById('summaryFinalRole');
   const summaryFinalAmt = document.getElementById('summaryFinalAmt');
+  const summaryFinalMain = document.getElementById('summaryFinalMain');
+  const summaryFinalLabel = document.getElementById('summaryFinalLabel');
+  const summaryFinalToggle = document.getElementById('summaryFinalToggle');
   const summaryStep = document.getElementById('summaryStep');
   const summaryStepTitle = document.getElementById('summaryStepTitle');
   const summaryStepPct = document.getElementById('summaryStepPct');
@@ -4330,6 +4489,24 @@ h1,
     goalBreakdown.innerHTML = html;
   }
 
+  // v18(B안) — '최종' 결과 표시. 주간별 저장값 devotion_<weekKey>_final ('1'=ON · '0'=OFF).
+  // 저장값이 없으면 오늘이 토·일요일이거나 지난 주를 볼 때 자동 ON, 평일(월~금)은 자동 OFF.
+  function finalStorageKey(weekKey) {
+    return storageKey(weekKey, 'final');
+  }
+
+  function isFinalOn(weekKey) {
+    const v = localStorage.getItem(finalStorageKey(weekKey));
+    if (v === '1') return true;
+    if (v === '0') return false;
+    if (weekKey < currentWeekKey) return true; // 지난 주
+    if (weekKey === currentWeekKey) {
+      const d = today.getDay(); // 0=일요일, 6=토요일
+      return d === 0 || d === 6;
+    }
+    return false;
+  }
+
   function renderGoals(weekKeyArg) {
     const weekKey = weekKeyArg || fmtKey(activeMonday);
     const g = computeGoals(weekKey);
@@ -4390,11 +4567,26 @@ h1,
     goalTotal.classList.toggle('has-fine', g.total > 0);
     goalTotal.classList.toggle('is-blue', finalAllClear);
     if (summaryFinalBar) {
+      const finalOn = isFinalOn(weekKey);
       summaryFinalRole.textContent = finalRoleLabel;
       summaryFinalAmt.textContent = finalAmtText;
       summaryFinalBar.classList.toggle('is-zero', g.total === 0 && !finalAllClear);
       summaryFinalBar.classList.toggle('has-fine', g.total > 0);
       summaryFinalBar.classList.toggle('is-blue', finalAllClear);
+      // v18(B안) — ON: 결과 색 띠(벌금=연핑크 / 0원=연초록) + '✓ 최종' 배지, OFF: 흰 바탕 + '최종?' 버튼
+      summaryFinalBar.classList.toggle('is-final', finalOn);
+      summaryFinalBar.classList.toggle('is-final-fine', finalOn && g.total > 0);
+      summaryFinalBar.classList.toggle('is-final-ok', finalOn && g.total === 0);
+      if (summaryFinalLabel) summaryFinalLabel.textContent = finalOn ? '최종' : '벌금';
+      if (summaryFinalToggle) {
+        summaryFinalToggle.textContent = finalOn ? '✓ 최종' : '최종?';
+        summaryFinalToggle.setAttribute('aria-pressed', finalOn ? 'true' : 'false');
+        summaryFinalToggle.setAttribute('aria-label', finalOn ? '최종 표시 끄기' : '최종 결과로 표시');
+      }
+      if (summaryFinalMain) {
+        summaryFinalMain.setAttribute('aria-label',
+          (finalOn ? '최종 ' : '벌금 ') + finalAmtText + ' · 목표 · 벌금으로 이동');
+      }
     }
 
     renderSummaryStep(g);
@@ -4448,12 +4640,21 @@ h1,
     goalTotal.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
   });
 
-  // 종합 카드 맨 아래 요약 바 → 목표 · 벌금 탭으로 이동
-  if (summaryFinalBar) {
-    summaryFinalBar.addEventListener('click', function() {
+  // 종합 카드 맨 아래 요약 바 — 왼쪽(역할·금액)을 누르면 목표 · 벌금 탭으로 이동
+  if (summaryFinalMain) {
+    summaryFinalMain.addEventListener('click', function() {
       setFineView(true);
       const box = document.getElementById('goalFinalWrap');
       if (box && box.scrollIntoView) box.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    });
+  }
+
+  // v18(B안) — 오른쪽 '최종?' / '✓ 최종' 버튼: 누를 때마다 그 주의 최종 표시를 ON/OFF 전환해 저장한다.
+  if (summaryFinalToggle) {
+    summaryFinalToggle.addEventListener('click', function() {
+      const weekKey = fmtKey(activeMonday);
+      localStorage.setItem(finalStorageKey(weekKey), isFinalOn(weekKey) ? '0' : '1');
+      renderGoals(weekKey);
     });
   }
 
