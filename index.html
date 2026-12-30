@@ -360,12 +360,13 @@ h1.editable-title:focus {
 
 .summary-left {
   border-right: 1.5px solid var(--border);
-  padding: 12px 6px 8px;
+  /* v25 — 오른쪽(66 + 44 = 110px)과 같은 높이가 되도록 위아래 여백·간격을 줄임 */
+  padding: 6px 6px 4px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: 2px;
 }
 
 .summary-title {
@@ -400,23 +401,25 @@ h1.editable-title:focus {
   opacity: 0.7;
 }
 
-/* v24 — 오른쪽 영역 위 칸(새벽기도·큐티·말씀·잠언·감사)과 아래 칸(말씀암송·2청자리)을
-   정확히 절반씩(1fr 1fr) 나누고, 각 칸 내용은 세로 가운데 정렬 */
+/* v25 — 오른쪽 영역: 위 3+2줄 칸(새벽기도·큐티·말씀 / 잠언·감사)은 여유 있게 66px,
+   아래 말씀암송·2청자리 칸은 슬림하게 44px(남는 높이는 아래 칸이 흡수).
+   두 칸 모두 3열 왼쪽 칼정렬이라 세로로 열이 딱 맞는다. */
 .summary-right {
   display: grid;
-  grid-template-rows: 1fr 1fr;
+  grid-template-rows: 66px minmax(44px, 1fr);
   min-width: 0;
 }
 
+/* v25 — 위 칸은 3열 그리드: 1줄 새벽기도·큐티·말씀 / 2줄 잠언·감사 (3열 빈 칸).
+   각 열 왼쪽 정렬 + 좌우 패딩 8px(extra-row 와 동일) → 말씀암송·2청자리와 세로 칼정렬 */
 .counts-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 10px;
-  padding: 4px 10px;
-  border-bottom: 1.2px solid var(--divider);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: center;
   align-content: center;
-  justify-content: space-around;
+  row-gap: 4px;
+  padding: 0 8px;
+  border-bottom: 1.2px solid var(--divider);
 }
 
 .count-chip {
@@ -424,6 +427,7 @@ h1.editable-title:focus {
   font-weight: 500;
   color: var(--ink);
   display: inline-block;
+  justify-self: start;
   white-space: nowrap;
 }
 
@@ -442,8 +446,15 @@ h1.editable-title:focus {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: center;
-  padding: 4px 8px;
+  padding: 0 8px;
   border-bottom: 1.2px solid var(--divider);
+}
+
+/* v25 — 말씀암송 · 2청자리 항목도 위 3+2줄 칸과 같은 열 왼쪽 선에 맞춘다 */
+.extra-row .check-item {
+  justify-content: flex-start;
+  padding-left: 0;
+  padding-right: 0;
 }
 
 .extra-row:last-child {
@@ -456,6 +467,14 @@ h1.editable-title:focus {
   grid-column: 1 / -1;
   min-width: 0;
   background: var(--sheet);
+  /* v25 — v19 의 굵은 검정 구분선(2px)을 '최종' 줄 위에서 접힘 바 바로 아래로 옮김 */
+  border-bottom: 2px solid #18181B;
+}
+
+@media (prefers-color-scheme: dark) {
+  .attend-fold {
+    border-bottom-color: var(--border);
+  }
 }
 
 .attend-fold-bar {
@@ -497,17 +516,6 @@ h1.editable-title:focus {
   letter-spacing: -0.01em;
   line-height: 1.3;
   white-space: nowrap;
-}
-
-.attend-fold-sub {
-  display: block;
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--ink-muted);
-  line-height: 1.3;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .attend-fold-pill {
@@ -841,8 +849,9 @@ h1.editable-title:focus {
 
 /* v13 — 종합 그림: 심플 선화 기본 친구 3종(토끼·강아지·곰돌이) + 내 사진 */
 .face-btn.face-slot {
-  width: 76px;
-  height: 84px;
+  /* v25 — 왼쪽 칸이 오른쪽(66 + 44 = 110px)과 같은 높이가 되도록 72×72 */
+  width: 72px;
+  height: 72px;
   padding: 0;
   margin: 0;
   border: 1.5px solid var(--divider);
@@ -2070,6 +2079,27 @@ h1,
 /* 종합 카드 맨 아래 1줄 요약 바 — [역할 배지] 벌금/최종 금액 + 오른쪽 '최종?' 버튼
    v18(B안): 평일 기본은 흰 바탕 '벌금 금액 + 최종?' 버튼(OFF),
    토·일·지난 주이거나 버튼을 누르면 결과 색 띠 ON — 벌금은 연핑크, 0원 달성은 연초록 + '✓ 최종' 배지 */
+/* v25 — 토·일요일 '최종' 줄 바로 위 노란 안내 바 (앱 화면 전용 · PNG 저장본에는 없음) */
+.summary-final-notice {
+  grid-column: 1 / -1;
+  margin: 8px 10px 8px;
+  padding: 7px 12px;
+  border: 1.4px solid #F59E0B;
+  border-radius: 10px;
+  background: #FEF3C7;
+  color: #B45309;
+  font-family: var(--item-font);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  text-align: left;
+}
+
+.summary-final-notice[hidden] {
+  display: none;
+}
+
 .summary-final-bar {
   --final-ink: #1F7A4C;
   --role-bg: #EEEFF2;
@@ -2086,7 +2116,7 @@ h1,
   margin: 0;
   padding: 0 12px 0 0;
   border: none;
-  border-top: 2px solid #18181B; /* v19 — '말씀암송 · 2청자리' 아래 구분선: 바깥 테두리와 같은 2px 진한 검정 */
+  /* v25 — v19 의 굵은 검정 구분선(2px)은 접힘 바(.attend-fold) 아래로 옮겼다 */
   background: var(--final-bg);
   color: var(--ink);
   font-family: var(--item-font);
@@ -2258,9 +2288,21 @@ h1,
 }
 
 .summary-step-sub {
+  /* v25 — 문구 옆에 글씨와 같은 색(currentColor) 작은 벡터 하트 */
+  display: flex;
+  align-items: center;
+  gap: 4px;
   margin-top: 5px;
   font-size: 10.5px;
   color: #777;
+}
+
+.summary-step-heart {
+  flex: 0 0 auto;
+  display: block;
+  width: 0.95em;
+  height: 0.95em;
+  color: inherit;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -2305,7 +2347,8 @@ h1,
   grid-column: 1 / -1;
   width: 100%;
   box-sizing: border-box;
-  padding: 10px 14px 12px;
+  /* v25 — 좌우 여백 14→10px: 1줄 5칩이 390px 안에 들어오게 */
+  padding: 10px 10px 12px;
   border-top: 1px solid #EFEFEF;
   background: var(--sheet);
   font-family: var(--item-font);
@@ -2318,7 +2361,12 @@ h1,
 .fine-chip-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 5px;
+}
+
+/* v25 — 칩 2줄 고정: 2줄(암송·수요예배·금요새기·제자반)은 항상 새 줄에서 시작 */
+.fine-chip-row.chip-row-2 {
+  margin-top: 5px;
 }
 
 .fine-chip {
@@ -2328,13 +2376,14 @@ h1,
   justify-content: center;
   min-height: 30px;
   margin: 0;
-  padding: 4px 11px;
+  /* v25 — 1줄에 5개(새기·말씀·큐티·잠언·감사)가 390px·360px 에서 넘치지 않게 슬림 조정 */
+  padding: 4px 7px;
   border: 1.4px solid var(--chip-line);
   border-radius: 999px;
   background: var(--chip-bg);
   color: var(--chip-ink);
   font-family: var(--item-font);
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 700;
   line-height: 1.25;
   white-space: nowrap;
@@ -3042,7 +3091,6 @@ h1,
       <button type="button" class="attend-fold-bar" id="attendFoldBar" aria-expanded="false" aria-controls="attendBlock">
         <span class="attend-fold-text">
           <span class="attend-fold-title">수요예배 · 금요새기 · 제자반</span>
-          <span class="attend-fold-sub" id="attendFoldSub">아직 미체크</span>
         </span>
         <span class="attend-fold-pill" id="attendFoldPill">열기 ▾</span>
       </button>
@@ -3050,6 +3098,8 @@ h1,
         <div class="attend-block" id="attendBlock" aria-label="주중 모임 참석"></div>
       </div>
     </div>
+
+    <div class="summary-final-notice" id="summaryFinalNotice" role="status" hidden>토·일요일은 최종 제출일이에요! 확인 후 저장해 주세요</div>
 
     <div class="summary-final-bar is-zero" id="summaryFinalBar">
       <button type="button" class="summary-final-main" id="summaryFinalMain" aria-label="종합 벌금 보기 · 목표 · 벌금으로 이동">
@@ -3066,7 +3116,7 @@ h1,
         <span class="summary-step-pct" id="summaryStepPct">0%</span>
       </div>
       <div class="summary-step-track"><span class="summary-step-fill" id="summaryStepFill"></span></div>
-      <div class="summary-step-sub" id="summaryStepSub">하나님과 함께 한 주를 열어 봐요</div>
+      <div class="summary-step-sub" id="summaryStepSub"><span id="summaryStepSubText">하나님과 함께 한 주를 열어 봐요</span><svg class="summary-step-heart" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="currentColor"/></svg></div>
     </div>
   </section>
 
@@ -3562,7 +3612,6 @@ h1,
   // ==========================================================================
   const attendFold = document.getElementById('attendFold');
   const attendFoldBar = document.getElementById('attendFoldBar');
-  const attendFoldSub = document.getElementById('attendFoldSub');
   const attendFoldPill = document.getElementById('attendFoldPill');
   let attendFoldOpen = false;
 
@@ -3574,27 +3623,9 @@ h1,
     if (attendFoldPill) attendFoldPill.textContent = attendFoldOpen ? '닫기 ▴' : '열기 ▾';
   }
 
-  function attendFoldShortReason(raw) {
-    const r = normReason(raw);
-    if (!r) return '';
-    return r.length > 8 ? r.slice(0, 8) + '…' : r;
-  }
-
+  // v25 — 닫힘 한 줄 요약 바 아래 연회색 요약 줄(수 O · 금 - · 제 -)은 뺐다.
+  //        바에는 제목과 열기/닫기 버튼만 두고, 다시 그릴 때 pill 글자만 맞춘다.
   function renderAttendFold(weekKey) {
-    if (!attendFoldSub) return;
-    const short = { wed: '수', friday: '금', disciple: '제' };
-    let any = false;
-    const parts = ATTEND_ITEMS.map(function(item) {
-      const state = getAttend(weekKey, item);
-      if (state) any = true;
-      if (state === 'O') return short[item.key] + ' O';
-      if (state === 'X') {
-        const rs = attendFoldShortReason(localStorage.getItem(attendReasonKey(weekKey, item.key)) || '');
-        return short[item.key] + ' X' + (rs ? '(' + rs + ')' : '');
-      }
-      return short[item.key] + ' -';
-    });
-    attendFoldSub.textContent = any ? parts.join(' · ') : '아직 미체크';
     setAttendFold(attendFoldOpen);
   }
 
@@ -3935,6 +3966,21 @@ h1,
     ctx.quadraticCurveTo(bx + bw * 0.35, by + bh * 0.95, bx + bw * 0.48, by + bh * 0.98);
     ctx.quadraticCurveTo(bx + bw * 0.85, by + bh * 0.25, bx + bw + 7, by - 7);
     ctx.stroke();
+    ctx.restore();
+  }
+
+  // v25 — 문구와 같은 색으로 그리는 작은 벡터 하트 (canvas path · 컬러 이모지 아님)
+  function drawMiniHeart(ctx, cx, cy, size, color) {
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy + size * 0.40);
+    ctx.bezierCurveTo(cx - size * 0.56, cy + size * 0.02, cx - size * 0.52, cy - size * 0.44, cx - size * 0.22, cy - size * 0.44);
+    ctx.bezierCurveTo(cx - size * 0.08, cy - size * 0.44, cx, cy - size * 0.33, cx, cy - size * 0.22);
+    ctx.bezierCurveTo(cx, cy - size * 0.33, cx + size * 0.08, cy - size * 0.44, cx + size * 0.22, cy - size * 0.44);
+    ctx.bezierCurveTo(cx + size * 0.52, cy - size * 0.44, cx + size * 0.56, cy + size * 0.02, cx, cy + size * 0.40);
+    ctx.closePath();
+    ctx.fill();
     ctx.restore();
   }
 
@@ -4537,14 +4583,17 @@ h1,
       ctx.restore();
     }
 
-    // 아래 작은 문구 (고딕 500 16px · #777)
+    // 아래 작은 문구 (고딕 500 15px · #777)
     ctx.textAlign = 'left';
     ctx.fillStyle = '#777777';
     ctx.font = '500 15px ' + fineGothic;
     const stepSubText = stepDone
       ? '하나님께 드린 소중한 한 주!'
       : (stepPct === 0 ? '하나님과 함께 한 주를 열어 봐요' : '하나님과 함께 걷는 중이에요');
+    const stepSubW = ctx.measureText(stepSubText).width;
     ctx.fillText(stepSubText, stepLeftX, stepSubY);
+    // v25 — 문구 옆에 글씨와 똑같은 색(#777777)의 작은 벡터 하트 (컬러 이모지 아님)
+    drawMiniHeart(ctx, stepLeftX + stepSubW + 9, stepSubY + 0.5, 14, '#777777');
     ctx.restore();
 
     // v18 — 색 띠·배경 채움이 카드 테두리 안쪽을 덮지 않도록 바깥 테두리를 한 번 더 그려 또렷하게
@@ -4609,6 +4658,7 @@ h1,
   const goalFinalRole = document.getElementById('goalFinalRole');
   const goalFinalAmt = document.getElementById('goalFinalAmt');
   const summaryFinalBar = document.getElementById('summaryFinalBar');
+  const summaryFinalNotice = document.getElementById('summaryFinalNotice');
   const summaryFinalRole = document.getElementById('summaryFinalRole');
   const summaryFinalAmt = document.getElementById('summaryFinalAmt');
   const summaryFinalMain = document.getElementById('summaryFinalMain');
@@ -4619,6 +4669,7 @@ h1,
   const summaryStepPct = document.getElementById('summaryStepPct');
   const summaryStepFill = document.getElementById('summaryStepFill');
   const summaryStepSub = document.getElementById('summaryStepSub');
+  const summaryStepSubText = document.getElementById('summaryStepSubText');
   const summaryFines = document.getElementById('summaryFines');
   const goalBreakdown = document.getElementById('goalBreakdown');
   const goalSteps = document.getElementById('goalSteps');
@@ -4978,14 +5029,19 @@ h1,
       completedChipsOpen = false;
       const chips = goalReasonChips(g);
       if (fineChipSel && !chips.some(function(x) { return x.key === fineChipSel; })) fineChipSel = null;
-      html += '<div class="fine-chip-row">';
-      chips.forEach(function(chip) {
+      // v25 — 칩 2줄 고정 분리:
+      //   1줄 = 기본 목표 5개(새기 N/2 · 말씀 N/4 · 큐티 N/4 · 잠언 N/3 · 감사 N/8)
+      //   2줄 = 암송 미체크/완료 · 수요예배 O/X · 금요새기 O/X · 제자반 O/X (+ 추가 벌금 칩)
+      const chipBtn = function(chip) {
         const sel = chip.key === fineChipSel;
-        html += '<button type="button" class="fine-chip' + (chip.done ? ' is-done-chip' : '') + (sel ? ' is-selected' : '')
+        return '<button type="button" class="fine-chip' + (chip.done ? ' is-done-chip' : '') + (sel ? ' is-selected' : '')
           + '" data-fine-chip="' + chip.key + '" aria-pressed="' + (sel ? 'true' : 'false') + '">'
           + chip.label + '</button>';
-      });
-      html += '</div>';
+      };
+      html += '<div class="fine-chip-row chip-row-1">' + chips.slice(0, 5).map(chipBtn).join('') + '</div>';
+      if (chips.length > 5) {
+        html += '<div class="fine-chip-row chip-row-2">' + chips.slice(5).map(chipBtn).join('') + '</div>';
+      }
       if (fineChipSel) {
         const selChip = chips.find(function(x) { return x.key === fineChipSel; });
         if (selChip) {
@@ -5039,9 +5095,12 @@ h1,
     summaryStepPct.textContent = pct + '%';
     summaryStepFill.style.width = pct + '%';
     summaryStep.setAttribute('aria-valuenow', String(pct));
-    summaryStepSub.textContent = done
+    // v25 — 문구 옆에 글씨와 같은 색(currentColor)의 작은 벡터 하트가 붙는다(HTML 의 summary-step-heart).
+    const stepPhrase = done
       ? '하나님께 드린 소중한 한 주!'
       : (pct === 0 ? '하나님과 함께 한 주를 열어 봐요' : '하나님과 함께 걷는 중이에요');
+    if (summaryStepSubText) summaryStepSubText.textContent = stepPhrase;
+    else summaryStepSub.textContent = stepPhrase;
   }
 
   function renderGoalBreakdown(g) {
@@ -5092,6 +5151,14 @@ h1,
       return d === 0 || d === 6;
     }
     return false;
+  }
+
+  // v25 — '최종' 줄 바로 위 노란 안내 바: 오늘이 토·일요일이고 이번 주를 볼 때만 보인다.
+  //        평일(월~금)·지난 주·다음 주에는 숨김. PNG 저장본에는 넣지 않는다.
+  function isFinalNoticeOn(weekKey) {
+    if (weekKey !== currentWeekKey) return false;
+    const d = today.getDay(); // 0=일요일, 6=토요일
+    return d === 0 || d === 6;
   }
 
   function renderGoals(weekKeyArg) {
@@ -5174,6 +5241,8 @@ h1,
         summaryFinalMain.setAttribute('aria-label',
           (finalOn ? '최종 ' : '벌금 ') + finalAmtText + ' · 목표 · 벌금으로 이동');
       }
+      // v25 — 토·일요일 이번 주에만 노란 안내 바 표시
+      if (summaryFinalNotice) summaryFinalNotice.hidden = !isFinalNoticeOn(weekKey);
     }
 
     renderSummaryStep(g);
