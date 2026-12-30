@@ -4,7 +4,7 @@
    - 웹 글씨체(Google Fonts · Pretendard CDN)는 한 번 받은 것을 캐시에 남긴다.
    index.html 이나 아이콘을 바꿔 배포하면 CACHE_VERSION 숫자를 올린다. */
 const CACHE_PREFIX = 'devotion-pwa-';
-const CACHE_VERSION = CACHE_PREFIX + 'v29';
+const CACHE_VERSION = CACHE_PREFIX + 'v30';
 const SHELL = [
   './',
   './index.html',

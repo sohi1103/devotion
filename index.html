@@ -4854,6 +4854,7 @@ h1,
   // ==========================================================================
   // v27 — 최종 저장 전 필수 확인 모달 (1안 · 노란색 톤)
   //   v28 — 발동은 '일요일(주일) + 이번 주'일 때만(토요일·평일·지난 주는 팝업 없이 바로 저장).
+  //   v30 — '최종?' 버튼을 OFF → ON 으로 켤 때도 요일 불문 같은 모달을 거친다(handleFinalToggleOn).
   //   일요일에 '표 이미지로 저장'을 누르면:
   //    1) 수요예배 · 금요새기 · 제자반 O/X 중 안 누른 항목이 있으면 저장을 막고
   //       '저장 전 필수 확인' 모달 → '선택하러 가기'로 접힘 바를 자동으로 펼쳐 이동
@@ -4872,6 +4873,7 @@ h1,
   const preSavePrimaryBtn = document.getElementById('preSavePrimaryBtn');
   const preSaveSecondaryBtn = document.getElementById('preSaveSecondaryBtn');
   let preSaveModalKind = null; // 'required' | 'optional' | null
+  let preSaveModalAction = 'save'; // v30 — 'save'(표 이미지로 저장) | 'final'('최종?' 켜기)
   let preSaveCloseTimer = null;
 
   // 1) 필수 O/X 3개(수요예배 · 금요새기 · 제자반) 중 아직 안 누른 항목 이름
@@ -4893,6 +4895,7 @@ h1,
   function hidePreSaveModal() {
     if (!preSaveBackdrop) return;
     preSaveModalKind = null;
+    preSaveModalAction = 'save';
     preSaveBackdrop.classList.remove('show');
     preSaveBackdrop.setAttribute('aria-hidden', 'true');
     if (preSaveCloseTimer) clearTimeout(preSaveCloseTimer);
@@ -4902,16 +4905,21 @@ h1,
     }, 170);
   }
 
-  function showPreSaveModal(kind, labels) {
+  function showPreSaveModal(kind, labels, action) {
     if (!preSaveBackdrop) return;
     if (preSaveCloseTimer) { clearTimeout(preSaveCloseTimer); preSaveCloseTimer = null; }
     preSaveModalKind = kind;
+    // v30 — 'final' 이면 '최종?' 버튼을 켜려다 뜬 모달 (문구·주 버튼이 저장 모달과 다르다)
+    preSaveModalAction = action === 'final' ? 'final' : 'save';
     const required = kind === 'required';
-    preSaveBadge.textContent = required ? '저장 전 필수 확인' : '잠깐 확인!';
+    const forFinal = preSaveModalAction === 'final';
+    preSaveBadge.textContent = required
+      ? (forFinal ? '최종 전환 전 필수 확인' : '저장 전 필수 확인')
+      : '잠깐 확인!';
     preSaveTitle.textContent = required ? '아직 안 누른 항목이 있어요!' : '미체크 항목이 맞나요?';
     preSaveDesc.textContent = required
-      ? '최종 제출 전에 아래 항목을 꼭 선택해 주세요.'
-      : '안 하신 항목이 맞으면 그대로 저장할 수 있어요.';
+      ? (forFinal ? '최종으로 켜기 전에 아래 항목을 꼭 선택해 주세요.' : '최종 제출 전에 아래 항목을 꼭 선택해 주세요.')
+      : (forFinal ? '안 하신 항목이 맞으면 최종으로 켤 수 있어요.' : '안 하신 항목이 맞으면 그대로 저장할 수 있어요.');
     preSaveChipsLabel.textContent = required ? '필수 선택 (O / X)' : '아직 체크 안 된 항목';
     preSaveChips.innerHTML = '';
     labels.forEach(function(label) {
@@ -4923,8 +4931,8 @@ h1,
     // 작은 안내는 필수 확인 모달에만
     preSaveNote.hidden = !required;
     if (required) preSaveNote.textContent = '※ 말씀암송 · 2청자리는 미체크 시 한 번 더 확인해요!';
-    // 버튼 1개(선택하러 가기) vs 2개(그대로 저장 · 돌아가서 체크하기)
-    preSavePrimaryBtn.textContent = required ? '선택하러 가기' : '그대로 저장';
+    // 버튼 1개(선택하러 가기) vs 2개(그대로 저장/그대로 최종 켜기 · 돌아가서 체크하기)
+    preSavePrimaryBtn.textContent = required ? '선택하러 가기' : (forFinal ? '그대로 최종 켜기' : '그대로 저장');
     preSaveSecondaryBtn.hidden = required;
     preSaveBackdrop.hidden = false;
     preSaveBackdrop.setAttribute('aria-hidden', 'false');
@@ -4998,11 +5006,19 @@ h1,
     // 주 버튼: 필수 모달 → '선택하러 가기' / 확인 모달 → '그대로 저장'(실제 PNG 저장)
     preSavePrimaryBtn.addEventListener('click', function() {
       const kind = preSaveModalKind;
+      const action = preSaveModalAction;
       hidePreSaveModal();
       if (kind === 'required') {
         scrollToAttendBlock();
       } else if (kind === 'optional') {
-        exportSheetPng(); // 탭 동작 안에서 바로 1080×1080 PNG 저장
+        if (action === 'final') {
+          // v30 — '그대로 최종 켜기': 여기서 처음으로 최종 ON('1')을 저장하고 화면·PNG를 갱신한다
+          const weekKey = fmtKey(activeMonday);
+          localStorage.setItem(finalStorageKey(weekKey), '1');
+          renderGoals(weekKey);
+        } else {
+          exportSheetPng(); // 탭 동작 안에서 바로 1080×1080 PNG 저장
+        }
       }
     });
     // 보조 버튼: '돌아가서 체크하기'
@@ -5721,12 +5737,38 @@ h1,
     });
   }
 
+  // v30 — '최종?' 버튼을 OFF → ON 으로 켤 때 요일 불문 노란 확인 모달을 거친다.
+  //   1) 수요예배 · 금요새기 · 제자반 중 미선택이 있으면 최종을 켜지 않고(OFF 유지 · 저장 안 함)
+  //      '최종 전환 전 필수 확인' 모달 → '선택하러 가기'로 예배 칸 자동 펼침 + 스크롤
+  //   2) 셋 다 골랐는데 말씀암송 · 2청자리 미체크면 '잠깐 확인!' 모달
+  //      ('그대로 최종 켜기' → 최종 ON 저장 + UI/PNG 갱신 / '돌아가서 체크하기' → OFF 유지 + 그 영역으로 이동)
+  //   3) 5개 전부 완료면 모달 없이 바로 ON · ON → OFF 로 끄는 건 팝업 없이 바로 해제
+  function handleFinalToggleOn(weekKey) {
+    const missingRequired = preSaveMissingRequired(weekKey);
+    if (missingRequired.length) {
+      showPreSaveModal('required', missingRequired, 'final');
+      return;
+    }
+    const uncheckedOptional = preSaveUncheckedOptional(weekKey);
+    if (uncheckedOptional.length) {
+      showPreSaveModal('optional', uncheckedOptional, 'final');
+      return;
+    }
+    localStorage.setItem(finalStorageKey(weekKey), '1');
+    renderGoals(weekKey);
+  }
+
   // v18(B안) — 오른쪽 '최종?' / '✓ 최종' 버튼: 누를 때마다 그 주의 최종 표시를 ON/OFF 전환해 저장한다.
   if (summaryFinalToggle) {
     summaryFinalToggle.addEventListener('click', function() {
       const weekKey = fmtKey(activeMonday);
-      localStorage.setItem(finalStorageKey(weekKey), isFinalOn(weekKey) ? '0' : '1');
-      renderGoals(weekKey);
+      if (isFinalOn(weekKey)) {
+        // v30 — ON → OFF: 끄는 건 팝업 없이 바로 해제 (v18 그대로)
+        localStorage.setItem(finalStorageKey(weekKey), '0');
+        renderGoals(weekKey);
+        return;
+      }
+      handleFinalToggleOn(weekKey);
     });
   }
 
