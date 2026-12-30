@@ -2894,6 +2894,163 @@ h1,
   color: var(--x-color);
 }
 
+
+/* ===== v27 — 최종 저장 전 필수 확인 모달 (1안 · 노란색 톤) ===== */
+.pre-save-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 18px calc(20px + env(safe-area-inset-bottom));
+  background: rgba(24, 24, 27, 0.45);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+.pre-save-backdrop[hidden] { display: none; }
+.pre-save-backdrop.show { opacity: 1; }
+.pre-save-modal {
+  width: 100%;
+  max-width: 390px;
+  max-height: calc(100vh - 44px);
+  overflow-y: auto;
+  padding: 22px 20px 18px;
+  border: 2px solid var(--border);
+  border-radius: 24px;
+  background: var(--sheet);
+  color: var(--ink);
+  text-align: center;
+  font-family: var(--item-font);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.26);
+  transform: translateY(12px) scale(0.98);
+  transition: transform 0.18s ease;
+}
+.pre-save-backdrop.show .pre-save-modal { transform: translateY(0) scale(1); }
+.pre-save-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  padding: 0 14px;
+  border: 1px solid #F59E0B;
+  border-radius: 999px;
+  background: #FEF3C7;
+  color: #B45309;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.pre-save-title {
+  margin: 14px 0 0;
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  word-break: keep-all;
+}
+.pre-save-desc {
+  margin: 6px 0 0;
+  color: var(--ink-muted);
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.45;
+  word-break: keep-all;
+}
+.pre-save-chipbox {
+  margin-top: 16px;
+  padding: 11px 12px 12px;
+  border: 1.5px solid var(--divider);
+  border-radius: 16px;
+  background: #FAFAF9;
+  text-align: left;
+}
+.pre-save-chipbox-label {
+  margin: 0 0 8px 2px;
+  color: #B45309;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.pre-save-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.pre-save-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 1.5px solid #F59E0B;
+  border-radius: 999px;
+  background: #FEF3C7;
+  color: #B45309;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+.pre-save-note {
+  margin: 12px 0 0;
+  color: var(--ink-muted);
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+.pre-save-note[hidden] { display: none; }
+.pre-save-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+}
+.pre-save-btn {
+  appearance: none;
+  width: 100%;
+  min-height: 50px;
+  padding: 0 14px;
+  border-radius: 14px;
+  font-family: var(--item-font);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 0.1s ease, background 0.12s ease, opacity 0.12s ease;
+}
+.pre-save-btn:active { transform: scale(0.98); }
+.pre-save-btn:focus-visible {
+  outline: 2px solid #F59E0B;
+  outline-offset: 2px;
+}
+.pre-save-btn.primary {
+  border: 1.5px solid #D97706;
+  background: #F59E0B;
+  color: #3B2500;
+}
+.pre-save-btn.secondary {
+  border: 1.5px solid #F59E0B;
+  background: var(--sheet);
+  color: #B45309;
+}
+.pre-save-btn[hidden] { display: none; }
+@media (prefers-color-scheme: dark) {
+  .pre-save-backdrop { background: rgba(0, 0, 0, 0.62); }
+  .pre-save-chipbox { background: #23262C; }
+  .pre-save-chipbox-label { color: #FCD34D; }
+  .pre-save-btn.secondary {
+    background: rgba(245, 158, 11, 0.14);
+    color: #FCD34D;
+  }
+}
 </style>
 </head>
 <body>
@@ -3130,6 +3287,24 @@ h1,
     <div class="export-preview" id="exportPreview">
       <div class="export-hint">공유 시트에서 '이미지 저장'을 누르거나 아래 이미지를 길게 눌러 저장해 주세요</div>
       <img class="export-img" id="exportImg" alt="저장할 경건생활 표 이미지">
+    </div>
+  </div>
+</div>
+
+<!-- v27 — 최종 저장 전 필수 확인 모달 (1안 · 노란색 톤). 열고 닫는 건 아래 스크립트가 한다 -->
+<div class="pre-save-backdrop" id="preSaveBackdrop" hidden aria-hidden="true">
+  <div class="pre-save-modal" id="preSaveModal" role="dialog" aria-modal="true" aria-labelledby="preSaveTitle" aria-describedby="preSaveDesc">
+    <div class="pre-save-badge" id="preSaveBadge">저장 전 필수 확인</div>
+    <h2 class="pre-save-title" id="preSaveTitle">아직 안 누른 항목이 있어요!</h2>
+    <p class="pre-save-desc" id="preSaveDesc">최종 제출 전에 아래 항목을 꼭 선택해 주세요.</p>
+    <div class="pre-save-chipbox">
+      <div class="pre-save-chipbox-label" id="preSaveChipsLabel">필수 선택 (O / X)</div>
+      <div class="pre-save-chips" id="preSaveChips"></div>
+    </div>
+    <p class="pre-save-note" id="preSaveNote">※ 말씀암송 · 2청자리는 미체크 시 한 번 더 확인해요!</p>
+    <div class="pre-save-actions">
+      <button type="button" class="pre-save-btn primary" id="preSavePrimaryBtn">선택하러 가기</button>
+      <button type="button" class="pre-save-btn secondary" id="preSaveSecondaryBtn" hidden>돌아가서 체크하기</button>
     </div>
   </div>
 </div>
@@ -4670,7 +4845,161 @@ h1,
     render();
   });
 
-  document.getElementById('saveImageBtn').addEventListener('click', exportSheetPng);
+  // ==========================================================================
+  // v27 — 최종 저장 전 필수 확인 모달 (1안 · 노란색 톤)
+  //   '최종'이 켜졌을 때(토·일 자동 ON 또는 수동 ON) '표 이미지로 저장'을 누르면:
+  //    1) 수요예배 · 금요새기 · 제자반 O/X 중 안 누른 항목이 있으면 저장을 막고
+  //       '저장 전 필수 확인' 모달 → '선택하러 가기'로 접힘 바를 자동으로 펼쳐 이동
+  //    2) 셋 다 골랐는데 말씀암송 · 2청자리가 미체크면 '잠깐 확인!' 모달로 한 번 확인
+  //       ('그대로 저장' → 실제 1080×1080 PNG 저장 / '돌아가서 체크하기' → 그 영역으로 이동)
+  //    3) 모두 체크됐으면 모달 없이 바로 저장 · '최종' OFF(평일 등)면 기존처럼 바로 저장
+  //   저장값(localStorage)은 하나도 새로 쓰지 않는다 — 모달은 안내만 한다.
+  // ==========================================================================
+  const preSaveBackdrop = document.getElementById('preSaveBackdrop');
+  const preSaveBadge = document.getElementById('preSaveBadge');
+  const preSaveTitle = document.getElementById('preSaveTitle');
+  const preSaveDesc = document.getElementById('preSaveDesc');
+  const preSaveChipsLabel = document.getElementById('preSaveChipsLabel');
+  const preSaveChips = document.getElementById('preSaveChips');
+  const preSaveNote = document.getElementById('preSaveNote');
+  const preSavePrimaryBtn = document.getElementById('preSavePrimaryBtn');
+  const preSaveSecondaryBtn = document.getElementById('preSaveSecondaryBtn');
+  let preSaveModalKind = null; // 'required' | 'optional' | null
+  let preSaveCloseTimer = null;
+
+  // 1) 필수 O/X 3개(수요예배 · 금요새기 · 제자반) 중 아직 안 누른 항목 이름
+  //    getAttend() 를 쓰므로 v26 연동(fri_dawn=1 → 금요새기 O)과 예전 키 호환을 그대로 따른다.
+  function preSaveMissingRequired(weekKey) {
+    return ATTEND_ITEMS.filter(function(item) {
+      const state = getAttend(weekKey, item);
+      return state !== 'O' && state !== 'X';
+    }).map(function(item) { return item.label; });
+  }
+
+  // 2) 확인 안내 2개(말씀암송 · 2청자리) 중 미체크 항목 이름
+  function preSaveUncheckedOptional(weekKey) {
+    return EXTRA_ROW_2.filter(function(item) {
+      return !isChecked(storageKey(weekKey, 'extra_' + item.key));
+    }).map(function(item) { return item.label; });
+  }
+
+  function hidePreSaveModal() {
+    if (!preSaveBackdrop) return;
+    preSaveModalKind = null;
+    preSaveBackdrop.classList.remove('show');
+    preSaveBackdrop.setAttribute('aria-hidden', 'true');
+    if (preSaveCloseTimer) clearTimeout(preSaveCloseTimer);
+    preSaveCloseTimer = setTimeout(function() {
+      preSaveBackdrop.hidden = true;
+      preSaveCloseTimer = null;
+    }, 170);
+  }
+
+  function showPreSaveModal(kind, labels) {
+    if (!preSaveBackdrop) return;
+    if (preSaveCloseTimer) { clearTimeout(preSaveCloseTimer); preSaveCloseTimer = null; }
+    preSaveModalKind = kind;
+    const required = kind === 'required';
+    preSaveBadge.textContent = required ? '저장 전 필수 확인' : '잠깐 확인!';
+    preSaveTitle.textContent = required ? '아직 안 누른 항목이 있어요!' : '미체크 항목이 맞나요?';
+    preSaveDesc.textContent = required
+      ? '최종 제출 전에 아래 항목을 꼭 선택해 주세요.'
+      : '안 하신 항목이 맞으면 그대로 저장할 수 있어요.';
+    preSaveChipsLabel.textContent = required ? '필수 선택 (O / X)' : '아직 체크 안 된 항목';
+    preSaveChips.innerHTML = '';
+    labels.forEach(function(label) {
+      const chip = document.createElement('span');
+      chip.className = 'pre-save-chip';
+      chip.textContent = label;
+      preSaveChips.appendChild(chip);
+    });
+    // 작은 안내는 필수 확인 모달에만
+    preSaveNote.hidden = !required;
+    if (required) preSaveNote.textContent = '※ 말씀암송 · 2청자리는 미체크 시 한 번 더 확인해요!';
+    // 버튼 1개(선택하러 가기) vs 2개(그대로 저장 · 돌아가서 체크하기)
+    preSavePrimaryBtn.textContent = required ? '선택하러 가기' : '그대로 저장';
+    preSaveSecondaryBtn.hidden = required;
+    preSaveBackdrop.hidden = false;
+    preSaveBackdrop.setAttribute('aria-hidden', 'false');
+    void preSaveBackdrop.offsetWidth;
+    preSaveBackdrop.classList.add('show');
+    setTimeout(function() {
+      if (preSaveModalKind && preSavePrimaryBtn) preSavePrimaryBtn.focus({ preventScroll: true });
+    }, 30);
+  }
+
+  // '선택하러 가기' — 접힘 바(수요예배 · 금요새기 · 제자반)를 자동으로 펼치고 그 영역으로 부드럽게 스크롤
+  function scrollToAttendBlock() {
+    if (wrapEl && wrapEl.classList.contains('show-fine')) setFineView(false);
+    setAttendFold(true);
+    const target = document.getElementById('attendFold') || attendBlock;
+    setTimeout(function() {
+      if (target && target.scrollIntoView) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 280); // 펼침(grid-template-rows 0.24s)이 끝난 뒤 위치를 잡는다
+  }
+
+  // '돌아가서 체크하기' — 말씀암송 · 2청자리 체크 칸이 있는 영역으로 부드럽게 스크롤
+  function scrollToExtraRow() {
+    if (wrapEl && wrapEl.classList.contains('show-fine')) setFineView(false);
+    const target = extraRow2 || document.getElementById('extraRow2');
+    setTimeout(function() {
+      if (target && target.scrollIntoView) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 60);
+  }
+
+  function handleSaveImageClick() {
+    const weekKey = fmtKey(activeMonday);
+    // '최종' OFF(평일 등)면 기존처럼 모달 없이 바로 저장
+    if (!isFinalOn(weekKey)) {
+      exportSheetPng();
+      return;
+    }
+    // 1) 필수 O/X 3개 중 안 누른 항목 → 저장을 막고 필수 확인 모달
+    const missingRequired = preSaveMissingRequired(weekKey);
+    if (missingRequired.length) {
+      showPreSaveModal('required', missingRequired);
+      return;
+    }
+    // 2) 셋 다 골랐는데 말씀암송 · 2청자리 미체크 → 한 번 확인 모달
+    const uncheckedOptional = preSaveUncheckedOptional(weekKey);
+    if (uncheckedOptional.length) {
+      showPreSaveModal('optional', uncheckedOptional);
+      return;
+    }
+    // 3) 모두 완료 → 모달 없이 바로 저장
+    exportSheetPng();
+  }
+
+  if (preSaveBackdrop) {
+    // 배경 탭으로 닫기 (모달 카드 안쪽 탭은 그대로 유지)
+    preSaveBackdrop.addEventListener('click', function(e) {
+      if (e.target === preSaveBackdrop) hidePreSaveModal();
+    });
+    // ESC 로도 닫기
+    document.addEventListener('keydown', function(e) {
+      if ((e.key === 'Escape' || e.key === 'Esc') && preSaveModalKind) {
+        e.preventDefault();
+        hidePreSaveModal();
+      }
+    });
+    // 주 버튼: 필수 모달 → '선택하러 가기' / 확인 모달 → '그대로 저장'(실제 PNG 저장)
+    preSavePrimaryBtn.addEventListener('click', function() {
+      const kind = preSaveModalKind;
+      hidePreSaveModal();
+      if (kind === 'required') {
+        scrollToAttendBlock();
+      } else if (kind === 'optional') {
+        exportSheetPng(); // 탭 동작 안에서 바로 1080×1080 PNG 저장
+      }
+    });
+    // 보조 버튼: '돌아가서 체크하기'
+    preSaveSecondaryBtn.addEventListener('click', function() {
+      hidePreSaveModal();
+      scrollToExtraRow();
+    });
+  }
+
+  document.getElementById('saveImageBtn').addEventListener('click', handleSaveImageClick);
 
   const styleToggle = document.getElementById('styleToggle');
   const styleDrawer = document.getElementById('styleDrawer');
