@@ -5148,9 +5148,15 @@ h1,
     const fineProverbs = goalStepFine(c.proverbs, GOAL_PROVERBS_FINE);
     const fridayReason = normReason(localStorage.getItem(attendReasonKey(weekKey, 'friday')));
     const fridayExcused = fridayState === 'X' && isExcuseReason(fridayReason);
-    // v29 — 금요새기 O/X 미선택('')도 벌금: 'O' 가 아니고 면제 사유가 없으면 역할별 벌금
-    //        (임원·구역장·부구역장 30,000원 / 제자반 5,000원). 'X' 는 기존처럼 면제 사유가 있으면 0원.
-    const fineFriday = (fridayState !== 'O' && !fridayExcused) ? goalRoleInfo(role).fine : 0;
+    // v31 — 금요새기 미선택('') 벌금은 이번 주 금·토·일 또는 지난 주에만. 월~목(이번 주)과 다음 주는 아직 0원.
+    //        'O' 는 언제나 0원 · 'X' 는 언제든(월~목 포함) 면제 사유가 없으면 역할별 벌금
+    //        (임원·구역장·부구역장 30,000원 / 제자반 5,000원).
+    const fridayMissingCharged = weekKey < currentWeekKey
+      || (weekKey === currentWeekKey && (today.getDay() === 5 || today.getDay() === 6 || today.getDay() === 0));
+    const fineFriday = fridayState === 'O' ? 0
+      : (fridayState === 'X'
+        ? (fridayExcused ? 0 : goalRoleInfo(role).fine)
+        : (fridayMissingCharged ? goalRoleInfo(role).fine : 0));
     const fineDawnOther = goalStepFine(c.dawnOther, GOAL_DAWN_OTHER_FINE);
     const fineDawn = fineFriday + fineDawnOther;
     const memoryDone = isChecked(storageKey(weekKey, 'extra_memory'));
@@ -5220,7 +5226,8 @@ h1,
         left: dProverbs ? '' : (3 - c.proverbs) + '회 남음', sub: '' },
       { id: 'dawn', name: '새벽기도', count: c.dawnOther, target: 3, wd: dawnWeekDone, wt: dayTotal, done: dDawn, fine: fineDawn,
         left: dDawn ? '' : (c.dawnOther < 2 ? (2 - c.dawnOther) + '회 남음'
-          : (fridayState === 'X' ? '금새기 불참' : '금새기 미체크')),
+          : (fridayState === 'X' ? '금새기 불참'
+            : (fridayState === '' && fridayMissingCharged ? '금새기 미체크' : '금새기 확인'))),
         sub: fridayState === 'O'
           ? '<span class="goal-sub-o">금새기 O</span> · 참석'
           : (fridayState === 'X'
@@ -5228,8 +5235,8 @@ h1,
               ? '<span class="goal-sub-x">금새기 X</span> · 불참 <span class="goal-sub-o">' + excuseNote(fridayReason) + '</span>'
               : '<span class="goal-sub-x">금새기 X</span> · 불참 '
                 + goalRoleInfo(role).label + ' ' + goalWon(fineFriday))
-            : (fridayState === ''
-              // v29 — 미체크도 불참과 같은 역할별 벌금
+            : (fridayState === '' && fridayMissingCharged
+              // v31 — 미체크 벌금은 금·토·일(이번 주) · 지난 주에만 보여 준다 (월~목 이번 주 · 다음 주는 숨김)
               ? '<span class="goal-sub-x">금새기 미체크</span> · '
                 + goalRoleInfo(role).label + ' ' + goalWon(fineFriday)
               : '금새기 O/X 아직 확인 안 함')) }
