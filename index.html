@@ -2171,6 +2171,158 @@ h1,
   }
 }
 
+/* v21 — 종합 카드 벌금 이유 칩 (summary-final-bar 아래 · summary-step 위) */
+.summary-fines {
+  --chip-bg: #FFF0F2;
+  --chip-line: #F5C6CD;
+  --chip-ink: #C93443;
+  --chip-sel-bg: #C93443;
+  --chip-sel-line: #C93443;
+  --chip-sel-ink: #FFFFFF;
+  --chip-done-bg: #EAF7EF;
+  --chip-done-line: #C2E5CF;
+  --chip-done-ink: #1F7A4C;
+  --bubble-bg: #FFF0F2;
+  --bubble-line: #F5C6CD;
+  --bubble-ink: #7A3B45;
+  --bubble-amt: #C93443;
+  grid-column: 1 / -1;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 14px 12px;
+  border-top: 1px solid #EFEFEF;
+  background: var(--sheet);
+  font-family: var(--item-font);
+}
+
+.summary-fines:empty {
+  display: none;
+}
+
+.fine-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.fine-chip {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  margin: 0;
+  padding: 4px 11px;
+  border: 1.4px solid var(--chip-line);
+  border-radius: 999px;
+  background: var(--chip-bg);
+  color: var(--chip-ink);
+  font-family: var(--item-font);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.1s, background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.fine-chip:active {
+  transform: scale(0.96);
+}
+
+.fine-chip.is-selected {
+  background: var(--chip-sel-bg);
+  border-color: var(--chip-sel-line);
+  color: var(--chip-sel-ink);
+}
+
+.fine-chip.is-done-chip {
+  background: var(--chip-done-bg);
+  border-color: var(--chip-done-line);
+  color: var(--chip-done-ink);
+}
+
+.fine-chip.is-done-chip.is-open {
+  background: var(--chip-done-ink);
+  border-color: var(--chip-done-ink);
+  color: #FFFFFF;
+}
+
+.fine-chip.is-done-item {
+  cursor: default;
+  background: var(--chip-done-bg);
+  border-color: var(--chip-done-line);
+  color: var(--chip-done-ink);
+}
+
+.fine-done-row {
+  margin-top: 8px;
+}
+
+.fine-bubble {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 10px 14px;
+  border: 1.4px solid var(--bubble-line);
+  border-radius: 12px;
+  background: var(--bubble-bg);
+}
+
+.fine-bubble::before {
+  content: '';
+  position: absolute;
+  top: -8px;
+  left: var(--arrow-x, 24px);
+  width: 13px;
+  height: 13px;
+  background: var(--bubble-bg);
+  border-left: 1.4px solid var(--bubble-line);
+  border-top: 1.4px solid var(--bubble-line);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.fine-bubble-desc {
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--bubble-ink);
+  overflow-wrap: anywhere;
+}
+
+.fine-bubble-amt {
+  flex: 0 0 auto;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--bubble-amt);
+  white-space: nowrap;
+}
+
+@media (prefers-color-scheme: dark) {
+  .summary-fines {
+    --chip-bg: #3A2226;
+    --chip-line: #7A3B45;
+    --chip-ink: #FF9AA2;
+    --chip-done-bg: #16261E;
+    --chip-done-line: #2F6B4A;
+    --chip-done-ink: #7FE0A8;
+    --bubble-bg: #3A2226;
+    --bubble-line: #7A3B45;
+    --bubble-ink: #F5C6CD;
+    --bubble-amt: #FF9AA2;
+    border-top-color: #3F3F46;
+  }
+
+  .fine-chip.is-done-chip.is-open {
+    color: #FFFFFF;
+  }
+}
+
 @media (prefers-color-scheme: dark) {
   .goal-final,
   .summary-final-bar {
@@ -2747,13 +2899,14 @@ h1,
       </button>
       <button type="button" class="summary-final-toggle" id="summaryFinalToggle" aria-pressed="false" aria-label="최종 결과로 표시">최종?</button>
     </div>
+    <div class="summary-fines" id="summaryFines" aria-label="벌금 이유"></div>
     <div class="summary-step" id="summaryStep" role="progressbar" aria-label="이번 주 한 걸음 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
       <div class="summary-step-head">
         <span class="summary-step-title" id="summaryStepTitle">이번 주 한 걸음</span>
         <span class="summary-step-pct" id="summaryStepPct">0%</span>
       </div>
       <div class="summary-step-track"><span class="summary-step-fill" id="summaryStepFill"></span></div>
-      <div class="summary-step-sub" id="summaryStepSub">이번 주 시작해 봐요</div>
+      <div class="summary-step-sub" id="summaryStepSub">하나님과 함께 한 주를 열어 봐요</div>
     </div>
   </section>
 
@@ -3688,14 +3841,45 @@ h1,
     const weekKey = fmtKey(activeMonday);
     const sundayDate = addDays(activeMonday, 6);
     const W = 1080;
-    const H = 1248; // v17: 종합 카드 맨 아래 '이번 주 한 걸음' 막대 줄(+84)만큼 더 늘림 (v11 1164 + 84)
     const canvas = document.createElement('canvas');
-    canvas.width = W;
-    canvas.height = H;
     const ctx = canvas.getContext('2d');
 
     // v15 — 항목명은 웹 화면과 같은 고딕(Pretendard), 큰제목·요일·날짜·하늘색 숫자·벌금 금액은 꾸미기 글씨체 그대로
     const itemGothic = '"Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+    const fineGothic = '"Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+
+    // v21 — 이미지 저장은 항상 닫힌 깔끔한 모습: 벌금 남음이면 닫힌 칩 1~2줄만(말풍선 없음), 0원 달성이면 칩 줄을 생략한다
+    const fg = computeGoals(weekKey);
+    const pngChips = fg.total > 0 ? fineReasonChips(fg) : [];
+    const chipAreaPadX = 36;
+    const chipH = 34, chipGap = 8, chipRowGap = 8;
+    const chipPadTop = 14, chipPadBottom = 16;
+    const chipRows = [];
+    let chipAreaH = 0;
+    if (pngChips.length) {
+      ctx.font = '700 18px ' + fineGothic;
+      const maxChipW = W - 56 * 2 - chipAreaPadX * 2;
+      let row = [], rowW = 0;
+      pngChips.forEach(function(chip) {
+        const cw = Math.ceil(ctx.measureText(chip.label).width) + 30;
+        const addW = row.length ? chipGap + cw : cw;
+        if (row.length && rowW + addW > maxChipW) {
+          chipRows.push(row);
+          row = []; rowW = 0;
+        }
+        row.push({ label: chip.label, w: cw });
+        rowW += row.length === 1 ? cw : chipGap + cw;
+      });
+      if (row.length) chipRows.push(row);
+      if (chipRows.length > 1 && chipRows[chipRows.length - 1].length === 1 && chipRows[chipRows.length - 2].length > 1) {
+        chipRows[chipRows.length - 1].unshift(chipRows[chipRows.length - 2].pop());
+      }
+      chipAreaH = chipPadTop + chipRows.length * chipH + (chipRows.length - 1) * chipRowGap + chipPadBottom;
+    }
+
+    const H = 1248 + chipAreaH; // v21: 벌금 이유 칩 줄만큼 늘림
+    canvas.width = W;
+    canvas.height = H;
 
     // White sheet background
     ctx.fillStyle = '#FFFFFF';
@@ -3781,7 +3965,7 @@ h1,
     // Bottom Summary Table
     const sy = 716, sLeftW = 190, sRowH = 92, sfH = 84; // v11: sfH = 최종 벌금 줄 높이
     const stepH = 84; // v17: '이번 주 한 걸음' 막대 줄 높이
-    const sh = sRowH * 3 + sfH + stepH; // 276 + 84 + 84 = 444
+    const sh = sRowH * 3 + sfH + chipAreaH + stepH; // v21: 276 + 84 + 칩 줄 + 84
 
     ctx.strokeStyle = '#D4D4D8';
     ctx.lineWidth = 1.6;
@@ -3945,9 +4129,7 @@ h1,
     //      ON이면 결과 색 띠(벌금=연핑크 / 0원=연초록) + '최종 금액' + '✓ 최종' 배지 ----
     const fineTop = sy + sRowH * 3;
     const fineCy = fineTop + sfH / 2;
-    const fineGothic = '"Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
 
-    const fg = computeGoals(weekKey);
     const fWk = fg.weekly || { done: 0, total: 0 };
     const fAllClear = fWk.total > 0 && fWk.done >= fWk.total;
     const fFinalOn = isFinalOn(weekKey);
@@ -4036,8 +4218,48 @@ h1,
     ctx.fillText(finalBtnText, finalBtnX + finalBtnW / 2, fineCy + 1);
     ctx.restore();
 
+    // ---- v21: 벌금 이유 칩(닫힌 모습만 · 말풍선 없음 · 1~2줄 자동 줄바꿈) ----
+    if (pngChips.length) {
+      const chipAreaTop = fineTop + sfH;
+      ctx.save();
+      roundRect(ctx, tx, sy, tw, sh, 22);
+      ctx.clip();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(tx, chipAreaTop, tw, chipAreaH);
+      ctx.restore();
+
+      ctx.save();
+      ctx.strokeStyle = '#EFEFEF';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(tx + 2, chipAreaTop);
+      ctx.lineTo(tx + tw - 2, chipAreaTop);
+      ctx.stroke();
+
+      ctx.textBaseline = 'middle';
+      ctx.font = '700 18px ' + fineGothic;
+      let chipY = chipAreaTop + chipPadTop;
+      chipRows.forEach(function(row) {
+        let chipX = tx + chipAreaPadX;
+        row.forEach(function(chip) {
+          ctx.fillStyle = '#FFF0F2';
+          ctx.strokeStyle = '#F5C6CD';
+          ctx.lineWidth = 2;
+          roundRect(ctx, chipX, chipY, chip.w, chipH, chipH / 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#C93443';
+          ctx.textAlign = 'center';
+          ctx.fillText(chip.label, chipX + chip.w / 2, chipY + chipH / 2 + 1);
+          chipX += chip.w + chipGap;
+        });
+        chipY += chipH + chipRowGap;
+      });
+      ctx.restore();
+    }
+
     // ---- v17: 종합 카드 맨 아래 '이번 주 한 걸음' 2색 진행 막대 (기본 목표 = 벌금 면제 기준) ----
-    const stepTop = fineTop + sfH;
+    const stepTop = fineTop + sfH + chipAreaH;
     const stepPct = goalStepProgress(fg);
     const stepDone = fg.total === 0;
     const stepInk = stepDone ? '#1F7A4C' : '#C93443';
@@ -4096,8 +4318,8 @@ h1,
     ctx.fillStyle = '#777777';
     ctx.font = '500 16px ' + fineGothic;
     const stepSubText = stepDone
-      ? '이번 주 기본 목표를 다 채웠어요'
-      : (stepPct === 0 ? '이번 주 시작해 봐요' : '잘 채워 가고 있어요');
+      ? '하나님께 드린 소중한 한 주!'
+      : (stepPct === 0 ? '하나님과 함께 한 주를 열어 봐요' : '하나님과 함께 걷는 중이에요');
     ctx.fillText(stepSubText, stepLeftX, stepTop + 69);
     ctx.restore();
 
@@ -4173,6 +4395,7 @@ h1,
   const summaryStepPct = document.getElementById('summaryStepPct');
   const summaryStepFill = document.getElementById('summaryStepFill');
   const summaryStepSub = document.getElementById('summaryStepSub');
+  const summaryFines = document.getElementById('summaryFines');
   const goalBreakdown = document.getElementById('goalBreakdown');
   const goalSteps = document.getElementById('goalSteps');
   const goalStep1Val = document.getElementById('goalStep1Val');
@@ -4351,7 +4574,11 @@ h1,
     breakdown.forEach(function(x) { total += x.amount; });
 
     return {
-      role: role, c: c, fridayState: fridayState, fridayExcused: fridayExcused,
+      role: role, c: c, thanksMin: thanksMin,
+      fines: { word: fineWord, qt: fineQt, thanks: fineThanks, proverbs: fineProverbs,
+        friday: fineFriday, dawnOther: fineDawnOther, memory: fineMemory, wed: fineWed,
+        youth2Am: fineYouth2Am, youth2Pm: fineYouth2Pm, disciple: fineDisciple, prayer2: finePrayer2 },
+      fridayState: fridayState, fridayExcused: fridayExcused,
       fridayExcuseKind: excuseKind(fridayReason), wedAttend: wedAttend, wedWork: wedWork,
       wedExcused: wedExcused, wedExemptNow: wedExemptNow, wedExcuseKind: excuseKind(wedReason),
       wedToggle: wedToggle, wedAuto: wedAuto, wedOn: wedOn,
@@ -4444,6 +4671,111 @@ h1,
     return Math.max(0, Math.min(99, pct));
   }
 
+  // v21 — 종합 카드 벌금 이유 칩 (summary-final-bar 아래 · summary-step 위).
+  // 벌금 남음: 닫힌 칩만 보이다가 누르면 진한 빨강 선택 + 연핑크 말풍선(항목 설명 + 금액, '목표' 문구).
+  // 0원 달성: '완료 항목 N개 보기 +' 칩 하나 → 누르면 '완료 항목 닫기 -' + 완료 칩 목록.
+  let fineChipSel = null;
+  let completedChipsOpen = false;
+
+  function fineReasonChips(g) {
+    const c = g.c || {};
+    const f = g.fines || {};
+    const thanksMin = typeof g.thanksMin === 'number' ? g.thanksMin : Math.min(c.thanksAm || 0, c.thanksPm || 0);
+    const list = [];
+    function add(key, label, desc, amount) {
+      if (amount > 0) list.push({ key: key, label: label, desc: desc, amount: amount });
+    }
+    const dawnOther = c.dawnOther || 0;
+    const word = c.word || 0;
+    const qt = c.qt || 0;
+    const proverbs = c.proverbs || 0;
+    add('dawnOther', '새기 ' + dawnOther + '/2',
+      '평일 새벽기도 · 현재 ' + dawnOther + '회 / 목표 2회 (' + (2 - dawnOther) + '번 남음)', f.dawnOther || 0);
+    add('friday', '금요새기 X', '금요새기 불참', f.friday || 0);
+    add('word', '말씀 ' + word + '/4',
+      '말씀 읽기 · 현재 ' + word + '회 / 목표 4회 (' + (4 - word) + '번 남음)', f.word || 0);
+    add('qt', '큐티 ' + qt + '/4',
+      '큐티 · 현재 ' + qt + '회 / 목표 4회 (' + (4 - qt) + '번 남음)', f.qt || 0);
+    add('proverbs', '잠언 ' + proverbs + '/3',
+      '잠언 · 현재 ' + proverbs + '회 / 목표 3회 (' + (3 - proverbs) + '번 남음)', f.proverbs || 0);
+    add('thanks', '감사 ' + thanksMin + '/4',
+      '감사 (오전·오후) · 현재 ' + thanksMin + '회 / 목표 4회 (' + (4 - thanksMin) + '번 남음)', f.thanks || 0);
+    add('memory', '암송 미체크', '말씀암송 · 미체크', f.memory || 0);
+    add('wed', '수요예배 X', '수요예배 · 불참', f.wed || 0);
+    add('youth2_am', '2청 오전', '2청자리 오전', f.youth2Am || 0);
+    add('youth2_pm', '2청 오후', '2청자리 오후', f.youth2Pm || 0);
+    add('disciple', '제자반 X', '제자반 · 불참', f.disciple || 0);
+    add('prayer2', '기도회 X', '2청 기도회 · 불참', f.prayer2 || 0);
+    return list;
+  }
+
+  function completedGoalChips(g) {
+    const c = g.c || {};
+    const thanksMin = typeof g.thanksMin === 'number' ? g.thanksMin : Math.min(c.thanksAm || 0, c.thanksPm || 0);
+    const list = [];
+    if ((c.dawnOther || 0) >= 2) list.push('새기 ' + c.dawnOther + '/2');
+    if ((c.word || 0) >= 4) list.push('말씀 ' + c.word + '/4');
+    if ((c.qt || 0) >= 4) list.push('큐티 ' + c.qt + '/4');
+    if ((c.proverbs || 0) >= 3) list.push('잠언 ' + c.proverbs + '/3');
+    if (thanksMin >= 4) list.push('감사 ' + thanksMin + '/4');
+    if (g.memoryDone) list.push('암송 완료');
+    return list;
+  }
+
+  function renderSummaryFines(g) {
+    if (!summaryFines) return;
+    const weekKeyNow = fmtKey(activeMonday);
+    if (summaryFines.getAttribute('data-week') !== weekKeyNow) {
+      summaryFines.setAttribute('data-week', weekKeyNow);
+      fineChipSel = null;
+      completedChipsOpen = false;
+    }
+    let html = '';
+    if (g.total > 0) {
+      completedChipsOpen = false;
+      const chips = fineReasonChips(g);
+      if (fineChipSel && !chips.some(function(x) { return x.key === fineChipSel; })) fineChipSel = null;
+      html += '<div class="fine-chip-row">';
+      chips.forEach(function(chip) {
+        const sel = chip.key === fineChipSel;
+        html += '<button type="button" class="fine-chip' + (sel ? ' is-selected' : '')
+          + '" data-fine-chip="' + chip.key + '" aria-pressed="' + (sel ? 'true' : 'false') + '">'
+          + chip.label + '</button>';
+      });
+      html += '</div>';
+      if (fineChipSel) {
+        const selChip = chips.find(function(x) { return x.key === fineChipSel; });
+        if (selChip) {
+          html += '<div class="fine-bubble" role="status"><span class="fine-bubble-desc">' + selChip.desc
+            + '</span><span class="fine-bubble-amt">' + goalWon(selChip.amount) + '</span></div>';
+        }
+      }
+    } else {
+      fineChipSel = null;
+      const doneList = completedGoalChips(g);
+      if (completedChipsOpen) {
+        html += '<div class="fine-chip-row"><button type="button" class="fine-chip is-done-chip is-open" data-completed-toggle="1" aria-expanded="true">완료 항목 닫기 -</button></div>';
+        html += '<div class="fine-chip-row fine-done-row">' + doneList.map(function(label) {
+          return '<span class="fine-chip is-done-item">' + label + '</span>';
+        }).join('') + '</div>';
+      } else {
+        html += '<div class="fine-chip-row"><button type="button" class="fine-chip is-done-chip" data-completed-toggle="1" aria-expanded="false">완료 항목 ' + doneList.length + '개 보기 +</button></div>';
+      }
+    }
+    summaryFines.innerHTML = html;
+    if (g.total > 0 && fineChipSel) {
+      const chipEl = summaryFines.querySelector('.fine-chip[data-fine-chip="' + fineChipSel + '"]');
+      const bubbleEl = summaryFines.querySelector('.fine-bubble');
+      if (chipEl && bubbleEl) {
+        const cr = chipEl.getBoundingClientRect();
+        const br = bubbleEl.getBoundingClientRect();
+        let x = cr.left + cr.width / 2 - br.left;
+        x = Math.max(16, Math.min(br.width - 16, x));
+        bubbleEl.style.setProperty('--arrow-x', x.toFixed(1) + 'px');
+      }
+    }
+  }
+
   function renderSummaryStep(g) {
     if (!summaryStep) return;
     const done = g.total === 0;
@@ -4454,8 +4786,8 @@ h1,
     summaryStepFill.style.width = pct + '%';
     summaryStep.setAttribute('aria-valuenow', String(pct));
     summaryStepSub.textContent = done
-      ? '이번 주 기본 목표를 다 채웠어요'
-      : (pct === 0 ? '이번 주 시작해 봐요' : '잘 채워 가고 있어요');
+      ? '하나님께 드린 소중한 한 주!'
+      : (pct === 0 ? '하나님과 함께 한 주를 열어 봐요' : '하나님과 함께 걷는 중이에요');
   }
 
   function renderGoalBreakdown(g) {
@@ -4591,6 +4923,7 @@ h1,
     }
 
     renderSummaryStep(g);
+    renderSummaryFines(g);
 
     renderGoalBreakdown(g);
     return g;
@@ -4656,6 +4989,24 @@ h1,
       const weekKey = fmtKey(activeMonday);
       localStorage.setItem(finalStorageKey(weekKey), isFinalOn(weekKey) ? '0' : '1');
       renderGoals(weekKey);
+    });
+  }
+
+  // v21 — 벌금 이유 칩 탭: 같은 칩 다시 누르면 닫힘, 다른 칩 누르면 그 칩으로 전환. 0원 완료 칩도 토글.
+  if (summaryFines) {
+    summaryFines.addEventListener('click', function(e) {
+      const btn = e.target && e.target.closest ? e.target.closest('button') : null;
+      if (!btn) return;
+      const chipKey = btn.getAttribute('data-fine-chip');
+      if (chipKey) {
+        fineChipSel = (fineChipSel === chipKey) ? null : chipKey;
+        renderGoals();
+        return;
+      }
+      if (btn.getAttribute('data-completed-toggle')) {
+        completedChipsOpen = !completedChipsOpen;
+        renderGoals();
+      }
     });
   }
 
