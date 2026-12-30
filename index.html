@@ -3894,7 +3894,7 @@ h1,
     canvas.width = W;
     canvas.height = H;
     const v22ty = 122, v22gap = 26, v22bottom = 46;
-    const sRowH = 76, sfH = 70, stepH = 70; // 종합 카드 안쪽 높이 (v22 슬림)
+    const sRowH = 76, sfH = 70, stepH = 92; // 종합 카드 안쪽 높이 (v22 슬림 · v23 — '이번 주 한 걸음' 칸 +22px)
     const v22fixed = v22ty + v22gap + sRowH * 3 + sfH + stepH + chipAreaH + v22bottom;
     const rowH = Math.floor((H - v22fixed) / 7);
     const ty = v22ty, sy = v22ty + rowH * 7 + v22gap;
@@ -4104,30 +4104,34 @@ h1,
     });
 
     // 2줄 — 주중 모임 참석 O/X (금요새기 | 수요예배 | 제자반)
-    // v22 — 항목명은 각 열 왼쪽에 칼정렬, 불참 사유는 항목명 아래 줄에 작은 연회색 글씨(#888888),
-    //        O/X 버튼은 각 열 오른쪽 끝에 붙인다.
+    // v23 — 항목명은 각 열 왼쪽에 칼정렬(v22 그대로), O/X 버튼은 항목명 바로 오른쪽 14px 간격으로 당긴다(글자 잉크 기준 약 16px).
+    //        불참 사유는 항목명 아래 줄 연회색(#888888) 그대로 두되, O/X 아랫줄이 비어 있으므로
+    //        사유 글씨만 열 오른쪽 끝까지 넓게 써서 잘림을 줄인다(사유 줄을 버튼 아래로 17px 내려 겹침 방지).
     const attendCy = sy + sRowH + sRowH / 2;
     const btnW2 = 32, btnH2 = 30, btnGap2 = 6;
-    const btnClusterW = btnW2 * 2 + btnGap2;
+    const attendBtnGap = 14; // 항목명 끝 → O 버튼 왼쪽 (v23: 14px · 실제 글자 잉크 기준 약 16px)
     ATTEND_ITEMS.forEach(function(item, cIdx) {
       const state = getAttend(weekKey, item);
       const rawReason = localStorage.getItem(attendReasonKey(weekKey, item.key)) || '';
       const inlineReason = state === 'X' ? rawReason.trim() : '';
       const colLeftX = colX[cIdx];
-      const clusterX = colLeftX + colW3 - 18 - btnClusterW;
+      ctx.font = sumLabelFont;
+      const labelW2 = ctx.measureText(item.label).width;
+      const clusterX = colLeftX + labelW2 + attendBtnGap; // v23 — 라벨 바로 옆(왼쪽)으로 당김
       const labelY = inlineReason ? attendCy - 11 : attendCy + 1;
+      const btnCy2 = labelY - 1; // 버튼은 항목명 줄과 같은 중심
       ctx.fillStyle = '#18181B';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       ctx.font = sumLabelFont;
       ctx.fillText(item.label, colLeftX, labelY);
       if (inlineReason) {
-        drawAttendReasonBelow(ctx, inlineReason, colLeftX, attendCy + 13, Math.max(60, clusterX - 12 - colLeftX), itemGothic);
+        drawAttendReasonBelow(ctx, inlineReason, colLeftX, attendCy + 17, Math.max(60, colW3 - 14), itemGothic);
       }
       ['O', 'X'].forEach(function(v, i) {
         const on = state === v;
         const bx2 = clusterX + i * (btnW2 + btnGap2);
-        const by2 = attendCy - btnH2 / 2;
+        const by2 = btnCy2 - btnH2 / 2;
         ctx.fillStyle = on ? (v === 'O' ? '#E8F8F0' : '#FFEBF2') : '#FFFFFF';
         ctx.strokeStyle = on ? (v === 'O' ? '#1E9E63' : '#E05286') : '#D4D4D8';
         ctx.lineWidth = 2;
@@ -4138,7 +4142,7 @@ h1,
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.font = '700 20px ' + activeFont.exportFont;
-        ctx.fillText(v, bx2 + btnW2 / 2, attendCy + 1);
+        ctx.fillText(v, bx2 + btnW2 / 2, btnCy2 + 1);
       });
     });
 
@@ -4326,19 +4330,23 @@ h1,
     const stepLeftX = tx + stepPadX;
     const stepRightX = tx + tw - stepPadX;
 
+    // v23 — 칸 높이 92px 안에서 제목·막대·문구가 위아래로 고르게 놓이도록 다시 배치
+    //        (제목 위 여유 16px · 막대 아래 문구까지 6px · 문구 아래 여유 약 16px)
+    const stepTitleY = stepTop + Math.round((stepH - 60) / 2) + 10; // stepH 92 → stepTop + 26
+    const stepBarY = stepTitleY + 17; // stepTop + 43
+    const stepSubY = stepBarY + 26; // stepTop + 69
     // 머리줄 — 왼쪽 제목(고딕 700 21px), 오른쪽 퍼센트(고딕 800 26px)
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
     ctx.fillStyle = '#444444';
     ctx.font = '700 20px ' + fineGothic;
-    ctx.fillText(stepDone ? '이번 주도 해냈어요!' : '이번 주 한 걸음', stepLeftX, stepTop + 20);
+    ctx.fillText(stepDone ? '이번 주도 해냈어요!' : '이번 주 한 걸음', stepLeftX, stepTitleY);
     ctx.textAlign = 'right';
     ctx.fillStyle = stepInk;
     ctx.font = '800 24px ' + fineGothic;
-    ctx.fillText(stepPct + '%', stepRightX, stepTop + 20);
+    ctx.fillText(stepPct + '%', stepRightX, stepTitleY);
 
-    // 막대기 — 트랙 #ECEEE9, 채움 빨강/초록
-    const stepBarY = stepTop + 33;
+    // 막대기 — 트랙 #ECEEE9, 채움 빨강/초록 (stepBarY 는 위에서 계산)
     const stepBarH = 12;
     const stepBarW = stepRightX - stepLeftX;
     ctx.fillStyle = '#ECEEE9';
@@ -4360,7 +4368,7 @@ h1,
     const stepSubText = stepDone
       ? '하나님께 드린 소중한 한 주!'
       : (stepPct === 0 ? '하나님과 함께 한 주를 열어 봐요' : '하나님과 함께 걷는 중이에요');
-    ctx.fillText(stepSubText, stepLeftX, stepTop + 55);
+    ctx.fillText(stepSubText, stepLeftX, stepSubY);
     ctx.restore();
 
     // v18 — 색 띠·배경 채움이 카드 테두리 안쪽을 덮지 않도록 바깥 테두리를 한 번 더 그려 또렷하게
