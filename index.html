@@ -475,14 +475,21 @@ h1.editable-title:focus {
   color: var(--ink);
   flex: 1 1 auto;
   min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  line-height: 1.3;
   overflow-wrap: anywhere;
   word-break: break-word;
 }
 
 .attend-label-reason {
-  display: inline-block;
+  display: block;
   max-width: 100%;
-  font-weight: 400;
+  margin-top: 1px;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.3;
   color: var(--ink-muted);
   overflow-wrap: anywhere;
   word-break: break-word;
@@ -2248,6 +2255,13 @@ h1,
   color: #FFFFFF;
 }
 
+/* v22 — 완료 칩을 눌렀을 때: 진한 초록(#1F7A4C) + 흰 글씨 */
+.fine-chip.is-done-chip.is-selected {
+  background: #1F7A4C;
+  border-color: #1F7A4C;
+  color: #FFFFFF;
+}
+
 .fine-chip.is-done-item {
   cursor: default;
   background: var(--chip-done-bg);
@@ -2303,6 +2317,22 @@ h1,
   white-space: nowrap;
 }
 
+/* v22 — 완료 항목 말풍선(연초록) · 윗줄 칩 선택 시 꼬리 없는 깔끔한 말풍선 */
+.fine-bubble.is-done {
+  --bubble-bg: #EAF7EF;
+  --bubble-line: #C2E5CF;
+  --bubble-ink: #2E6B4F;
+  --bubble-amt: #1F7A4C;
+}
+
+.fine-bubble.is-plain {
+  margin-top: 12px;
+}
+
+.fine-bubble.is-plain::before {
+  display: none;
+}
+
 @media (prefers-color-scheme: dark) {
   .summary-fines {
     --chip-bg: #3A2226;
@@ -2318,8 +2348,18 @@ h1,
     border-top-color: #3F3F46;
   }
 
-  .fine-chip.is-done-chip.is-open {
+  .fine-chip.is-done-chip.is-open,
+  .fine-chip.is-done-chip.is-selected {
+    background: #1F7A4C;
+    border-color: #1F7A4C;
     color: #FFFFFF;
+  }
+
+  .fine-bubble.is-done {
+    --bubble-bg: #16261E;
+    --bubble-line: #2F6B4A;
+    --bubble-ink: #B9E8CD;
+    --bubble-amt: #7FE0A8;
   }
 }
 
@@ -3415,7 +3455,7 @@ h1,
       function updateLabelReason(rawText) {
         const shown = state === 'X' ? String(rawText || '').trim() : '';
         if (shown) {
-          labelReason.textContent = ' (' + shown + ')';
+          labelReason.textContent = shown;
           labelReason.hidden = false;
         } else {
           labelReason.textContent = '';
@@ -3783,58 +3823,29 @@ h1,
     saveWithAnchor(blob);
   }
 
-  // 종합 표 참석 줄: X + 사유가 있으면 "제자반 (사유)"처럼 라벨 옆에 괄호로 붙여 그린다.
-  function drawAttendLabel(ctx, label, reason, rightX, y, availW, font) {
-    const BASE_SIZE = 21;
-    const MAX_REASON_SIZE = 19;
-    const MIN_REASON_SIZE = 13;
-    // v15 — 금요새기·수요예배·제자반 라벨과 불참 사유 글씨도 고딕(Pretendard)
-    const itemFont = font || activeFont.exportFont;
-    ctx.font = '500 ' + BASE_SIZE + 'px ' + itemFont;
-    const labelW = ctx.measureText(label).width;
-    let reasonSize = MAX_REASON_SIZE;
-    let reasonText = '';
-    let reasonW = 0;
-
-    if (reason) {
-      reasonText = '(' + reason + ')';
-      const maxReasonW = availW - labelW;
-      const measure = function(txt) {
-        ctx.font = '400 ' + reasonSize + 'px ' + itemFont;
-        return ctx.measureText(' ' + txt).width;
-      };
-      if (maxReasonW >= 24) {
-        reasonW = measure(reasonText);
-        while (reasonSize > MIN_REASON_SIZE && reasonW > maxReasonW) {
-          reasonSize -= 1;
-          reasonW = measure(reasonText);
-        }
-        if (reasonW > maxReasonW) {
-          let cut = reason;
-          while (cut.length > 0 && measure('(' + cut + '…)') > maxReasonW) cut = cut.slice(0, -1);
-          reasonText = '(' + cut + '…)';
-          reasonW = measure(reasonText);
-        }
-        if (reasonW > maxReasonW) {
-          reasonText = '';
-          reasonW = 0;
-        }
-      } else {
-        reasonText = '';
-      }
+  // v22 — 주중 모임 참석 줄: 불참 사유는 항목명 아래 줄에 작은 연회색 글씨(#888888)로 그린다.
+  // 자리가 모자라면 글씨를 15px→12px까지 줄이고, 그래도 넘치면 말줄임표로 자른다.
+  function drawAttendReasonBelow(ctx, reason, x, y, maxW, itemFont) {
+    const text = String(reason || '').replace(/\s+/g, ' ').trim();
+    if (!text) return;
+    let size = 15;
+    const fits = function(s) {
+      ctx.font = '400 ' + s + 'px ' + itemFont;
+      return ctx.measureText(text).width <= maxW;
+    };
+    while (size > 12 && !fits(size)) size -= 1;
+    let shown = text;
+    if (!fits(size)) {
+      let cut = text;
+      ctx.font = '400 ' + size + 'px ' + itemFont;
+      while (cut.length > 0 && ctx.measureText(cut + '…').width > maxW) cut = cut.slice(0, -1);
+      shown = cut + '…';
     }
-
-    ctx.fillStyle = '#18181B';
-    ctx.textAlign = 'right';
-    ctx.font = '500 ' + BASE_SIZE + 'px ' + itemFont;
-    ctx.fillText(label, rightX - reasonW, y);
-
-    if (reasonText) {
-      ctx.fillStyle = '#71717A';
-      ctx.textAlign = 'left';
-      ctx.font = '400 ' + reasonSize + 'px ' + itemFont;
-      ctx.fillText(' ' + reasonText, rightX - reasonW, y);
-    }
+    ctx.fillStyle = '#888888';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.font = '400 ' + size + 'px ' + itemFont;
+    ctx.fillText(shown, x, y);
   }
 
   function exportSheetPng() {
@@ -3848,12 +3859,12 @@ h1,
     const itemGothic = '"Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
     const fineGothic = '"Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
 
-    // v21 — 이미지 저장은 항상 닫힌 깔끔한 모습: 벌금 남음이면 닫힌 칩 1~2줄만(말풍선 없음), 0원 달성이면 칩 줄을 생략한다
+    // v21 — 이미지 저장은 항상 닫힌 깔끔한 모습: 벌금 남음이면 닫힌 칩만(말풍선 없음), 0원 달성이면 칩 줄을 생략한다
     const fg = computeGoals(weekKey);
-    const pngChips = fg.total > 0 ? fineReasonChips(fg) : [];
+    const pngChips = fg.total > 0 ? goalReasonChips(fg) : [];
     const chipAreaPadX = 36;
-    const chipH = 34, chipGap = 8, chipRowGap = 8;
-    const chipPadTop = 14, chipPadBottom = 16;
+    const chipH = 32, chipGap = 8, chipRowGap = 8;
+    const chipPadTop = 12, chipPadBottom = 14;
     const chipRows = [];
     let chipAreaH = 0;
     if (pngChips.length) {
@@ -3867,7 +3878,7 @@ h1,
           chipRows.push(row);
           row = []; rowW = 0;
         }
-        row.push({ label: chip.label, w: cw });
+        row.push({ label: chip.label, w: cw, done: !!chip.done });
         rowW += row.length === 1 ? cw : chipGap + cw;
       });
       if (row.length) chipRows.push(row);
@@ -3877,27 +3888,34 @@ h1,
       chipAreaH = chipPadTop + chipRows.length * chipH + (chipRows.length - 1) * chipRowGap + chipPadBottom;
     }
 
-    const H = 1248 + chipAreaH; // v21: 벌금 이유 칩 줄만큼 늘림
+    // v22 — 표 이미지는 1:1 정사각형(1080×1080). 제목·날짜·7일 표·종합 카드를 슬림하게 잡고,
+    // 남는 세로 공간은 7일 표 행 높이로 고르게 나눠 칩 0~2줄 어느 상태에서도 정확히 1080×1080 으로 꽉 찬다.
+    const H = 1080;
     canvas.width = W;
     canvas.height = H;
+    const v22ty = 122, v22gap = 26, v22bottom = 46;
+    const sRowH = 76, sfH = 70, stepH = 70; // 종합 카드 안쪽 높이 (v22 슬림)
+    const v22fixed = v22ty + v22gap + sRowH * 3 + sfH + stepH + chipAreaH + v22bottom;
+    const rowH = Math.floor((H - v22fixed) / 7);
+    const ty = v22ty, sy = v22ty + rowH * 7 + v22gap;
 
     // White sheet background
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(0, 0, W, H);
 
-    // Title
+    // Title (v22 — 1080×1080 정사각형에 맞춘 슬림 머리말)
     ctx.fillStyle = '#18181B';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = '48px ' + activeFont.exportFont;
-    ctx.fillText((pageTitle.textContent || DEFAULT_TITLE).trim(), W / 2, 74);
+    ctx.font = '46px ' + activeFont.exportFont;
+    ctx.fillText((pageTitle.textContent || DEFAULT_TITLE).trim(), W / 2, 57);
 
     ctx.fillStyle = '#71717A';
-    ctx.font = '600 21px ' + activeFont.exportFont;
-    ctx.fillText(fmtShort(activeMonday) + '(월) ~ ' + fmtShort(sundayDate) + '(일)', W / 2, 120);
+    ctx.font = '600 20px ' + activeFont.exportFont;
+    ctx.fillText(fmtShort(activeMonday) + '(월) ~ ' + fmtShort(sundayDate) + '(일)', W / 2, 94);
 
-    // Top table
-    const tx = 56, ty = 156, tw = 968, rowH = 74, th = rowH * 7;
+    // Top table (v22 — 행 높이는 정사각형에 맞춰 위에서 계산)
+    const tx = 56, tw = 968, th = rowH * 7;
     const dayColW = 106;
     const itemAreaW = tw - dayColW;
     const colW = itemAreaW / 6;
@@ -3932,11 +3950,11 @@ h1,
 
       ctx.fillStyle = '#18181B';
       ctx.textAlign = 'center';
-      ctx.font = '27px ' + activeFont.exportFont;
-      ctx.fillText(day.label, tx + dayColW / 2, cy - 10);
+      ctx.font = '26px ' + activeFont.exportFont;
+      ctx.fillText(day.label, tx + dayColW / 2, cy - 9);
 
       ctx.fillStyle = '#71717A';
-      ctx.font = '500 15px ' + activeFont.exportFont;
+      ctx.font = '500 14px ' + activeFont.exportFont;
       ctx.fillText(fmtShort(dateObj), tx + dayColW / 2, cy + 16);
 
       DAILY_ITEMS.forEach(function(item, cIdx) {
@@ -3962,10 +3980,9 @@ h1,
       });
     });
 
-    // Bottom Summary Table
-    const sy = 716, sLeftW = 190, sRowH = 92, sfH = 84; // v11: sfH = 최종 벌금 줄 높이
-    const stepH = 84; // v17: '이번 주 한 걸음' 막대 줄 높이
-    const sh = sRowH * 3 + sfH + chipAreaH + stepH; // v21: 276 + 84 + 칩 줄 + 84
+    // Bottom Summary Table (v22 — 높이는 정사각형 레이아웃에서 계산한 sRowH·sfH·chipAreaH·stepH)
+    const sLeftW = 190;
+    const sh = sRowH * 3 + sfH + chipAreaH + stepH;
 
     ctx.strokeStyle = '#D4D4D8';
     ctx.lineWidth = 1.6;
@@ -3990,15 +4007,15 @@ h1,
     // 종합 title
     ctx.fillStyle = '#18181B';
     ctx.textAlign = 'center';
-    ctx.font = '28px ' + activeFont.exportFont;
-    ctx.fillText('종합', tx + sLeftW / 2, sy + 44);
+    ctx.font = '26px ' + activeFont.exportFont;
+    ctx.fillText('종합', tx + sLeftW / 2, sy + 38);
 
     // v13: 종합 칸 그림 — 내 사진이 있으면 그 사진, 없으면 랜덤 배정·선택한 기본 친구(토끼/강아지/곰돌이)를 칸 안에 꼭 맞게 그린다
     try {
       const faceEl = document.getElementById('faceImg');
-      const boxY = sy + 66;
+      const boxY = sy + 62;
       const boxW = sLeftW - 32;
-      const boxH = sRowH * 3 - 66 - 18; // v11: 그림 칸은 최종 벌금 줄 위 3줄 안에만
+      const boxH = sRowH * 3 - 62 - 16; // 그림 칸은 최종 벌금 줄 위 3줄 안에만
       if (faceEl && !faceEl.hidden && faceEl.complete && faceEl.naturalWidth > 0) {
         const ratio = Math.min(boxW / faceEl.naturalWidth, boxH / faceEl.naturalHeight);
         const dw = faceEl.naturalWidth * ratio;
@@ -4024,7 +4041,18 @@ h1,
       }
     } catch (e) {}
 
-    // Counts row
+    // v22 — 종합 카드 오른쪽 영역 3줄 칼정렬:
+    //   1열(새벽기도 · 금요새기 · 말씀암송) / 2열(말씀 · 수요예배 · 2청자리) / 3열(감사 · 제자반) 왼쪽 시작 X를 똑같이 맞춘다.
+    const sumAreaX = tx + sLeftW;
+    const sumPad = 14;
+    const colW3 = (tw - sLeftW - sumPad * 2) / 3;
+    const colX = [sumAreaX + sumPad, sumAreaX + sumPad + colW3, sumAreaX + sumPad + colW3 * 2];
+    const sumLabelFont = '500 20px ' + itemGothic;
+    const sumParenFont = '500 21px ' + itemGothic;
+    const sumNumFont = '700 27px ' + activeFont.exportFont;
+    const sumGapLabel = 6, sumPadIn = 5;
+
+    // 1줄 — 오늘까지 횟수: 새벽기도(1열) · 큐티 · 말씀(2열) · 잠언 · 감사(3열)
     const counts = getCounts(weekKey);
     const cList = [
       { label: '새벽기도', val: counts.dawn },
@@ -4033,93 +4061,104 @@ h1,
       { label: '잠언', val: counts.proverbs },
       { label: '감사', val: counts.thanks }
     ];
-    const cSpan = (tw - sLeftW) / 5;
-    cList.forEach(function(item, idx) {
-      const cx = tx + sLeftW + cSpan * idx + cSpan / 2;
-      const cy = sy + sRowH / 2;
-      // v15 — 항목명은 고딕, 괄호 안 하늘색 숫자는 꾸미기 글씨체 그대로 · measureText 로 괄호 정중앙 배치
+    const countW = function(item) {
       const numText = String(item.val);
-      const cLabelFont = '500 20px ' + itemGothic;
-      const cParenFont = '500 22px ' + itemGothic;
-      const cNumFont = '700 28px ' + activeFont.exportFont;
-      ctx.font = cLabelFont;
+      ctx.font = sumLabelFont; const lw = ctx.measureText(item.label).width;
+      ctx.font = sumParenFont; const ow = ctx.measureText('(').width + ctx.measureText(')').width;
+      ctx.font = sumNumFont; const nw = ctx.measureText(numText).width;
+      return lw + sumGapLabel + ow + sumPadIn * 2 + nw;
+    };
+    const cW = cList.map(countW);
+    const cX = [];
+    cX[0] = colX[0];
+    cX[1] = cX[0] + cW[0] + Math.max(10, (colX[1] - (cX[0] + cW[0]) - cW[1]) / 2);
+    cX[2] = colX[1];
+    cX[3] = cX[2] + cW[2] + Math.max(10, (colX[2] - (cX[2] + cW[2]) - cW[3]) / 2);
+    cX[4] = colX[2];
+    cList.forEach(function(item, idx) {
+      const cy = sy + sRowH / 2;
+      const numText = String(item.val);
+      ctx.font = sumLabelFont;
       const cLabelW = ctx.measureText(item.label).width;
-      ctx.font = cParenFont;
+      ctx.font = sumParenFont;
       const cOpenW = ctx.measureText('(').width;
       const cCloseW = ctx.measureText(')').width;
-      ctx.font = cNumFont;
+      ctx.font = sumNumFont;
       const cNumW = ctx.measureText(numText).width;
-      const cGapLabel = 6;
-      const cPadIn = 6;
-      const cTotalW = cLabelW + cGapLabel + cOpenW + cPadIn + cNumW + cPadIn + cCloseW;
-      const cStartX = cx - cTotalW / 2;
+      const cStartX = cX[idx];
       ctx.fillStyle = '#18181B';
       ctx.textAlign = 'left';
-      ctx.font = cLabelFont;
-      ctx.fillText(item.label, cStartX, cy);
-      ctx.font = cParenFont;
-      ctx.fillText('(', cStartX + cLabelW + cGapLabel, cy - 1);
+      ctx.textBaseline = 'middle';
+      ctx.font = sumLabelFont;
+      ctx.fillText(item.label, cStartX, cy + 1);
+      ctx.font = sumParenFont;
+      ctx.fillText('(', cStartX + cLabelW + sumGapLabel, cy);
       ctx.fillStyle = activeColor.light;
       ctx.textAlign = 'center';
-      ctx.font = cNumFont;
-      ctx.fillText(numText, cStartX + cLabelW + cGapLabel + cOpenW + cPadIn + cNumW / 2, cy + 1);
+      ctx.font = sumNumFont;
+      ctx.fillText(numText, cStartX + cLabelW + sumGapLabel + cOpenW + sumPadIn + cNumW / 2, cy + 1);
       ctx.fillStyle = '#18181B';
       ctx.textAlign = 'left';
-      ctx.font = cParenFont;
-      ctx.fillText(')', cStartX + cLabelW + cGapLabel + cOpenW + cPadIn + cNumW + cPadIn, cy - 1);
+      ctx.font = sumParenFont;
+      ctx.fillText(')', cStartX + cLabelW + sumGapLabel + cOpenW + sumPadIn + cNumW + sumPadIn, cy);
     });
 
-    // Extra rows
-    const eSpan = (tw - sLeftW) / 3;
-
-    // 주중 모임 참석 O/X 줄
+    // 2줄 — 주중 모임 참석 O/X (금요새기 | 수요예배 | 제자반)
+    // v22 — 항목명은 각 열 왼쪽에 칼정렬, 불참 사유는 항목명 아래 줄에 작은 연회색 글씨(#888888),
+    //        O/X 버튼은 각 열 오른쪽 끝에 붙인다.
+    const attendCy = sy + sRowH + sRowH / 2;
+    const btnW2 = 32, btnH2 = 30, btnGap2 = 6;
+    const btnClusterW = btnW2 * 2 + btnGap2;
     ATTEND_ITEMS.forEach(function(item, cIdx) {
-      const cx = tx + sLeftW + eSpan * cIdx + eSpan / 2;
-      const cy = sy + sRowH + sRowH / 2;
       const state = getAttend(weekKey, item);
       const rawReason = localStorage.getItem(attendReasonKey(weekKey, item.key)) || '';
       const inlineReason = state === 'X' ? rawReason.trim() : '';
-      const colLeft = tx + sLeftW + eSpan * cIdx;
-
-      drawAttendLabel(ctx, item.label, inlineReason, cx - 4, cy - 6, (cx - 4) - (colLeft + 2), itemGothic);
-
+      const colLeftX = colX[cIdx];
+      const clusterX = colLeftX + colW3 - 18 - btnClusterW;
+      const labelY = inlineReason ? attendCy - 11 : attendCy + 1;
+      ctx.fillStyle = '#18181B';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.font = sumLabelFont;
+      ctx.fillText(item.label, colLeftX, labelY);
+      if (inlineReason) {
+        drawAttendReasonBelow(ctx, inlineReason, colLeftX, attendCy + 13, Math.max(60, clusterX - 12 - colLeftX), itemGothic);
+      }
       ['O', 'X'].forEach(function(v, i) {
         const on = state === v;
-        const bx2 = cx + 8 + i * 38;
-        const by2 = cy - 24;
-        const bw2 = 32, bh2 = 30;
+        const bx2 = clusterX + i * (btnW2 + btnGap2);
+        const by2 = attendCy - btnH2 / 2;
         ctx.fillStyle = on ? (v === 'O' ? '#E8F8F0' : '#FFEBF2') : '#FFFFFF';
         ctx.strokeStyle = on ? (v === 'O' ? '#1E9E63' : '#E05286') : '#D4D4D8';
         ctx.lineWidth = 2;
-        roundRect(ctx, bx2, by2, bw2, bh2, 15);
+        roundRect(ctx, bx2, by2, btnW2, btnH2, btnH2 / 2);
         ctx.fill();
         ctx.stroke();
         ctx.fillStyle = on ? (v === 'O' ? '#1E9E63' : '#E05286') : '#A1A1AA';
         ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
         ctx.font = '700 20px ' + activeFont.exportFont;
-        ctx.fillText(v, bx2 + bw2 / 2, cy - 9);
+        ctx.fillText(v, bx2 + btnW2 / 2, attendCy + 1);
       });
-
     });
 
-    // 말씀암송 · 2청자리 줄
+    // 3줄 — 말씀암송(1열) | 2청자리(2열): 1·2줄과 같은 3열 그리드 왼쪽 정렬
     const cy3 = sy + sRowH * 2 + sRowH / 2;
     EXTRA_ROW_2.forEach(function(item, cIdx) {
-      const cx = tx + sLeftW + eSpan * cIdx + eSpan / 2;
+      const colLeftX = colX[cIdx];
       ctx.fillStyle = '#18181B';
-      ctx.textAlign = 'right';
-      // v15 — 말씀암송·2청자리 항목명도 고딕 · 체크박스(bx = cx + 28)와 12px 간격
-      ctx.font = '500 21px ' + itemGothic;
-      ctx.fillText(item.label, cx + 16, cy3 + 1);
-
-      const bx = cx + 28;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.font = sumLabelFont;
+      const lw = ctx.measureText(item.label).width;
+      ctx.fillText(item.label, colLeftX, cy3 + 1);
+      const bx = colLeftX + lw + 10;
       const by = cy3 - 10;
       const bw = 22, bh = 20;
       ctx.strokeStyle = '#18181B';
       ctx.lineWidth = 2.2;
       roundRect(ctx, bx, by, bw, bh, 5);
       ctx.stroke();
-
       if (isChecked(storageKey(weekKey, 'extra_' + item.key))) {
         drawSkyCheck(ctx, bx, by, bw, bh);
       }
@@ -4166,7 +4205,7 @@ h1,
     ctx.textBaseline = 'middle';
     ctx.font = '700 20px ' + fineGothic;
     const badgeTextW = ctx.measureText(fRoleLabel).width;
-    const badgeH = 42;
+    const badgeH = 38;
     const badgeW = Math.max(66, Math.ceil(badgeTextW) + 44);
     const badgeX = tx + 28;
     ctx.fillStyle = fBadgeBg;
@@ -4192,7 +4231,7 @@ h1,
     const fineLabelW = ctx.measureText(fineLabelText).width;
 
     // 금액 — 꾸미기 글씨체(Gaegu) 굵게 · 빨강(벌금) / 초록(0원 면제) / 파랑(100% 올클리어 · OFF)
-    ctx.font = '700 38px ' + activeFont.exportFont;
+    ctx.font = '700 34px ' + activeFont.exportFont;
     ctx.fillStyle = fColor;
     ctx.fillText(goalWon(fg.total), fineLabelX + fineLabelW + 12, fineCy + 1);
 
@@ -4200,7 +4239,7 @@ h1,
     const finalBtnText = fFinalOn ? '✓ 최종' : '최종?';
     ctx.font = '800 21px ' + fineGothic;
     const finalBtnTextW = ctx.measureText(finalBtnText).width;
-    const finalBtnH = 42;
+    const finalBtnH = 38;
     const finalBtnW = Math.max(76, Math.ceil(finalBtnTextW) + 38);
     const finalBtnX = tx + tw - 28 - finalBtnW;
     const finalBtnY = fineCy - finalBtnH / 2;
@@ -4242,13 +4281,14 @@ h1,
       chipRows.forEach(function(row) {
         let chipX = tx + chipAreaPadX;
         row.forEach(function(chip) {
-          ctx.fillStyle = '#FFF0F2';
-          ctx.strokeStyle = '#F5C6CD';
+          // v22 — 완료 칩은 연초록(#EAF7EF / #C2E5CF / #1F7A4C), 미달 칩은 연핑크(#FFF0F2 / #F5C6CD / #C93443)
+          ctx.fillStyle = chip.done ? '#EAF7EF' : '#FFF0F2';
+          ctx.strokeStyle = chip.done ? '#C2E5CF' : '#F5C6CD';
           ctx.lineWidth = 2;
           roundRect(ctx, chipX, chipY, chip.w, chipH, chipH / 2);
           ctx.fill();
           ctx.stroke();
-          ctx.fillStyle = '#C93443';
+          ctx.fillStyle = chip.done ? '#1F7A4C' : '#C93443';
           ctx.textAlign = 'center';
           ctx.fillText(chip.label, chipX + chip.w / 2, chipY + chipH / 2 + 1);
           chipX += chip.w + chipGap;
@@ -4290,16 +4330,16 @@ h1,
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
     ctx.fillStyle = '#444444';
-    ctx.font = '700 21px ' + fineGothic;
-    ctx.fillText(stepDone ? '이번 주도 해냈어요!' : '이번 주 한 걸음', stepLeftX, stepTop + 24);
+    ctx.font = '700 20px ' + fineGothic;
+    ctx.fillText(stepDone ? '이번 주도 해냈어요!' : '이번 주 한 걸음', stepLeftX, stepTop + 20);
     ctx.textAlign = 'right';
     ctx.fillStyle = stepInk;
-    ctx.font = '800 26px ' + fineGothic;
-    ctx.fillText(stepPct + '%', stepRightX, stepTop + 24);
+    ctx.font = '800 24px ' + fineGothic;
+    ctx.fillText(stepPct + '%', stepRightX, stepTop + 20);
 
     // 막대기 — 트랙 #ECEEE9, 채움 빨강/초록
-    const stepBarY = stepTop + 40;
-    const stepBarH = 15;
+    const stepBarY = stepTop + 33;
+    const stepBarH = 12;
     const stepBarW = stepRightX - stepLeftX;
     ctx.fillStyle = '#ECEEE9';
     roundRect(ctx, stepLeftX, stepBarY, stepBarW, stepBarH, stepBarH / 2);
@@ -4316,11 +4356,11 @@ h1,
     // 아래 작은 문구 (고딕 500 16px · #777)
     ctx.textAlign = 'left';
     ctx.fillStyle = '#777777';
-    ctx.font = '500 16px ' + fineGothic;
+    ctx.font = '500 15px ' + fineGothic;
     const stepSubText = stepDone
       ? '하나님께 드린 소중한 한 주!'
       : (stepPct === 0 ? '하나님과 함께 한 주를 열어 봐요' : '하나님과 함께 걷는 중이에요');
-    ctx.fillText(stepSubText, stepLeftX, stepTop + 69);
+    ctx.fillText(stepSubText, stepLeftX, stepTop + 55);
     ctx.restore();
 
     // v18 — 색 띠·배경 채움이 카드 테두리 안쪽을 덮지 않도록 바깥 테두리를 한 번 더 그려 또렷하게
@@ -4671,55 +4711,54 @@ h1,
     return Math.max(0, Math.min(99, pct));
   }
 
-  // v21 — 종합 카드 벌금 이유 칩 (summary-final-bar 아래 · summary-step 위).
-  // 벌금 남음: 닫힌 칩만 보이다가 누르면 진한 빨강 선택 + 연핑크 말풍선(항목 설명 + 금액, '목표' 문구).
-  // 0원 달성: '완료 항목 N개 보기 +' 칩 하나 → 누르면 '완료 항목 닫기 -' + 완료 칩 목록.
+  // v22 — 종합 카드 목표 칩. 벌금이 남아 있어도 기본 목표 6개(새기·말씀·큐티·잠언·감사·암송)를 항상 모두 보여 준다.
+  // 완료 항목은 연초록 칩 → 누르면 연초록 말풍선(달성! · 0원), 미달 항목은 연핑크 칩 → 누르면 연핑크 말풍선(남음 · 금액).
+  // 추가 벌금 항목(금요새기 X·수요예배 X·2청 오전/오후·제자반 X·기도회 X)은 벌금이 날 때만 연핑크 칩으로 붙인다.
   let fineChipSel = null;
   let completedChipsOpen = false;
 
-  function fineReasonChips(g) {
+  function goalReasonChips(g) {
     const c = g.c || {};
     const f = g.fines || {};
     const thanksMin = typeof g.thanksMin === 'number' ? g.thanksMin : Math.min(c.thanksAm || 0, c.thanksPm || 0);
     const list = [];
-    function add(key, label, desc, amount) {
-      if (amount > 0) list.push({ key: key, label: label, desc: desc, amount: amount });
+    function addGoal(key, label, cur, target, descBase, amount) {
+      const done = !(amount > 0) && cur >= target;
+      list.push({
+        key: key,
+        label: label + ' ' + cur + '/' + target,
+        desc: descBase + ' · 현재 ' + cur + '회 / 목표 ' + target + '회 ' + (done ? '(달성!)' : '(' + (target - cur) + '번 남음)'),
+        amount: done ? 0 : amount,
+        done: done
+      });
     }
-    const dawnOther = c.dawnOther || 0;
-    const word = c.word || 0;
-    const qt = c.qt || 0;
-    const proverbs = c.proverbs || 0;
-    add('dawnOther', '새기 ' + dawnOther + '/2',
-      '평일 새벽기도 · 현재 ' + dawnOther + '회 / 목표 2회 (' + (2 - dawnOther) + '번 남음)', f.dawnOther || 0);
-    add('friday', '금요새기 X', '금요새기 불참', f.friday || 0);
-    add('word', '말씀 ' + word + '/4',
-      '말씀 읽기 · 현재 ' + word + '회 / 목표 4회 (' + (4 - word) + '번 남음)', f.word || 0);
-    add('qt', '큐티 ' + qt + '/4',
-      '큐티 · 현재 ' + qt + '회 / 목표 4회 (' + (4 - qt) + '번 남음)', f.qt || 0);
-    add('proverbs', '잠언 ' + proverbs + '/3',
-      '잠언 · 현재 ' + proverbs + '회 / 목표 3회 (' + (3 - proverbs) + '번 남음)', f.proverbs || 0);
-    add('thanks', '감사 ' + thanksMin + '/4',
-      '감사 (오전·오후) · 현재 ' + thanksMin + '회 / 목표 4회 (' + (4 - thanksMin) + '번 남음)', f.thanks || 0);
-    add('memory', '암송 미체크', '말씀암송 · 미체크', f.memory || 0);
-    add('wed', '수요예배 X', '수요예배 · 불참', f.wed || 0);
-    add('youth2_am', '2청 오전', '2청자리 오전', f.youth2Am || 0);
-    add('youth2_pm', '2청 오후', '2청자리 오후', f.youth2Pm || 0);
-    add('disciple', '제자반 X', '제자반 · 불참', f.disciple || 0);
-    add('prayer2', '기도회 X', '2청 기도회 · 불참', f.prayer2 || 0);
+    function addExtra(key, label, desc, amount) {
+      if (amount > 0) list.push({ key: key, label: label, desc: desc, amount: amount, done: false });
+    }
+    addGoal('dawnOther', '새기', c.dawnOther || 0, 2, '평일 새벽기도', f.dawnOther || 0);
+    addGoal('word', '말씀', c.word || 0, 4, '말씀 읽기', f.word || 0);
+    addGoal('qt', '큐티', c.qt || 0, 4, '큐티', f.qt || 0);
+    addGoal('proverbs', '잠언', c.proverbs || 0, 3, '잠언', f.proverbs || 0);
+    addGoal('thanks', '감사', thanksMin, 4, '감사 (오전·오후)', f.thanks || 0);
+    const memoryDone = !!g.memoryDone;
+    list.push({
+      key: 'memory',
+      label: memoryDone ? '암송 완료' : '암송 미체크',
+      desc: memoryDone ? '말씀암송 · 완료 (달성!)' : '말씀암송 · 미체크',
+      amount: memoryDone ? 0 : (f.memory || 0),
+      done: memoryDone
+    });
+    addExtra('friday', '금요새기 X', '금요새기 불참', f.friday || 0);
+    addExtra('wed', '수요예배 X', '수요예배 · 불참', f.wed || 0);
+    addExtra('youth2_am', '2청 오전', '2청자리 오전', f.youth2Am || 0);
+    addExtra('youth2_pm', '2청 오후', '2청자리 오후', f.youth2Pm || 0);
+    addExtra('disciple', '제자반 X', '제자반 · 불참', f.disciple || 0);
+    addExtra('prayer2', '기도회 X', '2청 기도회 · 불참', f.prayer2 || 0);
     return list;
   }
 
   function completedGoalChips(g) {
-    const c = g.c || {};
-    const thanksMin = typeof g.thanksMin === 'number' ? g.thanksMin : Math.min(c.thanksAm || 0, c.thanksPm || 0);
-    const list = [];
-    if ((c.dawnOther || 0) >= 2) list.push('새기 ' + c.dawnOther + '/2');
-    if ((c.word || 0) >= 4) list.push('말씀 ' + c.word + '/4');
-    if ((c.qt || 0) >= 4) list.push('큐티 ' + c.qt + '/4');
-    if ((c.proverbs || 0) >= 3) list.push('잠언 ' + c.proverbs + '/3');
-    if (thanksMin >= 4) list.push('감사 ' + thanksMin + '/4');
-    if (g.memoryDone) list.push('암송 완료');
-    return list;
+    return goalReasonChips(g).filter(function(x) { return x.done; }).map(function(x) { return x.label; });
   }
 
   function renderSummaryFines(g) {
@@ -4733,12 +4772,12 @@ h1,
     let html = '';
     if (g.total > 0) {
       completedChipsOpen = false;
-      const chips = fineReasonChips(g);
+      const chips = goalReasonChips(g);
       if (fineChipSel && !chips.some(function(x) { return x.key === fineChipSel; })) fineChipSel = null;
       html += '<div class="fine-chip-row">';
       chips.forEach(function(chip) {
         const sel = chip.key === fineChipSel;
-        html += '<button type="button" class="fine-chip' + (sel ? ' is-selected' : '')
+        html += '<button type="button" class="fine-chip' + (chip.done ? ' is-done-chip' : '') + (sel ? ' is-selected' : '')
           + '" data-fine-chip="' + chip.key + '" aria-pressed="' + (sel ? 'true' : 'false') + '">'
           + chip.label + '</button>';
       });
@@ -4746,7 +4785,7 @@ h1,
       if (fineChipSel) {
         const selChip = chips.find(function(x) { return x.key === fineChipSel; });
         if (selChip) {
-          html += '<div class="fine-bubble" role="status"><span class="fine-bubble-desc">' + selChip.desc
+          html += '<div class="fine-bubble' + (selChip.done ? ' is-done' : '') + '" role="status"><span class="fine-bubble-desc">' + selChip.desc
             + '</span><span class="fine-bubble-amt">' + goalWon(selChip.amount) + '</span></div>';
         }
       }
@@ -4767,11 +4806,22 @@ h1,
       const chipEl = summaryFines.querySelector('.fine-chip[data-fine-chip="' + fineChipSel + '"]');
       const bubbleEl = summaryFines.querySelector('.fine-bubble');
       if (chipEl && bubbleEl) {
+        // v22 — 칩이 여러 줄로 감쌀 때: 선택 칩이 마지막 줄이면 그 칩 가로 중앙에 꼬리를 맞추고,
+        // 아랫줄 칩이 있는 윗줄 칩이면 꼬리가 아랫줄 칩에 닿지 않도록 꼬리 없는 깔끔한 말풍선으로 그린다.
+        const chipEls = Array.prototype.slice.call(summaryFines.querySelectorAll('.fine-chip[data-fine-chip]'));
+        const tops = chipEls.map(function(el) { return el.getBoundingClientRect().top; });
+        const lastTop = Math.max.apply(null, tops);
         const cr = chipEl.getBoundingClientRect();
         const br = bubbleEl.getBoundingClientRect();
-        let x = cr.left + cr.width / 2 - br.left;
-        x = Math.max(16, Math.min(br.width - 16, x));
-        bubbleEl.style.setProperty('--arrow-x', x.toFixed(1) + 'px');
+        if (lastTop - cr.top < 4) {
+          bubbleEl.classList.remove('is-plain');
+          const bl = parseFloat(getComputedStyle(bubbleEl).borderLeftWidth) || 0;
+          let x = cr.left + cr.width / 2 - br.left - bl;
+          x = Math.max(14, Math.min(br.width - bl * 2 - 14, x));
+          bubbleEl.style.setProperty('--arrow-x', x.toFixed(1) + 'px');
+        } else {
+          bubbleEl.classList.add('is-plain');
+        }
       }
     }
   }
