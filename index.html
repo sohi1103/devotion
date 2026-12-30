@@ -4310,22 +4310,28 @@ h1,
     let chipAreaH = 0;
     if (pngChips.length) {
       ctx.font = '700 18px ' + fineGothic;
+      // v28 — 화면과 똑같이 2줄 고정 분리(5 + 나머지):
+      //   1줄 = 새기 · 말씀 · 큐티 · 잠언 · 감사 (5개)
+      //   2줄 = 암송 완료/미체크 · 수요예배 · 금요새기 · 제자반 (+ 추가 벌금 칩)
       const maxChipW = W - 56 * 2 - chipAreaPadX * 2;
-      let row = [], rowW = 0;
-      pngChips.forEach(function(chip) {
-        const cw = Math.ceil(ctx.measureText(chip.label).width) + 30;
-        const addW = row.length ? chipGap + cw : cw;
-        if (row.length && rowW + addW > maxChipW) {
-          chipRows.push(row);
-          row = []; rowW = 0;
-        }
-        row.push({ label: chip.label, w: cw, done: !!chip.done });
-        rowW += row.length === 1 ? cw : chipGap + cw;
+      const chipItems = pngChips.map(function(chip) {
+        return { label: chip.label, w: Math.ceil(ctx.measureText(chip.label).width) + 30, done: !!chip.done };
       });
-      if (row.length) chipRows.push(row);
-      if (chipRows.length > 1 && chipRows[chipRows.length - 1].length === 1 && chipRows[chipRows.length - 2].length > 1) {
-        chipRows[chipRows.length - 1].unshift(chipRows[chipRows.length - 2].pop());
-      }
+      const pushChipRow = function(items) {
+        let row = [], rowW = 0;
+        items.forEach(function(item) {
+          const addW = row.length ? chipGap + item.w : item.w;
+          if (row.length && rowW + addW > maxChipW) {
+            chipRows.push(row);
+            row = []; rowW = 0;
+          }
+          row.push(item);
+          rowW += row.length === 1 ? item.w : chipGap + item.w;
+        });
+        if (row.length) chipRows.push(row);
+      };
+      pushChipRow(chipItems.slice(0, 5));
+      if (chipItems.length > 5) pushChipRow(chipItems.slice(5));
       chipAreaH = chipPadTop + chipRows.length * chipH + (chipRows.length - 1) * chipRowGap + chipPadBottom;
     }
 
@@ -4847,7 +4853,8 @@ h1,
 
   // ==========================================================================
   // v27 — 최종 저장 전 필수 확인 모달 (1안 · 노란색 톤)
-  //   '최종'이 켜졌을 때(토·일 자동 ON 또는 수동 ON) '표 이미지로 저장'을 누르면:
+  //   v28 — 발동은 '일요일(주일) + 이번 주'일 때만(토요일·평일·지난 주는 팝업 없이 바로 저장).
+  //   일요일에 '표 이미지로 저장'을 누르면:
   //    1) 수요예배 · 금요새기 · 제자반 O/X 중 안 누른 항목이 있으면 저장을 막고
   //       '저장 전 필수 확인' 모달 → '선택하러 가기'로 접힘 바를 자동으로 펼쳐 이동
   //    2) 셋 다 골랐는데 말씀암송 · 2청자리가 미체크면 '잠깐 확인!' 모달로 한 번 확인
@@ -4947,10 +4954,16 @@ h1,
     }, 60);
   }
 
+  // v28 — 저장 전 확인 팝업은 '일요일(주일)'이고 이번 주를 볼 때만 뜬다.
+  //        토요일·평일(월~금)·지난 주·다음 주는 팝업 없이 바로 저장한다.
+  function isPreSaveCheckOn(weekKey) {
+    return weekKey === currentWeekKey && today.getDay() === 0;
+  }
+
   function handleSaveImageClick() {
     const weekKey = fmtKey(activeMonday);
-    // '최종' OFF(평일 등)면 기존처럼 모달 없이 바로 저장
-    if (!isFinalOn(weekKey)) {
+    // v28 — 일요일 이번 주가 아니면(토요일·평일·지난 주) 팝업 없이 바로 저장
+    if (!isPreSaveCheckOn(weekKey)) {
       exportSheetPng();
       return;
     }
@@ -5514,15 +5527,27 @@ h1,
     return storageKey(weekKey, 'final');
   }
 
+  // v28 — 자동 '최종' ON 조건: 수요예배 · 금요새기 · 제자반 O/X + 말씀암송 · 2청자리 체크,
+  //        이 5개가 전부 체크 완료되면 벌금 유무·요일과 상관없이 자동 최종 ON.
+  //        getAttend() 기준이라 v26 연동(fri_dawn=1 → 금요새기 O)과 예전 키 호환을 따른다.
+  function isAllCheckComplete(weekKey) {
+    const attendOk = ATTEND_ITEMS.every(function(item) {
+      const state = getAttend(weekKey, item);
+      return state === 'O' || state === 'X';
+    });
+    if (!attendOk) return false;
+    return EXTRA_ROW_2.every(function(item) {
+      return isChecked(storageKey(weekKey, 'extra_' + item.key));
+    });
+  }
+
   function isFinalOn(weekKey) {
     const v = localStorage.getItem(finalStorageKey(weekKey));
-    if (v === '1') return true;
-    if (v === '0') return false;
+    if (v === '1') return true;  // 사용자가 수동으로 켠 '최종' 은 존중
+    if (v === '0') return false; // 사용자가 수동으로 끈 '최종' 은 존중
     if (weekKey < currentWeekKey) return true; // 지난 주
-    if (weekKey === currentWeekKey) {
-      const d = today.getDay(); // 0=일요일, 6=토요일
-      return d === 0 || d === 6;
-    }
+    if (isAllCheckComplete(weekKey)) return true; // v28 — 5개 전부 체크 완료면 요일 불문 자동 최종 ON
+    if (weekKey === currentWeekKey && today.getDay() === 0) return true; // 일요일: 자동 최종 ON
     return false;
   }
 
