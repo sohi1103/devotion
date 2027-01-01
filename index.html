@@ -3282,7 +3282,7 @@ h1,
   white-space: normal;
 }
 
-/* --- 장별 타일 (위: 누르면 듣기 · 아래: 누르면 읽음 체크) --- */
+/* --- 장별 타일 (v44 — 칸을 누르면 바로 읽음 체크 · 아래 작은 ▷ 듣기 알약만 오디오) --- */
 .bc-chips {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -3291,9 +3291,7 @@ h1,
 }
 .bc-chip {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  height: 54px;
+  height: 60px;
   border-radius: 16px;
   background: var(--bc-tile-bg);
   border: 1.5px solid var(--bc-tile-bd);
@@ -3303,63 +3301,108 @@ h1,
   background: var(--bc-mint-bg);
   border-color: var(--bc-mint-bd);
 }
-.bc-chip-listen {
+/* v44 — 칸 본체: 누르면 바로 읽음 체크 (칸 전체가 체크 버튼) */
+.bc-chip-toggle {
   appearance: none;
   -webkit-appearance: none;
-  flex: 1 1 auto;
-  min-height: 0;
+  position: absolute;
+  inset: 0;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
+  width: 100%;
+  height: 100%;
+  margin: 0;
   padding: 5px 2px 0;
   border: 0;
-  border-radius: 14px 14px 0 0;
+  border-radius: 14px;
   background: transparent;
   color: var(--bc-tile-ink);
   font-family: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.bc-chip-toggle:active { opacity: 0.55; }
+.bc-chip-label {
+  display: block;
+  width: 100%;
   font-size: 13px;
   font-weight: 700;
   letter-spacing: -0.02em;
-  line-height: 1.1;
+  line-height: 1.15;
+  text-align: center;
+  white-space: nowrap;
+}
+.bc-chip.is-read .bc-chip-label { color: var(--bc-mint-ink); }
+.bc-chip-state {
+  height: 12px;
+  margin-top: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--bc-mint-ink);
+}
+.bc-chip-state-ic {
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+}
+/* v44 — 작은 연파랑 '▷ 듣기' 알약: 이것만 눌렀을 때 오디오 (손가락 터치 영역 ~24px) */
+.bc-chip-play {
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 21px;
+  padding: 0 6px 0 5px;
+  border-radius: 11px;
+  background: #F0F8FF;
+  border: 1px solid #93C5FD;
+  color: #2563EB;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-}
-.bc-chip.is-read .bc-chip-listen { color: var(--bc-mint-ink); }
-.bc-chip-listen:active { opacity: 0.55; }
-.bc-chip-check {
   appearance: none;
   -webkit-appearance: none;
-  position: relative;
-  height: 26px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0 0 4px;
-  border: 0;
-  border-radius: 0 0 14px 14px;
-  background: transparent;
-  color: var(--bc-tile-ic);
-  font-family: inherit;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
-/* 손가락으로 누르기 쉽게 아래·양옆으로 살짝 넓힌 터치 영역 */
-.bc-chip-check::after {
+/* 손가락으로 누르기 쉽게 알약 위·아래로 넓힌 터치 영역 */
+.bc-chip-play::after {
   content: '';
   position: absolute;
-  left: -1px;
-  right: -1px;
-  top: -2px;
-  bottom: -4px;
+  left: -2px;
+  right: -2px;
+  top: -3px;
+  bottom: -2px;
 }
-.bc-chip.is-read .bc-chip-check { color: var(--bc-mint-ink); }
-.bc-chip-check:active { opacity: 0.55; }
-.bc-chip-ic {
-  font-size: 11px;
+.bc-chip-play:active { opacity: 0.55; }
+.bc-chip-play-ic {
+  font-size: 9px;
   font-weight: 700;
   line-height: 1;
+}
+.bc-chip-play-go {
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+}
+@media (prefers-color-scheme: dark) {
+  .bc-chip-play {
+    background: #1B2C42;
+    border-color: #4A7FBD;
+    color: #93C5FD;
+  }
 }
 
 /* --- 오늘 · 전체 진행률 (전체 1독 진행 막대) --- */
@@ -4099,7 +4142,7 @@ h1,
   border-style: dashed;
   box-shadow: 0 0 0 2px rgba(89, 165, 216, 0.16);
 }
-.bc-chip.is-next .bc-chip-listen { color: var(--bc-sky-ink); }
+.bc-chip.is-next .bc-chip-label { color: var(--bc-sky-ink); }
 
 /* 이번 주 성경읽기 표 — 성경읽기 카드 바로 아래 카드 */
 .bible-week-card {
@@ -6574,7 +6617,7 @@ body.fine-mode-off #finePage .fine-panels { display: none !important; }
     }
     y += pillH + 22;
 
-    // 잠언 줄 — 연핑크 둥근 상자 (잠언 배지 + 잠언 X장 + 읽으면 ✓)
+    // 잠언 줄 — 연핑크 둥근 상자 (잠언 배지 + 잠언 X장 + v44 C안 읽음/안 읽음 알약)
     const provH = 88;
     ctx.save();
     ctx.fillStyle = '#FFF1F2';
@@ -6596,12 +6639,25 @@ body.fine-mode-off #finePage .fine-panels { display: none !important; }
     ctx.fillStyle = '#18181B';
     ctx.font = '700 30px ' + V42_GOTHIC;
     ctx.fillText('잠언 ' + provCh + '장', innerL + 22 + badgeW2 + 18, y + provH / 2 + 1);
-    if (provOn) {
-      ctx.textAlign = 'right';
-      ctx.fillStyle = '#1E9E63';
-      ctx.font = '800 38px ' + V42_GOTHIC;
-      ctx.fillText('✓', innerR - 30, y + provH / 2 + 1);
-    }
+    // v44 — C안 알약: 읽음 = 연초록 '읽음 ✓' · 안 읽음 = 연회색 '안 읽음'
+    const provPillText = provOn ? '읽음 ✓' : '안 읽음';
+    const provPillW = 114, provPillH = 48;
+    const provPillX = innerR - 22 - provPillW, provPillY = y + (provH - provPillH) / 2;
+    ctx.fillStyle = provOn ? '#DCFCE7' : '#F1F5F9';
+    ctx.strokeStyle = provOn ? '#86EFAC' : '#CBD5E1';
+    ctx.lineWidth = 2.4;
+    roundRect(ctx, provPillX, provPillY, provPillW, provPillH, provPillH / 2);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = provOn ? '#15803D' : '#64748B';
+    const provPillFs = v42FitSize(ctx, provPillText, provPillW - 26, '800', V42_GOTHIC, [25, 23, 21, 19]);
+    ctx.font = '800 ' + provPillFs + 'px ' + V42_GOTHIC;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const provPillTextW = ctx.measureText(provPillText).width;
+    if (provPillTextW > provPillW - 18) diag.overflows.push('prov-pill-text');
+    ctx.fillText(provPillText, provPillX + provPillW / 2, provPillY + provPillH / 2 + 1);
+    diag.provPill = { on: provOn, text: provPillText, x: provPillX, y: provPillY, w: provPillW, h: provPillH,
+      fs: provPillFs, textW: Math.round(provPillTextW * 10) / 10,
+      bg: provOn ? '#DCFCE7' : '#F1F5F9', bd: provOn ? '#86EFAC' : '#CBD5E1', ink: provOn ? '#15803D' : '#64748B' };
     ctx.restore();
 
     // 진행 요약 — 오늘 X/5장 · 전체 Y / 1,189장 (Z%) + 초록 진행 막대 + 완독 예정
@@ -9199,13 +9255,14 @@ body.fine-mode-off #finePage .fine-panels { display: none !important; }
     const chipsHtml = data.chips.map(function(c, i) {
       const on = readArr.indexOf(i + 1) !== -1;
       const isNext = cue.mode === 'resume' && i === cue.chipIdx; // v35 — 이어 들을 장
+      // v44 — 칸 본체는 바로 읽음 체크 · 아래 작은 ▷ 듣기 알약만 오디오
+      const check = '<button type="button" class="bc-chip-toggle" data-bc-action="toggle-ch" data-bc-idx="' + i + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + bibleEsc(c.book + ' ' + c.ch + '장 읽음 표시') + '"><span class="bc-chip-label">' + bibleEsc(c.label) + '</span><span class="bc-chip-state" aria-hidden="true"><span class="bc-chip-state-ic">' + (on ? '✓' : '') + '</span></span></button>';
       const listen = bibleListenControl(
-        'bc-chip-listen', c.url,
-        '<span class="bc-chip-label">' + bibleEsc(c.label) + '</span>',
+        'bc-chip-play', c.url,
+        '<span class="bc-chip-play-ic" aria-hidden="true">▷</span><span class="bc-chip-play-go">듣기</span>',
         c.aria, 'play-ch', i
       );
-      const check = '<button type="button" class="bc-chip-check" data-bc-action="toggle-ch" data-bc-idx="' + i + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + bibleEsc(c.book + ' ' + c.ch + '장 읽음 표시') + '"><span class="bc-chip-ic" aria-hidden="true">' + (on ? '✓' : '▷') + '</span></button>';
-      return '<div class="bc-chip' + (on ? ' is-read' : '') + (isNext ? ' is-next' : '') + '" data-bc-chip="' + i + '">' + listen + check + '</div>';
+      return '<div class="bc-chip' + (on ? ' is-read' : '') + (isNext ? ' is-next' : '') + '" data-bc-chip="' + i + '">' + check + listen + '</div>';
     }).join('');
     const nextHtml = data.dayNum < BIBLE_DAY_TOTAL
       ? '<div class="bc-next"><span class="bc-next-lead">내일 · </span>' + bibleUnitsHtml(bibleDayData(data.dayNum + 1).groups) + '</div>'
@@ -9236,7 +9293,7 @@ body.fine-mode-off #finePage .fine-panels { display: none !important; }
           '<h2 class="bc-title' + (data.groups.length > 1 ? ' is-multi' : '') + '"><span class="bc-title-text">' + bibleTitleHtml(data) + '</span></h2>' +
           nextHtml +
         '</div>' +
-        '<div class="bc-chips" role="group" aria-label="장별 듣기 · 읽음 체크">' + chipsHtml + '</div>' +
+        '<div class="bc-chips" role="group" aria-label="장별 읽음 체크 · 듣기">' + chipsHtml + '</div>' +
         '<div class="bc-player-slot" id="bcPlayerSlot" hidden></div>' +
         '<div class="bc-progress">' +
           '<div class="bc-pmeta"><span class="bc-pct" data-bc-today>' + info.todayText + '</span><span class="bc-psep" aria-hidden="true">·</span><span class="bc-count" data-bc-total>' + info.totalText + '</span></div>' +
@@ -9247,7 +9304,7 @@ body.fine-mode-off #finePage .fine-panels { display: none !important; }
         '<div class="bc-actions" id="bcActions"></div>' +
         bibleProverbsStrip(data.date) +
         '<button type="button" class="bc-cert-btn" data-bc-action="save-cert">오늘 말씀 인증 저장</button>' +
-        '<div class="bc-note">※ 짧게 누르면 듣기 · 체크로 장별 읽음 표시</div>' +
+        '<div class="bc-note">※ 장 칸을 누르면 읽음 체크 · ▷ 누르면 듣기</div>' +
         miniHelper +
       '</div>';
 
@@ -9261,6 +9318,23 @@ body.fine-mode-off #finePage .fine-panels { display: none !important; }
     renderBiblePlayer();
     updateBibleTabState();
     renderBibleWeekTable(); // v35
+    wireChipPlay(); // v44 — 작은 ▷ 듣기 알약만 듣기 (칸 누르기와 분리)
+  }
+
+  // v44 — 장 칸 안의 작은 '▷ 듣기' 알약: 눌러도 칸 본체(읽음 체크)로 번지지 않게 멈추고,
+  //        공유 웹앱에서는 그 장을 바로 재생한다 (피클 앱은 <a href> 유튜브 링크 그대로)
+  function wireChipPlay() {
+    if (!bibleCardEl) return;
+    const els = bibleCardEl.querySelectorAll('.bc-chip-play');
+    for (let i = 0; i < els.length; i++) {
+      els[i].addEventListener('click', function(e) {
+        e.stopPropagation();
+        if (BIBLE_PWA) {
+          e.preventDefault();
+          openBiblePlayer('ch', parseInt(this.getAttribute('data-bc-idx'), 10));
+        }
+      });
+    }
   }
 
   // 읽음 상태만 제자리에서 갱신 (카드 전체를 다시 그리지 않아 오디오가 끊기지 않는다)
@@ -9285,10 +9359,10 @@ body.fine-mode-off #finePage .fine-panels { display: none !important; }
       const on = readArr.indexOf(idx + 1) !== -1;
       cells[i].classList.toggle('is-read', on);
       cells[i].classList.toggle('is-next', cue.mode === 'resume' && idx === cue.chipIdx); // v35
-      const btn = cells[i].querySelector('.bc-chip-check');
+      const btn = cells[i].querySelector('.bc-chip-toggle');
       if (btn) btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-      const ic = cells[i].querySelector('.bc-chip-ic');
-      if (ic) ic.textContent = on ? '✓' : '▷';
+      const ic = cells[i].querySelector('.bc-chip-state-ic');
+      if (ic) ic.textContent = on ? '✓' : '';
     }
     const todayEl = bibleCardEl.querySelector('[data-bc-today]');
     if (todayEl) todayEl.textContent = info.todayText;
