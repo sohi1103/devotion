@@ -1903,6 +1903,7 @@ h1.editable-title:focus {
 
 .wrap.show-fine > .sheet,
 .wrap.show-fine > .summary-sheet,
+.wrap.show-fine > .bible-card,
 .wrap.show-fine > .actions-bar {
   display: none;
 }
@@ -3051,6 +3052,683 @@ h1,
     color: #FCD34D;
   }
 }
+
+/* ==========================================================================
+   v33 — 전교인 성경읽기 카드 (IMG_7075 한 세트 · 파스텔)
+   하루 5장 · 66권 1,189장 · 2027-01-01 1일차 시작 · 드라마바이블 오디오
+   주간 표 위에 기본 펼침, '접기' 로 한 줄 막대로 접는다.
+   표 이미지 저장(1080×1080 PNG)에는 그리지 않는다.
+   ========================================================================== */
+.bible-card {
+  --bc-bg: var(--sheet);
+  --bc-ink: #1F2937;
+  --bc-title: #111111;
+  --bc-hair: #E5E7EB;
+  --bc-muted: #9CA3AF;
+  --bc-sub: #6B7280;
+  --bc-hl: #FEF9C3;
+  --bc-sky-bg: #F0F8FF;
+  --bc-sky-bd: #59A5D8;
+  --bc-sky-ink: #2B7BB9;
+  --bc-mint-bg: #EEF9F1;
+  --bc-mint-bd: #A7DEC0;
+  --bc-mint-ink: #2F7D4E;
+  --bc-neutral-bg: #F4F5F7;
+  --bc-neutral-bd: #D8DDE3;
+  --bc-neutral-ink: #374151;
+  --bc-tile-bg: #FFFFFF;
+  --bc-tile-bd: #D9DEE5;
+  --bc-tile-ink: #374151;
+  --bc-tile-ic: #9CA3AF;
+  --bc-track: #F3F4F6;
+  --bc-fill: #7BC99A;
+  --bc-player-bg: #F8FAFC;
+  --bc-player-bd: #E2E8F0;
+  --bc-player-track: #E2E8F0;
+  --bc-player-title: #374151;
+  --bc-neutral-btn: #F3F4F6;
+  position: relative;
+  background: var(--bc-bg);
+  border: 2px solid var(--border);
+  border-radius: 20px;
+  margin: 0 0 16px;
+  padding: 0;
+  font-family: var(--item-font);
+  color: var(--bc-ink);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bc-expanded {
+  padding: 16px 16px 15px;
+}
+
+/* --- 윗줄: 성경읽기 배지 · 1일차 · 날짜 · 주보 · 접기 --- */
+.bc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.bc-top-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.bc-badge {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--bc-neutral-bg);
+  color: var(--bc-neutral-ink);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.bc-daylabel {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--bc-sub);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.bc-top-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+}
+
+.bc-pill {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1.5px solid var(--bc-sky-bd);
+  background: var(--bc-sky-bg);
+  color: var(--bc-sky-ink);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: opacity 0.12s ease, transform 0.1s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.bc-pill:active { opacity: 0.7; transform: scale(0.97); }
+.bc-pill.bc-pill-neutral {
+  border-color: transparent;
+  background: var(--bc-neutral-bg);
+  color: var(--bc-neutral-ink);
+}
+
+.bc-chev {
+  width: 10px;
+  height: 10px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: 0 0 auto;
+}
+.bc-chev-up { transform: rotate(180deg); }
+
+.bc-hair {
+  height: 1px;
+  background: var(--bc-hair);
+  margin: 12px 0 0;
+}
+.bc-hair-actions { margin: 15px 0 13px; }
+
+/* --- 제목 + 내일 --- */
+.bc-headline {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  margin-top: 14px;
+}
+.bc-title {
+  flex: 0 1 auto;
+  margin: 0;
+  font-family: var(--item-font);
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  color: var(--bc-title);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.bc-title-text {
+  position: relative;
+  display: inline-block;
+  z-index: 0;
+}
+.bc-title-text::after {
+  content: '';
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  bottom: 1px;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--bc-hl);
+  z-index: -1;
+}
+.bc-title.is-multi {
+  font-size: 21px;
+  line-height: 1.34;
+  letter-spacing: -0.025em;
+}
+.bc-title.is-multi .bc-title-text {
+  display: inline;
+  padding: 0 1px;
+  background-image: linear-gradient(transparent calc(100% - 9px), var(--bc-hl) calc(100% - 9px), var(--bc-hl) calc(100% - 1px), transparent calc(100% - 1px));
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.bc-title.is-multi .bc-title-text::after { display: none; }
+
+.bc-next {
+  margin-left: auto;
+  padding-bottom: 2px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--bc-muted);
+  white-space: nowrap;
+  word-break: keep-all;
+}
+.bc-next-done {
+  display: block;
+  margin: 8px 0 0;
+  padding: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--bc-mint-ink);
+  white-space: normal;
+}
+
+/* --- 장별 타일 (위: 누르면 듣기 · 아래: 누르면 읽음 체크) --- */
+.bc-chips {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 13px;
+}
+.bc-chip {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 54px;
+  border-radius: 16px;
+  background: var(--bc-tile-bg);
+  border: 1.5px solid var(--bc-tile-bd);
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+.bc-chip.is-read {
+  background: var(--bc-mint-bg);
+  border-color: var(--bc-mint-bd);
+}
+.bc-chip-listen {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 2px 0;
+  border: 0;
+  border-radius: 14px 14px 0 0;
+  background: transparent;
+  color: var(--bc-tile-ink);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.bc-chip.is-read .bc-chip-listen { color: var(--bc-mint-ink); }
+.bc-chip-listen:active { opacity: 0.55; }
+.bc-chip-check {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0 4px;
+  border: 0;
+  border-radius: 0 0 14px 14px;
+  background: transparent;
+  color: var(--bc-tile-ic);
+  font-family: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* 손가락으로 누르기 쉽게 아래·양옆으로 살짝 넓힌 터치 영역 */
+.bc-chip-check::after {
+  content: '';
+  position: absolute;
+  left: -1px;
+  right: -1px;
+  top: -2px;
+  bottom: -4px;
+}
+.bc-chip.is-read .bc-chip-check { color: var(--bc-mint-ink); }
+.bc-chip-check:active { opacity: 0.55; }
+.bc-chip-ic {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* --- 오늘 · 전체 진행률 (전체 1독 진행 막대) --- */
+.bc-progress { margin-top: 14px; }
+.bc-pmeta {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 5px;
+  margin-bottom: 8px;
+}
+.bc-pct {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--bc-ink);
+  white-space: nowrap;
+}
+.bc-psep {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--bc-muted);
+}
+.bc-count {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--bc-mint-ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.bc-track {
+  height: 9px;
+  border-radius: 999px;
+  background: var(--bc-track);
+  overflow: hidden;
+}
+.bc-fill {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 999px;
+  background: var(--bc-fill);
+  transition: width 0.25s ease;
+}
+
+/* --- 공유용 웹앱(PWA) 전용: 애플뮤직 스타일 슬림 오디오 플레이어 --- */
+.bc-player-slot[hidden] { display: none; }
+.bc-player {
+  position: relative;
+  overflow: hidden;
+  margin-top: 13px;
+  padding: 12px 14px 11px;
+  border-radius: 20px;
+  background: var(--bc-player-bg);
+  border: 1px solid var(--bc-player-bd);
+}
+.bc-player-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.bc-player-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--bc-player-title);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.bc-player-close {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  margin: -6px -6px -6px 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--bc-sub);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.bc-player-close::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+.bc-player-close:active { opacity: 0.55; }
+/* 읽기 전용 진행선 — 끌어서 건너뛸 수 없다 (pointer-events: none) */
+.bc-player-prog {
+  height: 4px;
+  margin-top: 9px;
+  border-radius: 999px;
+  background: var(--bc-player-track);
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+.bc-player-fill {
+  display: block;
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: var(--bc-sky-bd);
+  transition: width 0.3s linear;
+}
+.bc-player-time {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 5px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--bc-muted);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+.bc-player-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 6px;
+}
+.bc-player-yt {
+  flex: 0 0 auto;
+  padding: 8px 2px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--bc-muted);
+  text-decoration: none;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+.bc-player-yt:active { opacity: 0.55; }
+.bc-player-mid {
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-width: 0;
+}
+.bc-player-skip {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  border: 0;
+  background: transparent;
+  padding: 9px 4px;
+  color: var(--bc-ink);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.bc-player-skip:active { opacity: 0.55; }
+.bc-player-toggle {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1.5px solid var(--bc-sky-bd);
+  background: var(--bc-sky-bg);
+  color: var(--bc-sky-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.bc-player-toggle:active { transform: scale(0.95); }
+.bc-player-rate {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 0 0 auto;
+  min-width: 46px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1.5px solid var(--bc-neutral-bd);
+  background: var(--bc-tile-bg);
+  color: var(--bc-neutral-ink);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.bc-player-rate:active { opacity: 0.6; }
+/* 유튜브 재생은 하되 화면에는 보이지 않게 (세로 1px 호스트) */
+.bc-yt-wrap {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0.01;
+  pointer-events: none;
+}
+
+/* --- 듣기 · 전체 읽음 --- */
+.bc-actions {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+.bc-actions.is-playing { justify-content: flex-end; }
+.bc-actions.is-playing .bc-btn-readall { flex: 0 0 auto; min-width: 116px; }
+.bc-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 46px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1.5px solid transparent;
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.1s ease, opacity 0.12s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.bc-btn:active { transform: scale(0.98); opacity: 0.85; }
+.bc-btn-play {
+  flex: 1.25;
+  min-width: 0;
+  background: var(--bc-sky-bg);
+  border-color: var(--bc-sky-bd);
+  color: var(--bc-sky-ink);
+}
+.bc-btn-wide { flex: 1; }
+.bc-play-ic { font-size: 11px; }
+.bc-btn-readall {
+  flex: 1;
+  min-width: 0;
+  background: var(--bc-mint-bg);
+  border-color: var(--bc-mint-bd);
+  color: var(--bc-mint-ink);
+}
+
+.bc-note {
+  margin-top: 10px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--bc-muted);
+  line-height: 1.4;
+}
+
+/* --- 접힌 한 줄 막대 --- */
+.bc-collapsed {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 11px 10px 11px 15px;
+}
+.bc-collapsed-main {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  margin: -10px 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  color: var(--bc-ink);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+}
+.bc-collapsed-main:active { opacity: 0.6; }
+.bc-collapsed-title {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bc-collapsed-title b { font-weight: 800; color: var(--bc-title); }
+.bc-mini-play {
+  position: relative;
+  flex: 0 0 auto;
+  height: 28px;
+  padding: 0 10px;
+  font-size: 11.5px;
+  gap: 3px;
+}
+.bc-mini-play::after {
+  content: '';
+  position: absolute;
+  top: -6px;
+  right: -2px;
+  bottom: -6px;
+  left: -2px;
+}
+.bc-bulletin { flex: 0 0 auto; height: 28px; padding: 0 9px; font-size: 11.5px; }
+.bc-chev-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 0 0 auto;
+  width: 24px;
+  height: 44px;
+  margin: -10px -3px -10px 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--bc-muted);
+  cursor: pointer;
+}
+.bc-chev-btn:active { opacity: 0.5; }
+.bc-chev-btn svg { width: 15px; height: 15px; }
+
+@media (prefers-color-scheme: dark) {
+  .bible-card {
+    --bc-ink: #E4E4E7;
+    --bc-title: #F4F4F5;
+    --bc-hair: #32363D;
+    --bc-muted: #7C828C;
+    --bc-sub: #A1A1AA;
+    --bc-hl: rgba(254, 249, 195, 0.42);
+    --bc-sky-bg: rgba(89, 165, 216, 0.16);
+    --bc-sky-bd: #4E93C4;
+    --bc-sky-ink: #8CC8EF;
+    --bc-mint-bg: rgba(123, 201, 154, 0.15);
+    --bc-mint-bd: #5AA67C;
+    --bc-mint-ink: #8FD8A9;
+    --bc-neutral-bg: #262A30;
+    --bc-neutral-bd: #3E444D;
+    --bc-neutral-ink: #D4D4D8;
+    --bc-tile-bg: #22262C;
+    --bc-tile-bd: #3A3F47;
+    --bc-tile-ink: #D4D4D8;
+    --bc-tile-ic: #7C828C;
+    --bc-track: #2A2E34;
+    --bc-fill: #7BC99A;
+    --bc-player-bg: #1E2228;
+    --bc-player-bd: #343A42;
+    --bc-player-track: #343A42;
+    --bc-player-title: #D4D4D8;
+    --bc-neutral-btn: #262A30;
+  }
+}
 </style>
 </head>
 <body>
@@ -3224,6 +3902,9 @@ h1,
       </div>
     </div>
   </section>
+
+  <!-- v33 — 오늘의 성경읽기 (전교인 성경읽기 · 하루 5장 · 드라마바이블 연결) -->
+  <section class="bible-card" id="bibleCard" aria-label="오늘의 성경읽기"></section>
 
   <section class="sheet" id="dailySheet" aria-label="요일별 경건생활 체크표"></section>
 
@@ -4162,6 +4843,7 @@ h1,
 
     renderGoals(weekKey);
     renderCounts(weekKey);
+    renderBibleCard(); // v33 — 성경읽기 카드(오늘 · 읽음 상태)
   }
 
   function roundRect(ctx, x, y, w, h, r) {
@@ -5986,6 +6668,886 @@ h1,
       setStatus('불러오기를 취소했어요.');
     });
   })();
+
+
+  // ==========================================================================
+  // v33 — 전교인 성경읽기 카드 (IMG_7075 한 세트 · 파스텔) + 드라마바이블
+  //   · 2027-01-01 1일차 = 창세기 1–5장 · 하루 5장 · 66권 1,189장 · 238일 완주
+  //   · 장별 타일: 위(1장)를 누르면 그 장 듣기 · 아래 표시(▷/✓)를 누르면 읽음 체크
+  //   · 5장을 다 읽으면 오늘 완료 + 주간 표 오늘 요일의 '말씀' 체크 자동 연동
+  //   · 진행률: '오늘 2 / 5장 · 전체 2 / 1,189장 (0.2%)' · 막대는 전체 1독 진행률
+  //   · 새 저장 키는 devotion_bible_read 하나뿐 (JSON {"YYYY-MM-DD":[읽은 장 번호]}).
+  //     기존 48개 저장 키 · devotion_face 는 건드리지 않는다.
+  //   · 접힘 · 미니 플레이어 상태는 메모리 변수만 — 새 저장 키 없음.
+  //   · 공유용 웹앱(BIBLE_PWA=true)만: 애플뮤직 스타일 슬림 오디오 플레이어
+  //     (히스플랜 '드라마바이블 + 일러스트레이션' 책별 재생목록 · YouTube IFrame API)
+  //     피클 미니앱은 외부 드라마바이블 유튜브 검색 링크만 연다.
+  //   · 표 이미지 저장(exportSheetPng)에는 이 카드를 그리지 않는다.
+  // ==========================================================================
+  const BIBLE_PWA = true; // 공유용 웹앱(PWA) — 인라인 오디오 플레이어 사용
+  const BIBLE_START = new Date(2027, 0, 1);
+  const BIBLE_CHUNK = 5;
+  const BIBLE_READ_KEY = 'devotion_bible_read';
+  const BIBLE_BULLETIN_URL = 'https://www.segero.org/main/menu_06/bulletin.php';
+  // 66권 · 장 수 (합계 = 1,189장)
+  const BIBLE_BOOKS = [
+    ['창세기', '창', 50], ['출애굽기', '출', 40], ['레위기', '레', 27], ['민수기', '민', 36], ['신명기', '신', 34],
+    ['여호수아', '수', 24], ['사사기', '삿', 21], ['룻기', '룻', 4], ['사무엘상', '삼상', 31], ['사무엘하', '삼하', 24],
+    ['열왕기상', '왕상', 22], ['열왕기하', '왕하', 25], ['역대상', '대상', 29], ['역대하', '대하', 36], ['에스라', '스', 10],
+    ['느헤미야', '느', 13], ['에스더', '에', 10], ['욥기', '욥', 42], ['시편', '시', 150], ['잠언', '잠', 31],
+    ['전도서', '전', 12], ['아가', '아', 8], ['이사야', '사', 66], ['예레미야', '렘', 52], ['예레미야애가', '애', 5],
+    ['에스겔', '겔', 48], ['다니엘', '단', 12], ['호세아', '호', 14], ['요엘', '욜', 3], ['아모스', '암', 9],
+    ['오바댜', '옵', 1], ['요나', '욘', 4], ['미가', '미', 7], ['나훔', '나', 3], ['하박국', '합', 3],
+    ['스바냐', '습', 3], ['학개', '학', 2], ['스가랴', '슥', 14], ['말라기', '말', 4],
+    ['마태복음', '마', 28], ['마가복음', '막', 16], ['누가복음', '눅', 24], ['요한복음', '요', 21], ['사도행전', '행', 28],
+    ['로마서', '롬', 16], ['고린도전서', '고전', 16], ['고린도후서', '고후', 13], ['갈라디아서', '갈', 6], ['에베소서', '엡', 6],
+    ['빌립보서', '빌', 4], ['골로새서', '골', 4], ['데살로니가전서', '살전', 5], ['데살로니가후서', '살후', 3], ['디모데전서', '딤전', 6],
+    ['디모데후서', '딤후', 4], ['디도서', '딛', 3], ['빌레몬서', '몬', 1], ['히브리서', '히', 13], ['야고보서', '약', 5],
+    ['베드로전서', '벧전', 5], ['베드로후서', '벧후', 3], ['요한일서', '요일', 5], ['요한이서', '요이', 1], ['요한삼서', '요삼', 1],
+    ['유다서', '유', 1], ['요한계시록', '계', 22]
+  ];
+  const BIBLE_TOTAL = BIBLE_BOOKS.reduce(function(sum, b) { return sum + b[2]; }, 0);
+  const BIBLE_DAY_TOTAL = Math.ceil(BIBLE_TOTAL / BIBLE_CHUNK); // 238일
+  // 공유용 웹앱 오디오 플레이어 — 히스플랜 '드라마바이블 + 일러스트레이션' 책별 재생목록
+  // (66권 모두 1장부터 차례대로 들어 있고, 재생 index 는 1부터 시작한다)
+  const BIBLE_PLAYLIST = {
+    '창세기': 'PLUK2BNSEVr25dT7a3iIMmuh3DpSreC9PP', '출애굽기': 'PLUK2BNSEVr26_nHMmXxa-uvhOCjs5cyIG', '레위기': 'PLUK2BNSEVr27IgaB8jLVP8oYAiWPFtwFL',
+    '민수기': 'PLUK2BNSEVr25mNkl8-X7mtQZ52zte7PbC', '신명기': 'PLUK2BNSEVr24R20FwZs38TcsHzkROTK_f', '여호수아': 'PLUK2BNSEVr25Vz5DWL-yjCcWyYbOWtoYS',
+    '사사기': 'PLUK2BNSEVr27DyHH33zZger9f9wv6RlVS', '룻기': 'PLUK2BNSEVr265nq-iBfWj2EPeSXhx5qGg', '사무엘상': 'PLUK2BNSEVr26hALWlFfJaWxm8q9HorbXh',
+    '사무엘하': 'PLUK2BNSEVr244AaIw_5mH_Ybqvf3sKY3J', '열왕기상': 'PLUK2BNSEVr25h0g0V5f4eTrBCUd3YaS6O', '열왕기하': 'PLUK2BNSEVr25kC6v_jGUPAfRwPUaxd3uv',
+    '역대상': 'PLUK2BNSEVr27DLHGBX-4PyWOuUrHtx1zY', '역대하': 'PLUK2BNSEVr250wvfcCrJL0PI2lBaGqmg8', '에스라': 'PLUK2BNSEVr26fcI-i_kt63UoalMFBOT1b',
+    '느헤미야': 'PLUK2BNSEVr25Ez6PRLezV0vUI9SjLABDn', '에스더': 'PLUK2BNSEVr27y98TtYsEbaALaCDqluqio', '욥기': 'PLUK2BNSEVr26fhMtky4z8UTgf5Lyz5Ryf',
+    '시편': 'PLUK2BNSEVr25dlIwtGMea8aHvUpcAfsnN', '잠언': 'PLUK2BNSEVr25F0mZuiAZ8_EiD3R7zqNDw', '전도서': 'PLUK2BNSEVr2455g_pFycvCm0lJRE_LARP',
+    '아가': 'PLUK2BNSEVr26RIIjRb3F2S8urprMpPMbp', '이사야': 'PLUK2BNSEVr27j0YfIsoLR-_cJlhmJqQsE', '예레미야': 'PLUK2BNSEVr267vGqMllYDhwKezx2VmfhL',
+    '예레미야애가': 'PLUK2BNSEVr24xCXcYynQ51M7HReFvnBTc', '에스겔': 'PLUK2BNSEVr277nq3Pi_pE_IkGO8kY50LD', '다니엘': 'PLUK2BNSEVr27i7oOBSR1B0pa5XY9Wxnji',
+    '호세아': 'PLUK2BNSEVr26za_FE8pAT8t68DalrEffB', '요엘': 'PLUK2BNSEVr25cQYSyjoBAx0SiWtYXG_nj', '아모스': 'PLUK2BNSEVr26jAInOhCw58h3fKSjYr-AT',
+    '오바댜': 'PLUK2BNSEVr25gemCHMSY1j1QlWZ8kEjrh', '요나': 'PLUK2BNSEVr24V5XLEUhG1602gH3QNnX0-', '미가': 'PLUK2BNSEVr271Q1mOU778cmHROBBGZGWS',
+    '나훔': 'PLUK2BNSEVr27MrFWNlGL0N8_ENhk5yD2t', '하박국': 'PLUK2BNSEVr24FgOoNxSR-B08krGFHeTFh', '스바냐': 'PLUK2BNSEVr24I29mmnudIwWD5rch5ViwE',
+    '학개': 'PLUK2BNSEVr24gOlXRtIsdxWc74HBmuAwj', '스가랴': 'PLUK2BNSEVr24gZdb-WoF9I8aCIZnAKuns', '말라기': 'PLUK2BNSEVr25JvMR24bQdBSrm1Xk1Kf0O',
+    '마태복음': 'PLUK2BNSEVr247OFi_Mpr0PkTyXFBkhuB6', '마가복음': 'PLUK2BNSEVr27AAno799MdBRjEOJpZYJ3c', '누가복음': 'PLUK2BNSEVr25Dg5Z3lIMl3t__1Ui-zqBh',
+    '요한복음': 'PLUK2BNSEVr26maMHsTU-HN1xgySKOwUFG', '사도행전': 'PLUK2BNSEVr24WsuVErgxzUlfKyjclA6mW', '로마서': 'PLUK2BNSEVr26n-N0gNbBgQWqZSL6h8-DW',
+    '고린도전서': 'PLUK2BNSEVr26ToIpRaOSUYSgVEFcFyro2', '고린도후서': 'PLUK2BNSEVr26cCCdC5V1qvDfmITIUo-Ul', '갈라디아서': 'PLUK2BNSEVr2732NmldpXV-e1_jnYz_Ok-',
+    '에베소서': 'PLUK2BNSEVr27U9en7hVU2X1SrbGV5NatV', '빌립보서': 'PLUK2BNSEVr24Y585WDn03IyDm_QiD_wgX', '골로새서': 'PLUK2BNSEVr26bfTLsyUNgbgnsKy48Pvyg',
+    '데살로니가전서': 'PLUK2BNSEVr27pLn5iSZFTLJVc-od_bC2n', '데살로니가후서': 'PLUK2BNSEVr26XwAiH6emiDvA5G9IFxwPY',
+    '디모데전서': 'PLUK2BNSEVr240e0xQHiZXVpyKoq0ui9jD', '디모데후서': 'PLUK2BNSEVr25n9MYhRXBL7EwTD4GY65Ka', '디도서': 'PLUK2BNSEVr26W1KuPorHWE1gs7_UpIPvN',
+    '빌레몬서': 'PLUK2BNSEVr25GM1OBDb66_T7zuUfpeOtL', '히브리서': 'PLUK2BNSEVr2424DOrDJHackUU6-0cscyT', '야고보서': 'PLUK2BNSEVr27nsa2T_Q3jPOPtE8FfpSvP',
+    '베드로전서': 'PLUK2BNSEVr264vUbsiOkFFkjiuN1cHH6k', '베드로후서': 'PLUK2BNSEVr24R-fRYKSr1s9wnx76s9AMy', '요한일서': 'PLUK2BNSEVr26XpYeu_YWg9n--G5XZpJe_',
+    '요한이서': 'PLUK2BNSEVr25-TfLmrx6wK7WjPgsdfIZL', '요한삼서': 'PLUK2BNSEVr26FRx_gfzonRphr7D8RzkOu', '유다서': 'PLUK2BNSEVr26GTTgIENemrQpidW2CRyiw',
+    '요한계시록': 'PLUK2BNSEVr25XkKfy3twk5hrGphU9wemI'
+  };
+  // 신명기 재생목록에는 31장만 빠져 있어 31장은 따로 찾은 '[드라마바이블] 신명기 31장' 영상으로 재생
+  const BIBLE_SPECIAL_VIDEO = { '신명기 31장': 'AtlA1mlNWVI' };
+  const KOR_WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+  const TODAY_DAY_KEY = DAYS[(today.getDay() + 6) % 7].key;
+  const bibleCardEl = document.getElementById('bibleCard');
+  let bibleCollapsed = false;  // 접힘 상태는 메모리만 (기본 펼침)
+  let bibleViewDay1 = false;   // 완독 뒤 '1일차 다시 보기' 중일 때만
+  let biblePlayer = null;      // PWA 전용 오디오 플레이어 상태
+  let BIBLE_FLAT = null;
+
+  function bibleFlat() {
+    if (BIBLE_FLAT) return BIBLE_FLAT;
+    const arr = [];
+    BIBLE_BOOKS.forEach(function(b) {
+      for (let ch = 1; ch <= b[2]; ch++) arr.push({ name: b[0], short: b[1], ch: ch });
+    });
+    BIBLE_FLAT = arr;
+    return arr;
+  }
+
+  function bibleSearchUrl(query) {
+    return 'https://www.youtube.com/results?search_query=' + encodeURIComponent(query);
+  }
+
+  function bibleDate(dayNum) {
+    return new Date(BIBLE_START.getFullYear(), BIBLE_START.getMonth(), BIBLE_START.getDate() + (dayNum - 1));
+  }
+
+  function bibleDayNumber(dateObj) {
+    const a = Date.UTC(BIBLE_START.getFullYear(), BIBLE_START.getMonth(), BIBLE_START.getDate());
+    const b = Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+    return Math.round((b - a) / 86400000) + 1;
+  }
+
+  // 하루치(5장) — 책이 바뀌면 '출애굽기 39–40장 · 레위기 1–3장' 처럼 이어 붙이고
+  // 장별 타일은 같은 책이면 '1장'…, 책이 섞이면 '출 39'… 로 줄여 쓴다.
+  function bibleDayData(dayNum) {
+    const flat = bibleFlat();
+    const startIdx = (dayNum - 1) * BIBLE_CHUNK;
+    const endIdx = Math.min(startIdx + BIBLE_CHUNK, BIBLE_TOTAL);
+    const chaps = flat.slice(startIdx, endIdx);
+    const groups = [];
+    chaps.forEach(function(c) {
+      const last = groups[groups.length - 1];
+      if (last && last.name === c.name) last.end = c.ch;
+      else groups.push({ name: c.name, short: c.short, start: c.ch, end: c.ch });
+    });
+    function rangeText(g, tilde) {
+      if (g.start === g.end) return g.name + ' ' + g.start + '장';
+      return g.name + ' ' + g.start + (tilde ? '~' : '–') + g.end + '장';
+    }
+    const label = groups.map(function(g) { return rangeText(g, false); }).join(' · ');
+    const query = '드라마바이블 ' + groups.map(function(g) { return rangeText(g, true); }).join(' ');
+    const single = groups.length === 1;
+    const chips = chaps.map(function(c) {
+      const q = '드라마바이블 ' + c.name + ' ' + c.ch + '장';
+      return {
+        book: c.name,
+        ch: c.ch,
+        label: single ? (c.ch + '장') : (c.short + ' ' + c.ch),
+        query: q,
+        url: bibleSearchUrl(q),
+        aria: c.name + ' ' + c.ch + '장 듣기'
+      };
+    });
+    return {
+      dayNum: dayNum,
+      label: label,
+      query: query,
+      url: bibleSearchUrl(query),
+      chips: chips,
+      groups: groups,
+      single: single,
+      readCount: endIdx,
+      date: bibleDate(dayNum)
+    };
+  }
+
+  // 책·장 → 유튜브 재생 소스 (책별 재생목록 + 1부터 시작하는 index, 신명기 31장은 단일 영상)
+  function bibleChapterSource(book, ch) {
+    const pl = BIBLE_PLAYLIST[book] || '';
+    const special = BIBLE_SPECIAL_VIDEO[book + ' ' + ch + '장'];
+    if (special) return { videoId: special, playlist: pl, index: 0 };
+    if (book === '신명기') return { playlist: pl, index: ch <= 30 ? ch : ch - 1 };
+    return { playlist: pl, index: ch };
+  }
+
+  // ---- 읽음 저장 (devotion_bible_read = {"YYYY-MM-DD":[1,2,...]}) ----
+  function bibleReadMap() {
+    try {
+      const raw = localStorage.getItem(BIBLE_READ_KEY);
+      if (!raw) return {};
+      const obj = JSON.parse(raw);
+      if (Array.isArray(obj)) {
+        // (호환) 날짜만 든 예전 배열이 있으면 그날 5장 전체 읽음으로 읽는다
+        const conv = {};
+        obj.forEach(function(k) { if (typeof k === 'string') conv[k] = [1, 2, 3, 4, 5]; });
+        return conv;
+      }
+      return (obj && typeof obj === 'object') ? obj : {};
+    } catch (e) { return {}; }
+  }
+
+  function getBibleDayRead(dateKey) {
+    const map = bibleReadMap();
+    const arr = map[dateKey];
+    if (!Array.isArray(arr)) return [];
+    return arr.filter(function(n) { return typeof n === 'number'; });
+  }
+
+  function bibleValidRead(dateKey, dayCount) {
+    const arr = getBibleDayRead(dateKey);
+    const out = [];
+    for (let i = 0; i < arr.length; i++) {
+      const n = arr[i];
+      if (n >= 1 && n <= dayCount && out.indexOf(n) === -1) out.push(n);
+    }
+    out.sort(function(a, b) { return a - b; });
+    return out;
+  }
+
+  function setBibleDayRead(dateKey, list) {
+    const map = bibleReadMap();
+    const clean = [];
+    (list || []).forEach(function(n) {
+      if (typeof n === 'number' && clean.indexOf(n) === -1) clean.push(n);
+    });
+    clean.sort(function(a, b) { return a - b; });
+    if (clean.length) map[dateKey] = clean;
+    else delete map[dateKey];
+    if (Object.keys(map).length) localStorage.setItem(BIBLE_READ_KEY, JSON.stringify(map));
+    else localStorage.removeItem(BIBLE_READ_KEY);
+  }
+
+  function bibleTotalReadCount() {
+    const map = bibleReadMap();
+    let sum = 0;
+    Object.keys(map).forEach(function(k) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(k);
+      if (!m) return;
+      const d = new Date(+m[1], +m[2] - 1, +m[3]);
+      const dn = bibleDayNumber(d);
+      if (dn < 1 || dn > BIBLE_DAY_TOTAL) return;
+      sum += bibleValidRead(k, bibleDayData(dn).chips.length).length;
+    });
+    return sum;
+  }
+
+  function bibleDayShort(d) {
+    return (d.getMonth() + 1) + '/' + d.getDate() + ' (' + KOR_WEEKDAYS[d.getDay()] + ')';
+  }
+
+  function bibleComma(n) {
+    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+
+  function biblePctText(pct) {
+    if (pct >= 100) return '100%';
+    return (Math.round(pct * 10) / 10).toFixed(1) + '%';
+  }
+
+  function bibleEsc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  // 지금 카드에 보여 줄 일차 — 시작 전엔 1일차, 238일이 지난 뒤엔 완독 화면(또는 1일차 다시 보기)
+  function bibleCurrentState() {
+    const todayDay = bibleDayNumber(today);
+    const completed = todayDay > BIBLE_DAY_TOTAL;
+    const showCompletion = completed && !bibleViewDay1;
+    let dayNum;
+    if (showCompletion) dayNum = BIBLE_DAY_TOTAL;
+    else if (todayDay < 1) dayNum = 1;
+    else if (todayDay > BIBLE_DAY_TOTAL) dayNum = 1;
+    else dayNum = todayDay;
+    return { todayDay: todayDay, completed: completed, showCompletion: showCompletion, dayNum: dayNum };
+  }
+
+  function bibleProgressInfo(data) {
+    const readKey = fmtKey(data.date);
+    const dayCount = data.chips.length;
+    const todayRead = bibleValidRead(readKey, dayCount).length;
+    const totalRead = bibleTotalReadCount();
+    const totalPct = BIBLE_TOTAL ? (totalRead / BIBLE_TOTAL * 100) : 0;
+    return {
+      readKey: readKey,
+      dayCount: dayCount,
+      todayRead: todayRead,
+      totalRead: totalRead,
+      todayText: '오늘 ' + todayRead + ' / ' + dayCount + '장',
+      totalText: '전체 ' + bibleComma(totalRead) + ' / ' + bibleComma(BIBLE_TOTAL) + '장 (' + biblePctText(totalPct) + ')',
+      totalPct: Math.round(totalPct * 100) / 100,
+      totalPctNow: Math.round(totalPct * 10) / 10,
+      allRead: dayCount > 0 && todayRead >= dayCount
+    };
+  }
+
+  function bibleChevron(up) {
+    return '<svg class="bc-chev' + (up ? ' bc-chev-up' : '') + '" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polyline points="6 9 12 15 18 9"></polyline></svg>';
+  }
+
+  function bibleBulletinLink() {
+    return '<a class="bc-pill bc-pill-neutral bc-bulletin" href="' + BIBLE_BULLETIN_URL + '" target="_blank" rel="noopener noreferrer" aria-label="주보 열기">주보 ↗</a>';
+  }
+
+  // 듣기 조작: 피클 미니앱은 외부 링크(<a>) · 공유용 웹앱(PWA)은 오디오 플레이어 버튼(<button>)
+  function bibleListenControl(cls, url, inner, aria, action, idx) {
+    if (BIBLE_PWA) {
+      return '<button type="button" class="' + cls + '" data-bc-action="' + action + '"' +
+        (typeof idx === 'number' ? ' data-bc-idx="' + idx + '"' : '') +
+        ' aria-label="' + bibleEsc(aria) + '">' + inner + '</button>';
+    }
+    return '<a class="' + cls + '" href="' + url + '" target="_blank" rel="noopener noreferrer" aria-label="' + bibleEsc(aria) + '">' + inner + '</a>';
+  }
+
+  function renderBibleCard() {
+    if (!bibleCardEl) return;
+    if (BIBLE_PWA) bibleYtPreload();
+    const st = bibleCurrentState();
+    const skey = [
+      st.showCompletion ? 'done' : 'day',
+      st.dayNum,
+      bibleCollapsed ? 'c' : 'e',
+      (st.completed && bibleViewDay1) ? 'v1' : ''
+    ].join('|');
+    if (bibleCardEl.getAttribute('data-bc-skey') === skey && bibleCardEl.firstChild) {
+      // 같은 구조 — 읽음 표시·진행률만 제자리에서 갱신 (오디오 재생 유지)
+      updateBibleReadUI();
+      return;
+    }
+    // 구조가 바뀌면(접기·일차 변경) 재생 중이던 오디오는 정리한다
+    bibleCardEl.setAttribute('data-bc-skey', skey);
+    bibleCardEl.classList.toggle('is-collapsed', bibleCollapsed);
+    if (biblePlayer || bibleYtPlayer) { bibleYtDestroy(); biblePlayer = null; }
+
+    // --- 완독 화면 (238일 뒤) ---
+    if (st.showCompletion) {
+      if (bibleCollapsed) {
+        bibleCardEl.innerHTML =
+          '<div class="bc-collapsed">' +
+            '<button type="button" class="bc-collapsed-main" data-bc-action="expand" aria-expanded="false" aria-label="성경읽기 펼치기">' +
+              '<span class="bc-collapsed-title">성경 1독 · <b>완독 축하해요!</b></span>' +
+            '</button>' +
+            bibleBulletinLink() +
+            '<button type="button" class="bc-chev-btn" data-bc-action="expand" aria-label="펼치기">' + bibleChevron(false) + '</button>' +
+          '</div>';
+        return;
+      }
+      bibleCardEl.innerHTML =
+        '<div class="bc-expanded">' +
+          '<div class="bc-top">' +
+            '<span class="bc-top-left"><span class="bc-badge">성경읽기</span><span class="bc-daylabel">성경 1독 완주</span></span>' +
+            '<span class="bc-top-right">' + bibleBulletinLink() + '<button type="button" class="bc-pill" data-bc-action="collapse" aria-expanded="true" aria-label="성경읽기 접기"><span>접기</span>' + bibleChevron(true) + '</button></span>' +
+          '</div>' +
+          '<div class="bc-hair"></div>' +
+          '<div class="bc-headline"><h2 class="bc-title"><span class="bc-title-text">완독 축하해요!</span></h2></div>' +
+          '<div class="bc-next bc-next-done">1,189 / 1,189장 (100%) · 말씀 한 바퀴를 다 읽었어요</div>' +
+          '<div class="bc-progress">' +
+            '<div class="bc-pmeta"><span class="bc-pct">오늘 완독</span><span class="bc-psep" aria-hidden="true">·</span><span class="bc-count">전체 1,189 / 1,189장 (100%)</span></div>' +
+            '<div class="bc-track" role="progressbar" aria-label="성경 1독 전체 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span class="bc-fill" data-bc-fill style="width:100%"></span></div>' +
+          '</div>' +
+          '<div class="bc-hair bc-hair-actions"></div>' +
+          '<div class="bc-actions"><button type="button" class="bc-btn bc-btn-play bc-btn-wide" data-bc-action="day1">1일차 다시 보기</button></div>' +
+        '</div>';
+      return;
+    }
+
+    const data = bibleDayData(st.dayNum);
+    const info = bibleProgressInfo(data);
+    const collapsedTitle = '오늘 · <b>' + bibleEsc(data.label) + '</b>';
+
+    // --- 접힌 한 줄 막대 ---
+    if (bibleCollapsed) {
+      const miniPlay = bibleListenControl('bc-pill bc-mini-play', data.url, '<span aria-hidden="true">▶</span> 듣기', data.label + ' 드라마바이블 듣기', 'play-range');
+      bibleCardEl.innerHTML =
+        '<div class="bc-collapsed">' +
+          '<button type="button" class="bc-collapsed-main" data-bc-action="expand" aria-expanded="false" aria-label="오늘의 성경읽기 펼치기">' +
+            '<span class="bc-collapsed-title">' + collapsedTitle + '</span>' +
+          '</button>' +
+          miniPlay +
+          bibleBulletinLink() +
+          '<button type="button" class="bc-chev-btn" data-bc-action="expand" aria-label="펼치기">' + bibleChevron(false) + '</button>' +
+        '</div>';
+      return;
+    }
+
+    // --- 펼친 카드 (IMG_7075 한 세트 · 파스텔) ---
+    const readArr = bibleValidRead(info.readKey, info.dayCount);
+    const chipsHtml = data.chips.map(function(c, i) {
+      const on = readArr.indexOf(i + 1) !== -1;
+      const listen = bibleListenControl(
+        'bc-chip-listen', c.url,
+        '<span class="bc-chip-label">' + bibleEsc(c.label) + '</span>',
+        c.aria, 'play-ch', i
+      );
+      const check = '<button type="button" class="bc-chip-check" data-bc-action="toggle-ch" data-bc-idx="' + i + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + bibleEsc(c.book + ' ' + c.ch + '장 읽음 표시') + '"><span class="bc-chip-ic" aria-hidden="true">' + (on ? '✓' : '▷') + '</span></button>';
+      return '<div class="bc-chip' + (on ? ' is-read' : '') + '" data-bc-chip="' + i + '">' + listen + check + '</div>';
+    }).join('');
+    const nextHtml = data.dayNum < BIBLE_DAY_TOTAL
+      ? '<div class="bc-next">내일 · ' + bibleEsc(bibleDayData(data.dayNum + 1).label) + '</div>'
+      : '<div class="bc-next">내일 · 1독 완주! 참 잘했어요</div>';
+    const backBtn = (st.completed && bibleViewDay1)
+      ? '<button type="button" class="bc-pill bc-pill-neutral" data-bc-action="done">완독 보기</button>'
+      : '';
+
+    bibleCardEl.innerHTML =
+      '<div class="bc-expanded">' +
+        '<div class="bc-top">' +
+          '<span class="bc-top-left"><span class="bc-badge">성경읽기</span><span class="bc-daylabel">' + data.dayNum + '일차 · ' + bibleDayShort(data.date) + '</span></span>' +
+          '<span class="bc-top-right">' + backBtn + bibleBulletinLink() + '<button type="button" class="bc-pill" data-bc-action="collapse" aria-expanded="true" aria-label="성경읽기 접기"><span>접기</span>' + bibleChevron(true) + '</button></span>' +
+        '</div>' +
+        '<div class="bc-hair"></div>' +
+        '<div class="bc-headline">' +
+          '<h2 class="bc-title' + (data.groups.length > 1 ? ' is-multi' : '') + '"><span class="bc-title-text">' + bibleEsc(data.label) + '</span></h2>' +
+          nextHtml +
+        '</div>' +
+        '<div class="bc-chips" role="group" aria-label="장별 듣기 · 읽음 체크">' + chipsHtml + '</div>' +
+        '<div class="bc-player-slot" id="bcPlayerSlot" hidden></div>' +
+        '<div class="bc-progress">' +
+          '<div class="bc-pmeta"><span class="bc-pct" data-bc-today>' + info.todayText + '</span><span class="bc-psep" aria-hidden="true">·</span><span class="bc-count" data-bc-total>' + info.totalText + '</span></div>' +
+          '<div class="bc-track" role="progressbar" aria-label="성경 1독 전체 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + info.totalPctNow + '"><span class="bc-fill" data-bc-fill style="width:' + info.totalPct + '%"></span></div>' +
+        '</div>' +
+        '<div class="bc-hair bc-hair-actions"></div>' +
+        '<div class="bc-actions" id="bcActions"></div>' +
+        '<div class="bc-note">※ 짧게 누르면 듣기 · 체크로 장별 읽음 표시</div>' +
+      '</div>';
+
+    bibleCardEl.setAttribute('data-bible-total', String(BIBLE_TOTAL));
+    bibleCardEl.setAttribute('data-bible-day', String(st.dayNum));
+    bibleCardEl.setAttribute('data-bc-today-read', String(info.todayRead));
+    bibleCardEl.setAttribute('data-bc-total-read', String(info.totalRead));
+    bibleCardEl.setAttribute('data-bc-all-read', info.allRead ? '1' : '0');
+    renderBibleActions();
+    renderBiblePlayer();
+  }
+
+  // 읽음 상태만 제자리에서 갱신 (카드 전체를 다시 그리지 않아 오디오가 끊기지 않는다)
+  function updateBibleReadUI() {
+    if (!bibleCardEl) return;
+    const st = bibleCurrentState();
+    if (st.showCompletion) return;
+    const data = bibleDayData(st.dayNum);
+    const info = bibleProgressInfo(data);
+    const readArr = bibleValidRead(info.readKey, info.dayCount);
+
+    bibleCardEl.setAttribute('data-bible-total', String(BIBLE_TOTAL));
+    bibleCardEl.setAttribute('data-bible-day', String(st.dayNum));
+    bibleCardEl.setAttribute('data-bc-today-read', String(info.todayRead));
+    bibleCardEl.setAttribute('data-bc-total-read', String(info.totalRead));
+    bibleCardEl.setAttribute('data-bc-all-read', info.allRead ? '1' : '0');
+
+    const cells = bibleCardEl.querySelectorAll('[data-bc-chip]');
+    for (let i = 0; i < cells.length; i++) {
+      const idx = parseInt(cells[i].getAttribute('data-bc-chip'), 10);
+      const on = readArr.indexOf(idx + 1) !== -1;
+      cells[i].classList.toggle('is-read', on);
+      const btn = cells[i].querySelector('.bc-chip-check');
+      if (btn) btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      const ic = cells[i].querySelector('.bc-chip-ic');
+      if (ic) ic.textContent = on ? '✓' : '▷';
+    }
+    const todayEl = bibleCardEl.querySelector('[data-bc-today]');
+    if (todayEl) todayEl.textContent = info.todayText;
+    const totalEl = bibleCardEl.querySelector('[data-bc-total]');
+    if (totalEl) totalEl.textContent = info.totalText;
+    const fillEl = bibleCardEl.querySelector('[data-bc-fill]');
+    if (fillEl) fillEl.style.width = info.totalPct + '%';
+    const trackEl = bibleCardEl.querySelector('.bc-track');
+    if (trackEl) trackEl.setAttribute('aria-valuenow', String(info.totalPctNow));
+    renderBibleActions();
+    renderBiblePlayer();
+  }
+
+  function renderBibleActions() {
+    const el = document.getElementById('bcActions');
+    if (!el) return;
+    const st = bibleCurrentState();
+    if (st.showCompletion) return;
+    const data = bibleDayData(st.dayNum);
+    const info = bibleProgressInfo(data);
+    const playing = BIBLE_PWA && !!biblePlayer;
+    el.classList.toggle('is-playing', playing);
+    let left = '';
+    if (BIBLE_PWA) {
+      if (!playing) {
+        left = '<button type="button" class="bc-btn bc-btn-play" data-bc-action="play-range" aria-label="' + bibleEsc(data.label) + ' 드라마바이블 듣기"><span class="bc-play-ic" aria-hidden="true">▶</span><span>듣기 · 드라마</span></button>';
+      }
+    } else {
+      left = '<a class="bc-btn bc-btn-play" href="' + data.url + '" target="_blank" rel="noopener noreferrer" aria-label="' + bibleEsc(data.label) + ' 드라마바이블 듣기"><span class="bc-play-ic" aria-hidden="true">▶</span><span>듣기 · 드라마</span></a>';
+    }
+    const right = '<button type="button" class="bc-btn bc-btn-readall' + (info.allRead ? ' is-read' : '') + '" data-bc-action="toggle-all" aria-pressed="' + (info.allRead ? 'true' : 'false') + '">' + (info.allRead ? '읽음 ✓' : '전체 읽음') + '</button>';
+    el.innerHTML = left + right;
+  }
+
+  // ---- 공유용 웹앱(PWA) 전용: 애플뮤직 스타일 슬림 오디오 플레이어 ----
+  let bibleYtPlayer = null;
+  let bibleYtReady = false;
+  let bibleYtTimer = null;
+  let bibleYtState = -1;
+  let bibleYtRateIdx = 0;
+  const BIBLE_RATES = [1, 1.25, 1.5, 2];
+  let bibleYtApiState = 0; // 0 없음 · 1 로딩 · 2 준비
+  let bibleYtApiQueue = [];
+
+  function bibleYtPreload() {
+    if (!BIBLE_PWA || bibleYtApiState === 2) return;
+    if (window.YT && window.YT.Player) { bibleYtApiState = 2; return; }
+    if (bibleYtApiState === 1) return;
+    bibleYtApiState = 1;
+    const prev = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = function() {
+      bibleYtApiState = 2;
+      if (typeof prev === 'function') { try { prev(); } catch (e) {} }
+      const q = bibleYtApiQueue.slice();
+      bibleYtApiQueue = [];
+      q.forEach(function(fn) { try { fn(); } catch (e) {} });
+    };
+    if (!document.getElementById('bcYtApiScript')) {
+      const s = document.createElement('script');
+      s.id = 'bcYtApiScript';
+      s.src = 'https://www.youtube.com/iframe_api';
+      s.async = true;
+      document.head.appendChild(s);
+    }
+  }
+
+  function bibleYtWithApi(fn) {
+    if (bibleYtApiState === 2 && window.YT && window.YT.Player) { fn(); return; }
+    bibleYtApiQueue.push(fn);
+    bibleYtPreload();
+  }
+
+  function bibleYtDestroyPlayer() {
+    if (bibleYtTimer) { clearInterval(bibleYtTimer); bibleYtTimer = null; }
+    if (bibleYtPlayer) {
+      try { if (bibleYtPlayer.destroy) bibleYtPlayer.destroy(); } catch (e) {}
+      bibleYtPlayer = null;
+    }
+    bibleYtReady = false;
+    bibleYtState = -1;
+  }
+
+  function bibleYtDestroy() {
+    bibleYtDestroyPlayer();
+    bibleYtRateIdx = 0;
+  }
+
+  function bibleFmtTime(sec) {
+    sec = Math.max(0, Math.floor(sec || 0));
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  function updateBiblePlayerTime() {
+    const slot = document.getElementById('bcPlayerSlot');
+    if (!slot || !biblePlayer) return;
+    let t = 0, d = 0;
+    try {
+      if (bibleYtPlayer && bibleYtReady) {
+        t = bibleYtPlayer.getCurrentTime ? (bibleYtPlayer.getCurrentTime() || 0) : 0;
+        d = bibleYtPlayer.getDuration ? (bibleYtPlayer.getDuration() || 0) : 0;
+        if (bibleYtPlayer.getPlayerState) {
+          const ps = bibleYtPlayer.getPlayerState();
+          if (typeof ps === 'number' && ps !== bibleYtState) bibleYtApplyState(ps);
+        }
+      }
+    } catch (e) { t = 0; d = 0; }
+    if (bibleYtReady) bibleYtUpdateVideoInfo();
+    biblePlayer.t = t;
+    biblePlayer.d = d;
+    const tEl = slot.querySelector('[data-bc-ptime]');
+    if (tEl) tEl.textContent = bibleFmtTime(t);
+    const dEl = slot.querySelector('[data-bc-pdur]');
+    if (dEl) dEl.textContent = d > 0 ? bibleFmtTime(d) : '--:--';
+    const pct = d > 0 ? Math.min(100, Math.max(0, t / d * 100)) : 0;
+    const fill = slot.querySelector('[data-bc-pfill]');
+    if (fill) fill.style.width = pct.toFixed(1) + '%';
+    const prog = slot.querySelector('.bc-player-prog');
+    if (prog) prog.setAttribute('aria-valuenow', String(Math.round(pct)));
+    const box = slot.querySelector('.bc-player');
+    if (box) {
+      box.setAttribute('data-bc-yt-time', String(Math.round(t * 10) / 10));
+      box.setAttribute('data-bc-yt-dur', String(Math.round(d * 10) / 10));
+    }
+  }
+
+  function bibleYtApplyState(state) {
+    bibleYtState = state;
+    const playing = state === 1 || state === 3;
+    const slot = document.getElementById('bcPlayerSlot');
+    if (!slot) return;
+    const box0 = slot.querySelector('.bc-player');
+    if (box0) box0.setAttribute('data-bc-yt-state', String(state));
+    const toggle = slot.querySelector('[data-bc-ptoggle]');
+    const btn = slot.querySelector('.bc-player-toggle');
+    if (toggle) toggle.textContent = playing ? '❚❚' : '▶';
+    if (btn) btn.setAttribute('aria-label', playing ? '일시정지' : '재생');
+  }
+
+  function bibleYtUpdateVideoInfo() {
+    if (!biblePlayer || !bibleYtReady || !bibleYtPlayer || !bibleYtPlayer.getVideoData) return;
+    try {
+      const vd = bibleYtPlayer.getVideoData();
+      if (vd && vd.title) {
+        const nt = '드라마바이블 · ' + vd.title + ' 재생 중';
+        if (biblePlayer.nowTitle !== nt) {
+          biblePlayer.nowTitle = nt;
+          const tEl = document.querySelector('#bcPlayerSlot [data-bc-ptitle]');
+          if (tEl) tEl.textContent = nt;
+        }
+      }
+      if (vd && vd.video_id) {
+        let w = 'https://www.youtube.com/watch?v=' + vd.video_id;
+        if (biblePlayer.source && biblePlayer.source.playlist && !biblePlayer.source.videoId) {
+          w += '&list=' + biblePlayer.source.playlist;
+        }
+        if (biblePlayer.watchUrl !== w) {
+          biblePlayer.watchUrl = w;
+          const yt = document.querySelector('#bcPlayerSlot [data-bc-pyt]');
+          if (yt) yt.setAttribute('href', w);
+        }
+      }
+    } catch (e) {}
+  }
+
+  function bibleYtOnState(state) {
+    bibleYtApplyState(state);
+    bibleYtUpdateVideoInfo();
+    if (state === 1 || state === 2) updateBiblePlayerTime();
+  }
+
+  function bibleYtOnError(code) {
+    bibleYtState = -1;
+    if (biblePlayer) {
+      biblePlayer.nowTitle = '바로 재생이 안 돼요 · 유튜브에서 열어 주세요';
+      const tEl = document.querySelector('#bcPlayerSlot [data-bc-ptitle]');
+      if (tEl) tEl.textContent = biblePlayer.nowTitle;
+    }
+    const slot = document.getElementById('bcPlayerSlot');
+    if (slot) {
+      const box = slot.querySelector('.bc-player');
+      if (box) box.setAttribute('data-bc-yt-state', 'error');
+      const toggle = slot.querySelector('[data-bc-ptoggle]');
+      if (toggle) toggle.textContent = '▶';
+    }
+  }
+
+  function bibleYtStart(cfg, same) {
+    if (!BIBLE_PWA) return;
+    bibleYtPreload();
+    bibleYtWithApi(function() {
+      if (!biblePlayer || biblePlayer.key !== cfg.key) return;
+      if (same && bibleYtPlayer && bibleYtReady) {
+        try { bibleYtPlayer.seekTo(0, true); bibleYtPlayer.playVideo(); } catch (e) {}
+        return;
+      }
+      bibleYtDestroyPlayer();
+      bibleYtRateIdx = 0;
+      const slot = document.getElementById('bcPlayerSlot');
+      if (!slot) return;
+      const rateBtn = slot.querySelector('.bc-player-rate');
+      if (rateBtn) { rateBtn.textContent = '1×'; rateBtn.setAttribute('aria-label', '재생 속도 1배속'); }
+      const wrap = slot.querySelector('.bc-yt-wrap');
+      if (!wrap) return;
+      wrap.innerHTML = '<div id="bcYtHost"></div>';
+      const pv = { autoplay: 1, controls: 0, disablekb: 1, modestbranding: 1, rel: 0, playsinline: 1, fs: 0, iv_load_policy: 3 };
+      const opts = {
+        width: '200',
+        height: '113',
+        playerVars: pv,
+        events: {
+          onReady: function(e) {
+            bibleYtReady = true;
+            const boxR = document.querySelector('#bcPlayerSlot .bc-player');
+            if (boxR) boxR.setAttribute('data-bc-yt-ready', '1');
+            try { e.target.playVideo(); } catch (err) {}
+            updateBiblePlayerTime();
+          },
+          onStateChange: function(e) { bibleYtOnState(e.data); },
+          onError: function(e) { bibleYtOnError(e.data); }
+        }
+      };
+      if (cfg.source && cfg.source.videoId) {
+        opts.videoId = cfg.source.videoId;
+      } else if (cfg.source && cfg.source.playlist) {
+        pv.listType = 'playlist';
+        pv.list = cfg.source.playlist;
+        pv.index = cfg.source.index;
+      } else {
+        bibleYtOnError('no-source');
+        return;
+      }
+      try { bibleYtPlayer = new YT.Player('bcYtHost', opts); } catch (err) { bibleYtOnError('init'); }
+      if (bibleYtTimer) clearInterval(bibleYtTimer);
+      bibleYtTimer = setInterval(updateBiblePlayerTime, 500);
+    });
+  }
+
+  function renderBiblePlayer() {
+    const slot = document.getElementById('bcPlayerSlot');
+    if (!slot) return;
+    if (!BIBLE_PWA || !biblePlayer) {
+      if (slot.firstChild) slot.innerHTML = '';
+      slot.hidden = true;
+      return;
+    }
+    slot.hidden = false;
+    let box = slot.querySelector('.bc-player');
+    if (!box) {
+      slot.innerHTML =
+        '<div class="bc-player">' +
+          '<div class="bc-player-head">' +
+            '<span class="bc-player-title" data-bc-ptitle></span>' +
+            '<button type="button" class="bc-player-close" data-bc-action="player-close" aria-label="미니 플레이어 닫기">×</button>' +
+          '</div>' +
+          '<div class="bc-player-prog" role="progressbar" aria-label="재생 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="bc-player-fill" data-bc-pfill></span></div>' +
+          '<div class="bc-player-time"><span data-bc-ptime>00:00</span><span data-bc-pdur>--:--</span></div>' +
+          '<div class="bc-player-controls">' +
+            '<a class="bc-player-yt" data-bc-pyt target="_blank" rel="noopener noreferrer">유튜브 ↗</a>' +
+            '<span class="bc-player-mid">' +
+              '<button type="button" class="bc-player-skip" data-bc-action="p-back" aria-label="10초 뒤로">↺ 10</button>' +
+              '<button type="button" class="bc-player-toggle" data-bc-action="p-toggle" aria-label="재생"><span data-bc-ptoggle>▶</span></button>' +
+              '<button type="button" class="bc-player-skip" data-bc-action="p-fwd" aria-label="10초 앞으로">10 ↻</button>' +
+            '</span>' +
+            '<button type="button" class="bc-player-rate" data-bc-action="p-rate" aria-label="재생 속도 1배속">1×</button>' +
+          '</div>' +
+          '<div class="bc-yt-wrap" aria-hidden="true"><div id="bcYtHost"></div></div>' +
+        '</div>';
+      box = slot.querySelector('.bc-player');
+    }
+    const p = biblePlayer;
+    const titleEl = slot.querySelector('[data-bc-ptitle]');
+    if (titleEl) titleEl.textContent = p.nowTitle || ('드라마바이블 · ' + p.label + ' 재생 중');
+    const ytLink = slot.querySelector('[data-bc-pyt]');
+    if (ytLink) {
+      ytLink.setAttribute('href', p.watchUrl || p.url);
+      ytLink.setAttribute('aria-label', p.label + ' 유튜브 앱에서 열기');
+    }
+  }
+
+  function openBiblePlayer(kind, idx) {
+    if (!BIBLE_PWA) return;
+    const st = bibleCurrentState();
+    if (st.showCompletion) return;
+    const data = bibleDayData(st.dayNum);
+    let cfg;
+    if (kind === 'ch' && typeof idx === 'number' && data.chips[idx]) {
+      const c = data.chips[idx];
+      cfg = {
+        key: 'ch|' + c.book + '|' + c.ch,
+        kind: 'ch',
+        label: c.book + ' ' + c.ch + '장',
+        nowTitle: '드라마바이블 · ' + c.book + ' ' + c.ch + '장 재생 중',
+        query: c.query,
+        url: c.url,
+        source: bibleChapterSource(c.book, c.ch)
+      };
+    } else {
+      const c = data.chips[0];
+      cfg = {
+        key: 'range|' + data.dayNum,
+        kind: 'range',
+        label: data.label,
+        nowTitle: '드라마바이블 · ' + data.label + ' 재생 중',
+        query: data.query,
+        url: data.url,
+        source: bibleChapterSource(c.book, c.ch)
+      };
+    }
+    const same = !!(biblePlayer && biblePlayer.key === cfg.key);
+    biblePlayer = cfg;
+    renderBiblePlayer();
+    renderBibleActions();
+    bibleYtStart(cfg, same);
+  }
+
+  function closeBiblePlayer() {
+    bibleYtDestroy();
+    biblePlayer = null;
+    renderBiblePlayer();
+    renderBibleActions();
+  }
+
+  function bibleYtToggle() {
+    if (!bibleYtPlayer || !bibleYtReady) return;
+    try {
+      if (bibleYtState === 1 || bibleYtState === 3) bibleYtPlayer.pauseVideo();
+      else bibleYtPlayer.playVideo();
+    } catch (e) {}
+  }
+
+  function bibleYtSeek(delta) {
+    if (!bibleYtPlayer || !bibleYtReady) return;
+    try {
+      const t = bibleYtPlayer.getCurrentTime() || 0;
+      const d = bibleYtPlayer.getDuration() || 0;
+      let nt = t + delta;
+      if (nt < 0) nt = 0;
+      if (d > 0 && nt > d - 1) nt = Math.max(0, d - 1);
+      bibleYtPlayer.seekTo(nt, true);
+      updateBiblePlayerTime();
+    } catch (e) {}
+  }
+
+  function bibleYtCycleRate() {
+    bibleYtRateIdx = (bibleYtRateIdx + 1) % BIBLE_RATES.length;
+    const rate = BIBLE_RATES[bibleYtRateIdx];
+    const slot = document.getElementById('bcPlayerSlot');
+    const btn = slot ? slot.querySelector('.bc-player-rate') : null;
+    if (btn) {
+      btn.textContent = rate + '×';
+      btn.setAttribute('aria-label', '재생 속도 ' + rate + '배속');
+    }
+    if (bibleYtPlayer && bibleYtReady) {
+      try { bibleYtPlayer.setPlaybackRate(rate); } catch (e) {}
+    }
+  }
+
+  // 오늘 5장을 다 읽으면 오늘 요일 '말씀' 체크를 함께 켜고(다시 풀리면 끈다) 주간 표를 다시 그린다
+  function syncBibleWordCheck(readKey, wasFull, nowFull) {
+    if (wasFull === nowFull) return;
+    if (readKey !== todayKey) return; // 오늘 읽기일 때만 주간 표와 연동
+    const wordKey = storageKey(currentWeekKey, TODAY_DAY_KEY + '_word');
+    if (nowFull) localStorage.setItem(wordKey, '1');
+    else localStorage.removeItem(wordKey);
+    if (fmtKey(activeMonday) === currentWeekKey) render(); // 표·횟수·벌금도 함께 갱신 (카드는 제자리 갱신)
+  }
+
+  function toggleBibleChapter(idx) {
+    const st = bibleCurrentState();
+    if (st.showCompletion) return;
+    const data = bibleDayData(st.dayNum);
+    const info = bibleProgressInfo(data);
+    if (typeof idx !== 'number' || idx < 0 || idx >= info.dayCount) return;
+    const before = bibleValidRead(info.readKey, info.dayCount);
+    const wasFull = before.length >= info.dayCount;
+    const pos = idx + 1;
+    const next = before.slice();
+    const at = next.indexOf(pos);
+    if (at === -1) next.push(pos);
+    else next.splice(at, 1);
+    setBibleDayRead(info.readKey, next);
+    const nowFull = next.length >= info.dayCount;
+    syncBibleWordCheck(info.readKey, wasFull, nowFull);
+    updateBibleReadUI();
+  }
+
+  function toggleBibleAll() {
+    const st = bibleCurrentState();
+    if (st.showCompletion) return;
+    const data = bibleDayData(st.dayNum);
+    const info = bibleProgressInfo(data);
+    const before = bibleValidRead(info.readKey, info.dayCount);
+    const wasFull = before.length >= info.dayCount;
+    const next = [];
+    if (!wasFull) {
+      for (let i = 1; i <= info.dayCount; i++) next.push(i);
+    }
+    setBibleDayRead(info.readKey, next);
+    const nowFull = next.length >= info.dayCount;
+    syncBibleWordCheck(info.readKey, wasFull, nowFull);
+    updateBibleReadUI();
+  }
+
+  // QA·문제 확인용 읽기 전용 상태 (공유용 웹앱에만)
+  if (BIBLE_PWA) {
+    window.__bibleDebug = function() {
+      let vd = null;
+      try { if (bibleYtPlayer && bibleYtPlayer.getVideoData) vd = bibleYtPlayer.getVideoData(); } catch (e) {}
+      let t = null, d = null, st = null;
+      try {
+        if (bibleYtPlayer && bibleYtReady) {
+          t = bibleYtPlayer.getCurrentTime();
+          d = bibleYtPlayer.getDuration();
+          st = bibleYtPlayer.getPlayerState();
+        }
+      } catch (e) {}
+      return {
+        apiState: bibleYtApiState, ready: bibleYtReady, state: bibleYtState, playerState: st,
+        t: t, d: d, videoId: vd && vd.video_id ? vd.video_id : null, title: vd && vd.title ? vd.title : null,
+        playlist: vd && vd.list ? vd.list : null, rate: bibleYtPlayer && bibleYtPlayer.getPlaybackRate ? (function() { try { return bibleYtPlayer.getPlaybackRate(); } catch (e) { return null; } })() : null,
+        player: !!biblePlayer, key: biblePlayer ? biblePlayer.key : null, label: biblePlayer ? biblePlayer.label : null
+      };
+    };
+  }
+
+  if (bibleCardEl) {
+    bibleCardEl.addEventListener('click', function(e) {
+      const target = e.target && e.target.closest ? e.target.closest('[data-bc-action]') : null;
+      if (!target || !bibleCardEl.contains(target)) return;
+      const action = target.getAttribute('data-bc-action');
+      if (action === 'collapse') { bibleCollapsed = true; renderBibleCard(); }
+      else if (action === 'expand') { bibleCollapsed = false; renderBibleCard(); }
+      else if (action === 'toggle-ch') { toggleBibleChapter(parseInt(target.getAttribute('data-bc-idx'), 10)); }
+      else if (action === 'toggle-all') { toggleBibleAll(); }
+      else if (action === 'play-range') {
+        if (bibleCollapsed) { bibleCollapsed = false; renderBibleCard(); }
+        openBiblePlayer('range');
+      }
+      else if (action === 'play-ch') {
+        if (bibleCollapsed) { bibleCollapsed = false; renderBibleCard(); }
+        openBiblePlayer('ch', parseInt(target.getAttribute('data-bc-idx'), 10));
+      }
+      else if (action === 'player-close') { closeBiblePlayer(); }
+      else if (action === 'p-toggle') { bibleYtToggle(); }
+      else if (action === 'p-back') { bibleYtSeek(-10); }
+      else if (action === 'p-fwd') { bibleYtSeek(10); }
+      else if (action === 'p-rate') { bibleYtCycleRate(); }
+      else if (action === 'day1') { bibleViewDay1 = true; renderBibleCard(); }
+      else if (action === 'done') { bibleViewDay1 = false; renderBibleCard(); }
+    });
+  }
 
   render();
 })();
