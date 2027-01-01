@@ -4,7 +4,7 @@
    - 웹 글씨체(Google Fonts · Pretendard CDN)는 한 번 받은 것을 캐시에 남긴다.
    index.html 이나 아이콘을 바꿔 배포하면 CACHE_VERSION 숫자를 올린다. */
 const CACHE_PREFIX = 'devotion-pwa-';
-const CACHE_VERSION = CACHE_PREFIX + 'v39';
+const CACHE_VERSION = CACHE_PREFIX + 'v40';
 const SHELL = [
   './',
   './index.html',
@@ -20,11 +20,20 @@ const SHELL = [
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'cdn.jsdelivr.net'];
 
 self.addEventListener('install', (event) => {
+  // v40 — 새 버전은 곧바로 켜지 않고 기다린다. 앱의 '눌러서 업데이트 ↻' 를 누르면
+  //        아래 message(SKIP_WAITING) 가 왔을 때만 self.skipWaiting() 으로 바로 켠다.
   event.waitUntil(
     caches.open(CACHE_VERSION)
       .then((cache) => cache.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' }))))
-      .then(() => self.skipWaiting())
   );
+});
+
+// v40 — 앱이 보내는 한 줄 메시지 { type: 'SKIP_WAITING' } → 기다리던 새 일꾼을 켠다
+self.addEventListener('message', (event) => {
+  const data = event.data;
+  if (data && data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
 });
 
 self.addEventListener('activate', (event) => {

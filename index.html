@@ -3087,6 +3087,9 @@ h1,
   --bc-player-track: #E2E8F0;
   --bc-player-title: #374151;
   --bc-neutral-btn: #F3F4F6;
+  --bc-eta-bg: #EEF9F1;       /* v40 — 완독 예상일 알약 */
+  --bc-eta-bd: #C6E9D2;
+  --bc-eta-ink: #166534;
   position: relative;
   background: var(--bc-bg);
   border: 2px solid var(--border);
@@ -3389,6 +3392,27 @@ h1,
   border-radius: 999px;
   background: var(--bc-fill);
   transition: width 0.25s ease;
+}
+
+/* ==========================================================================
+   v40 (B) — 완독 예상일 알약: 성경읽기 진행 막대 바로 아래 연초록 알약
+   ========================================================================== */
+.bc-eta {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  margin-top: 10px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: var(--bc-eta-bg);
+  border: 1px solid var(--bc-eta-bd);
+  color: var(--bc-eta-ink);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 /* --- 공유용 웹앱(PWA) 전용: 애플뮤직 스타일 슬림 오디오 플레이어 --- */
@@ -3727,6 +3751,9 @@ h1,
     --bc-player-track: #343A42;
     --bc-player-title: #D4D4D8;
     --bc-neutral-btn: #262A30;
+    --bc-eta-bg: #183022;     /* v40 — 완독 예상일 알약 */
+    --bc-eta-bd: #2F6B4A;
+    --bc-eta-ink: #86EFAC;
   }
 }
 
@@ -4694,6 +4721,124 @@ h1,
 @media (prefers-color-scheme: dark) {
   .bc-prov-listen.has-resume { background: #223B50; border-color: #4E93C4; color: #A8D8F5; }
   .bc-player-resume { color: var(--bc-sky-ink); }
+}
+
+/* ==========================================================================
+   v40 (A) — 새 버전 1탭 업데이트 띠 (공유용 PWA · 화면 맨 위 가운데 연노랑 알약)
+   ========================================================================== */
+.sw-update-banner {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 110;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  padding: 5px 7px 5px 12px;
+  border-radius: 999px;
+  background: #FEFCE8;
+  border: 1.5px solid #FACC15;
+  box-shadow: 0 6px 18px rgba(113, 63, 18, 0.16);
+  color: #854D0E;
+  font-family: 'Pretendard Variable', 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: auto;
+  animation: swu-in 0.22s ease-out;
+}
+.sw-update-banner[hidden] { display: none; }
+.swu-dot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #F59E0B;
+}
+.swu-msg {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.swu-go {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 30px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 999px;
+  background: #FACC15;
+  color: #422006;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.swu-go:active { background: #EAB308; }
+.swu-go:disabled { opacity: 0.7; }
+.swu-ico {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-block;
+}
+.swu-x {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 0 0 auto;
+  width: 26px;
+  height: 30px;
+  margin: 0 -2px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #A16207;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.swu-x:active { background: rgba(250, 204, 21, 0.25); }
+@keyframes swu-in {
+  from { opacity: 0; transform: translate(-50%, -6px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sw-update-banner { animation: none; }
+}
+@media (max-width: 374px) {
+  .sw-update-banner { gap: 5px; padding: 4px 5px 4px 10px; font-size: 11px; }
+  .swu-go { height: 28px; padding: 0 9px; font-size: 11px; }
+  .swu-x { width: 24px; height: 28px; font-size: 16px; }
+}
+@media (prefers-color-scheme: dark) {
+  .sw-update-banner {
+    background: #3B3112;
+    border-color: #CA8A04;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
+    color: #FEF9C3;
+  }
+  .swu-dot { background: #FBBF24; }
+  .swu-x { color: #FDE68A; }
 }
 
 </style>
@@ -8066,8 +8211,58 @@ h1,
       totalText: '전체 ' + bibleComma(totalRead) + ' / ' + bibleComma(BIBLE_TOTAL) + '장 (' + biblePctText(totalPct) + ')',
       totalPct: Math.round(totalPct * 100) / 100,
       totalPctNow: Math.round(totalPct * 10) / 10,
+      etaText: bibleEtaInfo(totalRead).text, // v40 — 완독 예상일
       allRead: dayCount > 0 && todayRead >= dayCount
     };
+  }
+
+  // ==========================================================================
+  // v40 (B) — 완독 예상일: 진행 막대 아래 연초록 알약
+  //   · 1,189장 다 읽음 → '성경 1독 완독! 🎉'
+  //   · 2일 이상 다른 날에 읽었거나 · 2027-01-01 부터 2일 이상 지났고 읽은 장이 있으면
+  //       하루 평균 = 읽은 장 ÷ 지난 날 수(2027-01-01 포함 · 최소 1)
+  //       남은 날   = 올림((1,189 - 읽은 장) ÷ 하루 평균) → 완독일 = 오늘 + 남은 날
+  //       '지금 속도면 8/26(목) 완독 예정' (2027년이 아니면 '2028. 1/5(수) 완독 예정')
+  //       10년(3,650일)을 넘으면 계획 문구로
+  //   · 그 밖(첫날 · 0장 등) → '매일 5장 기준 8/26(목) 완독 예정'
+  //       (계획일 2027-08-26 이 이미 지났으면 오늘부터 하루 5장 기준 날짜로)
+  //   · 새 저장 키 없음 — devotion_bible_read 만 읽는다.
+  // ==========================================================================
+  function bibleEtaInfo(totalReadIn) {
+    const totalRead = (typeof totalReadIn === 'number') ? totalReadIn : bibleTotalReadCount();
+    if (totalRead >= BIBLE_TOTAL) return { kind: 'done', text: '성경 1독 완독! 🎉' };
+    const map = bibleReadMap();
+    let distinctDays = 0;
+    Object.keys(map).forEach(function(k) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(k);
+      if (!m) return;
+      const dn = bibleDayNumber(new Date(+m[1], +m[2] - 1, +m[3]));
+      if (dn < 1 || dn > BIBLE_DAY_TOTAL) return;
+      if (bibleValidRead(k, bibleDayData(dn).chips.length).length > 0) distinctDays++;
+    });
+    const startMs = Date.UTC(BIBLE_START.getFullYear(), BIBLE_START.getMonth(), BIBLE_START.getDate());
+    const t = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    const endMs = Math.max(startMs, Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()));
+    const daysElapsed = Math.max(1, Math.round((endMs - startMs) / 86400000) + 1);
+    const remainChapters = BIBLE_TOTAL - totalRead;
+    if (totalRead > 0 && (distinctDays >= 2 || daysElapsed >= 2)) {
+      const avgPerDay = totalRead / daysElapsed;
+      const remainDays = Math.ceil(remainChapters / avgPerDay);
+      if (remainDays <= 3650) {
+        const done = new Date(t.getFullYear(), t.getMonth(), t.getDate() + remainDays);
+        const dateTxt = (done.getFullYear() !== 2027 ? done.getFullYear() + '. ' : '') +
+          (done.getMonth() + 1) + '/' + done.getDate() + '(' + KOR_WEEKDAYS[done.getDay()] + ')';
+        return { kind: 'pace', text: '지금 속도면 ' + dateTxt + ' 완독 예정' };
+      }
+    }
+    // 계획 속도 — 매일 5장이면 238일째인 2027-08-26(목)
+    const planMs = startMs + (BIBLE_DAY_TOTAL - 1) * 86400000;
+    if (endMs <= planMs) return { kind: 'plan', text: '매일 5장 기준 8/26(목) 완독 예정' };
+    const planDays = Math.ceil(remainChapters / BIBLE_CHUNK);
+    const pdone = new Date(t.getFullYear(), t.getMonth(), t.getDate() + planDays);
+    const pdate = (pdone.getFullYear() !== 2027 ? pdone.getFullYear() + '. ' : '') +
+      (pdone.getMonth() + 1) + '/' + pdone.getDate() + '(' + KOR_WEEKDAYS[pdone.getDay()] + ')';
+    return { kind: 'plan2', text: '매일 5장 기준 ' + pdate + ' 완독 예정' };
   }
 
   function bibleChevron(up) {
@@ -8113,6 +8308,7 @@ h1,
           '<div class="bc-progress">' +
             '<div class="bc-pmeta"><span class="bc-pct">오늘 완독</span><span class="bc-psep" aria-hidden="true">·</span><span class="bc-count">전체 1,189 / 1,189장 (100%)</span></div>' +
             '<div class="bc-track" role="progressbar" aria-label="성경 1독 전체 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span class="bc-fill" data-bc-fill style="width:100%"></span></div>' +
+            '<span class="bc-eta" data-bc-eta>' + bibleEsc(bibleEtaInfo().text) + '</span>' +
           '</div>' +
           '<div class="bc-hair bc-hair-actions"></div>' +
           '<div class="bc-actions"><button type="button" class="bc-btn bc-btn-play bc-btn-wide" data-bc-action="day1">1일차 다시 보기</button></div>' +
@@ -8174,6 +8370,7 @@ h1,
         '<div class="bc-progress">' +
           '<div class="bc-pmeta"><span class="bc-pct" data-bc-today>' + info.todayText + '</span><span class="bc-psep" aria-hidden="true">·</span><span class="bc-count" data-bc-total>' + info.totalText + '</span></div>' +
           '<div class="bc-track" role="progressbar" aria-label="성경 1독 전체 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + info.totalPctNow + '"><span class="bc-fill" data-bc-fill style="width:' + info.totalPct + '%"></span></div>' +
+          '<span class="bc-eta" data-bc-eta>' + bibleEsc(info.etaText) + '</span>' +
         '</div>' +
         '<div class="bc-hair bc-hair-actions"></div>' +
         '<div class="bc-actions" id="bcActions"></div>' +
@@ -8229,6 +8426,8 @@ h1,
     if (fillEl) fillEl.style.width = info.totalPct + '%';
     const trackEl = bibleCardEl.querySelector('.bc-track');
     if (trackEl) trackEl.setAttribute('aria-valuenow', String(info.totalPctNow));
+    const etaEl = bibleCardEl.querySelector('[data-bc-eta]'); // v40 — 완독 예상일
+    if (etaEl) etaEl.textContent = info.etaText;
     // v34 — 책 위치 미니 표시(구약 · 창세기 2/50장)도 제자리에서 갱신
     const tagEl = bibleCardEl.querySelector('[data-bc-tag]');
     if (tagEl) tagEl.textContent = bibleDayTag(data);
@@ -9849,14 +10048,143 @@ h1,
 })();
 </script>
 <script>
+/* v40 (A) — 새 버전 1탭 업데이트 띠
+   · 새 서비스워커가 기다리면(reg.waiting · updatefound → installed, 이미 컨트롤러가 있을 때)
+     화면 맨 위 가운데 연노랑 알약을 띄운다.
+   · '눌러서 업데이트 ↻' → 기다리는 일꾼에게 { type: 'SKIP_WAITING' } → controllerchange → 새로고침
+     (응답이 없어도 1.6초 뒤 안전하게 새로고침 · localStorage 는 건드리지 않는다)
+   · × 는 이번 화면에서만 숨긴다 (다음 새로고침이면 다시 보임)
+   · 로드 때와 화면으로 돌아올 때 reg.update() 를 조용히 (10분에 한 번) */
 (function() {
   if (!('serviceWorker' in navigator)) return;
   var host = location.hostname;
   var secure = location.protocol === 'https:' || host === 'localhost' || host === '127.0.0.1';
   if (!secure) return;
-  window.addEventListener('load', function() {
-    navigator.serviceWorker.register('./sw.js').catch(function() {});
-  });
+
+  var reg = null;
+  var banner = null;
+  var dismissed = false;   // 이번 화면에서만 숨김
+  var reloading = false;
+  var lastCheck = -1;
+  var CHECK_GAP_MS = 10 * 60 * 1000;
+  var FALLBACK_RELOAD_MS = 1600;
+
+  function nowMs() {
+    try { if (window.performance && performance.now) return performance.now(); } catch (e) {}
+    return Date.now();
+  }
+
+  function hasController() { return !!navigator.serviceWorker.controller; }
+
+  function ensureBanner() {
+    if (banner) return banner;
+    var el = document.createElement('div');
+    el.id = 'swUpdateBanner';
+    el.className = 'sw-update-banner';
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-live', 'polite');
+    el.hidden = true;
+    el.innerHTML =
+      '<span class="swu-dot" aria-hidden="true"></span>' +
+      '<span class="swu-msg">새 기능이 업데이트됐어요!</span>' +
+      '<button type="button" class="swu-go" data-swu="go">눌러서 업데이트 <span class="swu-ico" aria-hidden="true">↻</span></button>' +
+      '<button type="button" class="swu-x" data-swu="close" aria-label="업데이트 알림 닫기">×</button>';
+    document.body.appendChild(el);
+    el.querySelector('[data-swu="go"]').addEventListener('click', onUpdateClick);
+    el.querySelector('[data-swu="close"]').addEventListener('click', function() { hideUpdateBanner(true); });
+    banner = el;
+    return el;
+  }
+
+  function showUpdateBanner() {
+    if (dismissed) return;
+    if (!document.body) {
+      document.addEventListener('DOMContentLoaded', function() { showUpdateBanner(); }, { once: true });
+      return;
+    }
+    ensureBanner().hidden = false;
+  }
+
+  function hideUpdateBanner(markDismissed) {
+    if (markDismissed) dismissed = true;
+    if (banner) banner.hidden = true;
+  }
+
+  function onUpdateClick() {
+    if (reloading) return;
+    reloading = true;
+    var btn = banner ? banner.querySelector('[data-swu="go"]') : null;
+    if (btn) btn.disabled = true;
+    var done = false;
+    function finish() {
+      if (done) return;
+      done = true;
+      try { window.location.reload(); } catch (e) {}
+    }
+    // 새 일꾼이 화면을 넘겨받으면(controllerchange) 곧바로 새로고침
+    try { navigator.serviceWorker.addEventListener('controllerchange', finish); } catch (e) {}
+    try {
+      var worker = (reg && reg.waiting) || (reg && reg.installing) || null;
+      if (worker) worker.postMessage({ type: 'SKIP_WAITING' });
+      else if (reg && reg.active) reg.active.postMessage({ type: 'SKIP_WAITING' });
+      else if (navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({ type: 'SKIP_WAITING' });
+    } catch (e) {}
+    // 이미 최신이거나 응답이 없어도 화면이 멈추지 않도록 안전하게 새로고침
+    setTimeout(finish, FALLBACK_RELOAD_MS);
+  }
+
+  function watchWorker(w) {
+    if (!w || w.__swuWatch) return;
+    w.__swuWatch = true;
+    w.addEventListener('statechange', function() {
+      if (w.state === 'installed' && hasController()) showUpdateBanner();
+    });
+  }
+
+  function watchRegistration(r) {
+    reg = r;
+    if (r.waiting) showUpdateBanner();       // 화면을 연 순간 이미 새 버전이 기다리는 중
+    if (r.installing) watchWorker(r.installing);
+    r.addEventListener('updatefound', function() {
+      if (r.installing) watchWorker(r.installing);
+    });
+  }
+
+  function gentleUpdate(force) {
+    if (!reg || !reg.update) return;
+    var now = nowMs();
+    if (!force && lastCheck >= 0 && now - lastCheck < CHECK_GAP_MS) return;
+    lastCheck = now;
+    try {
+      var p = reg.update();
+      if (p && p.catch) p.catch(function() {});
+    } catch (e) {}
+  }
+
+  function boot() {
+    navigator.serviceWorker.register('./sw.js').then(function(r) {
+      watchRegistration(r);
+      gentleUpdate(true);
+    }).catch(function() {});
+    document.addEventListener('visibilitychange', function() {
+      if (document.visibilityState !== 'visible') return;
+      if (reg && reg.waiting) { showUpdateBanner(); return; }
+      gentleUpdate(false);
+    });
+  }
+
+  if (document.readyState === 'complete') boot();
+  else window.addEventListener('load', boot);
+
+  // QA · 확인용 작은 훅 (화면만 다룬다)
+  window.__devotionUpdateBanner = {
+    show: function() { dismissed = false; showUpdateBanner(); },
+    hide: function() { hideUpdateBanner(false); },
+    dismiss: function() { hideUpdateBanner(true); },
+    isShown: function() { return !!(banner && !banner.hidden); },
+    hasWaiting: function() { return !!(reg && reg.waiting); },
+    check: function() { gentleUpdate(true); }
+  };
 })();
 </script>
 </body>
