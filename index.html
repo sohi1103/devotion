@@ -5148,15 +5148,10 @@ h1,
     const fineProverbs = goalStepFine(c.proverbs, GOAL_PROVERBS_FINE);
     const fridayReason = normReason(localStorage.getItem(attendReasonKey(weekKey, 'friday')));
     const fridayExcused = fridayState === 'X' && isExcuseReason(fridayReason);
-    // v31 — 금요새기 미선택('') 벌금은 이번 주 금·토·일 또는 지난 주에만. 월~목(이번 주)과 다음 주는 아직 0원.
-    //        'O' 는 언제나 0원 · 'X' 는 언제든(월~목 포함) 면제 사유가 없으면 역할별 벌금
-    //        (임원·구역장·부구역장 30,000원 / 제자반 5,000원).
-    const fridayMissingCharged = weekKey < currentWeekKey
-      || (weekKey === currentWeekKey && (today.getDay() === 5 || today.getDay() === 6 || today.getDay() === 0));
-    const fineFriday = fridayState === 'O' ? 0
-      : (fridayState === 'X'
-        ? (fridayExcused ? 0 : goalRoleInfo(role).fine)
-        : (fridayMissingCharged ? goalRoleInfo(role).fine : 0));
+    // v32 — 금요새기 벌금은 사용자가 직접 'X'(불참)를 눌렀고 면제 사유가 없을 때만 (수요예배 · 제자반과 같음).
+    //        미선택('' · 'N')과 'O'(또는 fri_dawn=1 연동)는 언제나 0원.
+    //        임원·구역장·부구역장 30,000원 / 제자반 5,000원.
+    const fineFriday = (fridayState === 'X' && !fridayExcused) ? goalRoleInfo(role).fine : 0;
     const fineDawnOther = goalStepFine(c.dawnOther, GOAL_DAWN_OTHER_FINE);
     const fineDawn = fineFriday + fineDawnOther;
     const memoryDone = isChecked(storageKey(weekKey, 'extra_memory'));
@@ -5226,8 +5221,7 @@ h1,
         left: dProverbs ? '' : (3 - c.proverbs) + '회 남음', sub: '' },
       { id: 'dawn', name: '새벽기도', count: c.dawnOther, target: 3, wd: dawnWeekDone, wt: dayTotal, done: dDawn, fine: fineDawn,
         left: dDawn ? '' : (c.dawnOther < 2 ? (2 - c.dawnOther) + '회 남음'
-          : (fridayState === 'X' ? '금새기 불참'
-            : (fridayState === '' && fridayMissingCharged ? '금새기 미체크' : '금새기 확인'))),
+          : (fridayState === 'X' ? '금새기 불참' : '금새기 확인')),
         sub: fridayState === 'O'
           ? '<span class="goal-sub-o">금새기 O</span> · 참석'
           : (fridayState === 'X'
@@ -5235,11 +5229,7 @@ h1,
               ? '<span class="goal-sub-x">금새기 X</span> · 불참 <span class="goal-sub-o">' + excuseNote(fridayReason) + '</span>'
               : '<span class="goal-sub-x">금새기 X</span> · 불참 '
                 + goalRoleInfo(role).label + ' ' + goalWon(fineFriday))
-            : (fridayState === '' && fridayMissingCharged
-              // v31 — 미체크 벌금은 금·토·일(이번 주) · 지난 주에만 보여 준다 (월~목 이번 주 · 다음 주는 숨김)
-              ? '<span class="goal-sub-x">금새기 미체크</span> · '
-                + goalRoleInfo(role).label + ' ' + goalWon(fineFriday)
-              : '금새기 O/X 아직 확인 안 함')) }
+            : '금새기 O/X 아직 확인 안 함') }
     ];
 
     const breakdown = [];
@@ -5247,7 +5237,7 @@ h1,
     if (fineQt) breakdown.push({ label: '큐티', note: c.qt + '회 / 목표 4회', amount: fineQt });
     if (fineThanks) breakdown.push({ label: '감사 제목', note: '현재 ' + thanksTotal + '개 / 목표 8개 (오전 ' + c.thanksAm + ' · 오후 ' + c.thanksPm + ')', amount: fineThanks });
     if (fineProverbs) breakdown.push({ label: '잠언 1장 읽기', note: c.proverbs + '회 / 목표 3회', amount: fineProverbs });
-    if (fineFriday) breakdown.push({ label: fridayState === 'X' ? '새벽기도 · 금요새기 불참' : '새벽기도 · 금요새기 미체크', note: goalRoleInfo(role).label, amount: fineFriday });
+    if (fineFriday) breakdown.push({ label: '새벽기도 · 금요새기 불참', note: goalRoleInfo(role).label, amount: fineFriday });
     if (fineDawnOther) breakdown.push({ label: '새벽기도 · 다른 요일', note: c.dawnOther + '회 / 목표 2회', amount: fineDawnOther });
     if (fineMemory) breakdown.push({ label: '말씀 암송', note: '아직 체크 안 함 · 종합의 말씀암송', amount: fineMemory });
     if (fineWed) breakdown.push({ label: '수요예배 근무 외 결석', note: (wedAuto && !wedToggle) ? "불참 사유에 '일'·'목사님 허락'·'근무' 없음" : '', amount: fineWed });
@@ -5417,14 +5407,9 @@ h1,
     // v24 — 칩 순서: 수요예배 O/X → 금요새기 O/X → 제자반 O/X
     addExtra('wed', '수요예배 X', '수요예배 · 불참', f.wed || 0);
     addAttendOk('wed', '수요예배', g.wedAttend);
-    // v29 — '금요새기 X' 칩은 X 일 때만. O/X 미체크('')는 분홍 '금요새기 미체크' 칩
-    //        (누르면 말풍선 '금요새기 · 미체크 (임원)' + '30,000원' / 제자반 5,000원)
-    if (g.fridayState === 'X') addExtra('friday', '금요새기 X', '금요새기 불참', f.friday || 0);
-    if (g.fridayState === '' && (f.friday || 0) > 0) {
-      list.push({ key: 'friday', label: '금요새기 미체크',
-        desc: '금요새기 · 미체크 (' + goalRoleInfo(g.role).label + ')',
-        amount: f.friday || 0, done: false });
-    }
+    // v32 — '금요새기 X' 칩은 직접 X(불참)를 눌러 벌금이 있을 때만 (수요예배 · 제자반과 같음)
+    //        미선택('')은 칩 없음
+    addExtra('friday', '금요새기 X', '금요새기 불참', f.friday || 0);
     addAttendOk('friday', '금요새기', g.fridayState);
     addExtra('youth2_am', '2청 오전', '2청자리 오전', f.youth2Am || 0);
     addExtra('youth2_pm', '2청 오후', '2청자리 오후', f.youth2Pm || 0);
