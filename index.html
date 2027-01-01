@@ -3250,6 +3250,9 @@ h1,
 }
 .bc-title.is-multi .bc-title-text::after { display: none; }
 
+/* v41 — 장 범위('1–4장')는 줄 끝에서 '1–' / '4장' 으로 찢어지지 않게 한 덩어리로 */
+.bc-title .bc-rng { white-space: nowrap; }
+
 .bc-next {
   margin-left: auto;
   padding-bottom: 2px;
@@ -3257,9 +3260,18 @@ h1,
   font-weight: 500;
   letter-spacing: -0.01em;
   color: var(--bc-muted);
-  white-space: nowrap;
+  white-space: normal;   /* v41 — 아주 긴 날만 묶음 경계에서 두 줄 */
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
   word-break: keep-all;
 }
+
+/* v41 — '내일 · …' 이 아주 길면(223일차 '데살로니가전서 5장 · 데살로니가후서 1–3장 · 디모데전서 1장')
+   '책 이름 장 ·' 묶음(.bc-unit) 경계에서만 두 줄로 접는다 (오른쪽 정렬) */
+.bc-headline .bc-next { text-align: right; }
+.bc-next .bc-next-lead,
+.bc-next .bc-unit { white-space: nowrap; }
 .bc-next-done {
   display: block;
   margin: 8px 0 0;
@@ -4190,10 +4202,13 @@ h1,
   font-weight: 700;
   letter-spacing: -0.02em;
   color: var(--bwt-title);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;   /* v41 — 배지가 길면 묶음 경계에서 두 줄 (…로 자르지 않음) */
+  word-break: keep-all;
 }
+
+/* v41 — 부분 읽음 배지('1/5 · 살전 5장부터')가 길어도 지문을 …로 자르지 않고
+   '책 이름 장 ·' 묶음(.bwt-unit) 경계에서만 두 줄로 접는다 (행 최소 높이 44px 그대로) */
+.bwt-passage .bwt-unit { white-space: nowrap; }
 .bwt-badge {
   flex: 0 0 auto;
   display: inline-flex;
@@ -8115,6 +8130,23 @@ h1,
     return (Math.round(pct * 10) / 10).toFixed(1) + '%';
   }
 
+  // v41 — 제목 HTML: data.label 과 글자는 100% 같고, '책 이름 + 장 범위' 를 묶어
+  //   장 범위('1–4장')만 .bc-rng 로 한 덩어리 묶는다 (줄바꿈은 ' · ' 와 책/장 사이 공백에서만)
+  function bibleTitleHtml(data) {
+    return data.groups.map(function(g) {
+      var rng = (g.start === g.end) ? (g.start + '장') : (g.start + '–' + g.end + '장');
+      return '<span class="bc-grp">' + bibleEsc(g.name) + ' <span class="bc-rng">' + bibleEsc(rng) + '</span></span>';
+    }).join(' · ');
+  }
+
+  // v41 — '내일 · …' 용: 책 이름 장 을 한 덩어리(.bc-unit)로 묶는다 (글자는 label 그대로)
+  function bibleUnitsHtml(groups) {
+    return groups.map(function(g, i) {
+      var t = g.name + ' ' + ((g.start === g.end) ? (g.start + '장') : (g.start + '–' + g.end + '장'));
+      return '<span class="bc-unit">' + bibleEsc(t) + (i < groups.length - 1 ? ' ·' : '') + '</span>';
+    }).join(' ');
+  }
+
   function bibleEsc(s) {
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
@@ -8337,7 +8369,7 @@ h1,
       return '<div class="bc-chip' + (on ? ' is-read' : '') + (isNext ? ' is-next' : '') + '" data-bc-chip="' + i + '">' + listen + check + '</div>';
     }).join('');
     const nextHtml = data.dayNum < BIBLE_DAY_TOTAL
-      ? '<div class="bc-next">내일 · ' + bibleEsc(bibleDayData(data.dayNum + 1).label) + '</div>'
+      ? '<div class="bc-next"><span class="bc-next-lead">내일 · </span>' + bibleUnitsHtml(bibleDayData(data.dayNum + 1).groups) + '</div>'
       : '<div class="bc-next">내일 · 1독 완주! 참 잘했어요</div>';
     const prevDisabled = data.dayNum <= 1;
     const canNext = data.dayNum < BIBLE_DAY_TOTAL || st.completed;
@@ -8362,7 +8394,7 @@ h1,
         '<div class="bc-hair"></div>' +
         '<div class="bc-tag-row"><span class="bc-tag" data-bc-tag>' + bibleEsc(bibleDayTag(data)) + '</span>' + bibleBulletinPill() + '</div>' +
         '<div class="bc-headline">' +
-          '<h2 class="bc-title' + (data.groups.length > 1 ? ' is-multi' : '') + '"><span class="bc-title-text">' + bibleEsc(data.label) + '</span></h2>' +
+          '<h2 class="bc-title' + (data.groups.length > 1 ? ' is-multi' : '') + '"><span class="bc-title-text">' + bibleTitleHtml(data) + '</span></h2>' +
           nextHtml +
         '</div>' +
         '<div class="bc-chips" role="group" aria-label="장별 듣기 · 읽음 체크">' + chipsHtml + '</div>' +
@@ -9365,6 +9397,16 @@ h1,
     }).join(' · ');
   }
 
+  // v41 — 주간 표 지문 HTML: bibleRowPassage(data) 와 글자는 100% 같고,
+  //   책이 바뀌는 날은 '짧은책 장 ·' 묶음(.bwt-unit)으로 묶어 그 경계에서만 줄이 바뀌게 한다
+  function bibleRowPassageHtml(data) {
+    if (data.groups.length === 1) return bibleEsc(data.label);
+    return data.groups.map(function(g, i) {
+      var t = (g.start === g.end) ? (g.short + ' ' + g.start + '장') : (g.short + ' ' + g.start + '–' + g.end + '장');
+      return '<span class="bwt-unit">' + bibleEsc(t) + (i < data.groups.length - 1 ? ' ·' : '') + '</span>';
+    }).join(' ');
+  }
+
   // v37 — 성경읽기 표는 하나만: 표가 보는 주(bibleTableMonday, 월요일)를 머리의 ‹ › 로 넘기고,
   //   오늘이 아닌 주를 보고 있으면 '이번 주로' 알약으로 이번 주에 돌아온다.
   //   · 상단 주간 화살표(‹ ›)를 누르면 activeMonday 를 따라 표도 함께 움직인다 (syncBibleTableWeek)
@@ -9495,7 +9537,7 @@ h1,
       const checkLabel = bibleWeekdayLabel(it.date) + ' ' + bibleRowPassage(data) + (isDone ? ' 읽음 해제' : ' 전체 읽음');
       return '<div class="' + rowCls + '" data-bwt-action="pick-day" data-bwt-day="' + it.dayNum + '" data-bwt-date="' + readKey + '" role="button" tabindex="0" aria-pressed="' + (isSelected ? 'true' : 'false') + '">' +
         '<span class="bwt-day">' + bibleWeekdayLabel(it.date) + '</span>' +
-        '<span class="bwt-passage">' + bibleEsc(bibleRowPassage(data)) + '</span>' +
+        '<span class="bwt-passage">' + bibleRowPassageHtml(data) + '</span>' +
         '<span class="bwt-badge ' + badgeCls + '" data-bwt-badge>' + bibleEsc(badgeText) + '</span>' +
         '<button type="button" class="bwt-check' + (isDone ? ' is-checked' : '') + '" data-bwt-action="toggle-day" data-bwt-day="' + it.dayNum + '" aria-pressed="' + (isDone ? 'true' : 'false') + '" aria-label="' + bibleEsc(checkLabel) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg></button>' +
       '</div>';
