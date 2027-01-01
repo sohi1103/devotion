@@ -4512,6 +4512,159 @@ h1,
   .bc-prov-listen { background: #1F2A33; border-color: #4E93C4; color: #8CC8EF; }
 }
 
+/* ==========================================================================
+   v38 — 새 기능 안내 투어 (한 번만 · 노란 말풍선 코치마크)
+   ========================================================================== */
+.tour-root {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+.tour-ring {
+  position: fixed;
+  box-sizing: border-box;
+  border: 3px solid #FACC15;
+  border-radius: 14px;
+  box-shadow: 0 0 0 5px rgba(250, 204, 21, 0.30), 0 0 0 9999px rgba(15, 23, 42, 0.42);
+  pointer-events: none;
+}
+.tour-bubble {
+  --tour-bg: #FEF9C3;
+  --tour-bd: #EAB308;
+  --tour-ink: #422006;
+  --tour-desc: #713F12;
+  --tour-skip: #A16207;
+  position: fixed;
+  box-sizing: border-box;
+  width: min(300px, calc(100vw - 24px));
+  padding: 10px 12px 9px;
+  border: 2px solid var(--tour-bd);
+  border-radius: 14px;
+  background: var(--tour-bg);
+  color: var(--tour-ink);
+  font-family: var(--item-font);
+  text-align: left;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.24);
+  pointer-events: auto;
+  animation: tourFadeV38 0.16s ease-out;
+}
+@keyframes tourFadeV38 {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.tour-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tour-badge {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: #FACC15;
+  color: #422006;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.tour-title {
+  font-size: 14.5px;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--tour-ink);
+  word-break: keep-all;
+}
+.tour-desc {
+  margin-top: 5px;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  color: var(--tour-desc);
+  word-break: keep-all;
+}
+.tour-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+}
+.tour-skip {
+  position: relative;
+  border: 0;
+  background: transparent;
+  min-height: 36px;
+  padding: 8px 6px;
+  margin-left: -6px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  color: var(--tour-skip);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.tour-skip::after { content: ''; position: absolute; inset: -4px -6px; }
+.tour-next {
+  position: relative;
+  border: 2px solid #EAB308;
+  border-radius: 999px;
+  background: #FACC15;
+  color: #422006;
+  min-height: 36px;
+  padding: 8px 15px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 2px 0 rgba(161, 98, 7, 0.25);
+  -webkit-tap-highlight-color: transparent;
+}
+.tour-next::after { content: ''; position: absolute; inset: -4px; }
+.tour-next:active, .tour-skip:active { transform: scale(0.97); }
+.tour-tail {
+  position: absolute;
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  background: var(--tour-bg);
+  border-left: 2px solid var(--tour-bd);
+  border-top: 2px solid var(--tour-bd);
+  pointer-events: none;
+}
+.tour-bubble.is-below .tour-tail { top: -9px; bottom: auto; transform: rotate(45deg); }
+.tour-bubble.is-above .tour-tail { bottom: -9px; top: auto; transform: rotate(225deg); }
+@media (prefers-color-scheme: dark) {
+  .tour-ring {
+    box-shadow: 0 0 0 5px rgba(250, 204, 21, 0.30), 0 0 0 9999px rgba(2, 6, 23, 0.62);
+  }
+  .tour-bubble {
+    --tour-bg: #3B3112;
+    --tour-bd: #CA8A04;
+    --tour-ink: #FEFCE8;
+    --tour-desc: #FEF9C3;
+    --tour-skip: #FDE68A;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.5);
+  }
+  .tour-next { border-color: #EAB308; }
+}
+
 </style>
 </head>
 <body>
@@ -9128,6 +9281,260 @@ h1,
     renderBibleActions();
     bibleYtStart(biblePlayer);
   }
+
+
+  // ==========================================================================
+  // v38 — 새 기능 안내 투어 (한 번만 · 노란 말풍선 코치마크)
+  //   · 새 저장 키: devotion_tour_v38_done = "1" ('건너뛰기' · '완료!' 를 눌렀을 때만)
+  //   · 이미 성경읽기(#bible)로 열었으면 ①(성경읽기 탭)을 건너뛰고 ②부터 (1/5..5/5)
+  // ==========================================================================
+  const TOUR_KEY_V38 = 'devotion_tour_v38_done';
+  const TOUR_STEPS_V38 = [
+    { id: 'tab', target: '#bibleToggle', title: '새로 생긴 성경읽기예요!', desc: '매일 5장씩 자동으로 바뀌어요. 들어가서 같이 볼까요?' },
+    { id: 'bulletin', target: '#bibleCard [data-bc-bulletin]', title: '이번 주 교회 주보', desc: '누르면 이번 주 주보를 바로 볼 수 있어요.' },
+    { id: 'allread', target: '#bibleCard [data-bc-action="toggle-all"]', title: '5장 한 번에 체크!', desc: '다 읽고 누르면 한 번에 끝나고, 한 번 더 누르면 지워져요.' },
+    { id: 'proverbs', target: '#bibleCard [data-bc-prov]', title: '오늘의 잠언', desc: "날짜에 맞춰 매일 바뀌어요. 체크하면 주간 표 '잠언'도 같이 체크돼요." },
+    { id: 'wknav', target: '#bibleWeekCard .bwt-wknav', title: '지난주 · 다음주 보기', desc: "화살표로 다른 주도 보고, '이번 주로'로 바로 돌아와요." },
+    { id: 'circle', target: '#bibleWeekCard .bwt-row .bwt-check', title: '여기서도 바로 체크!', desc: "동그라미만 눌러도 5장이 다 체크돼요. 오늘 것만 '말씀'에 반영돼요." }
+  ];
+
+  let tourActive = false;
+  let tourSteps = [];
+  let tourIdx = 0;
+  let tourTotal = 0;
+  let tourEls = null;
+  let tourTarget = null;
+  let tourBootTries = 0;
+  let tourResizeRaf = 0;
+  let tourScrollRaf = 0;
+
+  function tourIsDone() {
+    try { return localStorage.getItem(TOUR_KEY_V38) === '1'; } catch (e) { return false; }
+  }
+  function tourDoneMark() {
+    try { localStorage.setItem(TOUR_KEY_V38, '1'); } catch (e) {}
+  }
+  function tourFindEl(step) {
+    if (!step || !step.target) return null;
+    try { return document.querySelector(step.target); } catch (e) { return null; }
+  }
+  function tourModalOpen() {
+    const bd = document.getElementById('preSaveBackdrop');
+    if (bd && !bd.hidden && bd.classList.contains('show')) return true;
+    return false;
+  }
+
+  function tourBuildDom() {
+    if (tourEls) return tourEls;
+    const root = document.createElement('div');
+    root.className = 'tour-root';
+    root.id = 'tourRoot';
+    root.setAttribute('role', 'dialog');
+    root.setAttribute('aria-modal', 'false');
+    root.setAttribute('aria-label', '새 기능 안내');
+    root.innerHTML =
+      '<div class="tour-ring" id="tourRing" aria-hidden="true"></div>' +
+      '<div class="tour-bubble is-below" id="tourBubble">' +
+        '<div class="tour-tail" id="tourTail" aria-hidden="true"></div>' +
+        '<div class="tour-head"><span class="tour-badge" id="tourBadge">1/6</span><span class="tour-title" id="tourTitle"></span></div>' +
+        '<div class="tour-desc" id="tourDesc"></div>' +
+        '<div class="tour-foot"><button type="button" class="tour-skip" id="tourSkip">건너뛰기</button><button type="button" class="tour-next" id="tourNext">다음 ›</button></div>' +
+      '</div>';
+    document.body.appendChild(root);
+    tourEls = {
+      root: root,
+      ring: document.getElementById('tourRing'),
+      bubble: document.getElementById('tourBubble'),
+      tail: document.getElementById('tourTail'),
+      badge: document.getElementById('tourBadge'),
+      title: document.getElementById('tourTitle'),
+      desc: document.getElementById('tourDesc'),
+      skip: document.getElementById('tourSkip'),
+      next: document.getElementById('tourNext')
+    };
+    tourEls.skip.addEventListener('click', function(e) {
+      e.preventDefault(); e.stopPropagation(); tourFinish();
+    });
+    tourEls.next.addEventListener('click', function(e) {
+      e.preventDefault(); e.stopPropagation(); tourNext();
+    });
+    // 말풍선 안쪽 터치는 밖으로 새지 않는다 · 배경 탭으로는 닫히지 않는다
+    tourEls.bubble.addEventListener('click', function(e) { e.stopPropagation(); });
+    return tourEls;
+  }
+
+  // 대상을 화면 가운데로 (바로) 옮긴다
+  function tourScrollTo(el) {
+    const r = el.getBoundingClientRect();
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    const want = window.pageYOffset + r.top + r.height / 2 - vh / 2;
+    const maxY = Math.max(0, (document.documentElement.scrollHeight || document.body.scrollHeight || 0) - vh);
+    const y = Math.max(0, Math.min(want, maxY));
+    try { window.scrollTo({ top: y, left: 0, behavior: 'instant' }); }
+    catch (e) { try { window.scrollTo(0, y); } catch (e2) {} }
+  }
+
+  // 링은 대상 둘레에 · 말풍선은 남는 자리(아래/위)에 · 꼬리는 대상 가로 가운데로
+  function tourPosition() {
+    if (!tourActive || !tourEls || !tourTarget || !tourTarget.isConnected) return;
+    const vw = window.innerWidth || document.documentElement.clientWidth;
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    const r = tourTarget.getBoundingClientRect();
+    const pad = 4;
+    const ring = tourEls.ring;
+    let rad = 12;
+    try {
+      const csr = window.getComputedStyle(tourTarget);
+      const base = parseFloat(csr.borderTopLeftRadius) || 0;
+      rad = (base >= r.height / 2 - 1) ? (r.height / 2 + pad) : Math.min(30, base + pad);
+    } catch (e) {}
+    ring.style.left = Math.round(r.left - pad) + 'px';
+    ring.style.top = Math.round(r.top - pad) + 'px';
+    ring.style.width = Math.round(r.width + pad * 2) + 'px';
+    ring.style.height = Math.round(r.height + pad * 2) + 'px';
+    ring.style.borderRadius = Math.round(rad) + 'px';
+
+    const bubble = tourEls.bubble;
+    const bw = bubble.offsetWidth;
+    const bh = bubble.offsetHeight;
+    const gap = 10;
+    const margin = 8;
+    const spaceBelow = vh - (r.bottom + pad);
+    const spaceAbove = r.top - pad;
+    let place = 'below';
+    if (spaceBelow >= bh + gap + margin) place = 'below';
+    else if (spaceAbove >= bh + gap + margin) place = 'above';
+    else place = (spaceBelow >= spaceAbove) ? 'below' : 'above';
+    let top = (place === 'below') ? (r.bottom + pad + gap) : (r.top - pad - gap - bh);
+    if (top + bh > vh - margin) top = vh - margin - bh;
+    if (top < margin) top = margin;
+    let left = r.left + r.width / 2 - bw / 2;
+    const maxLeft = Math.max(12, vw - bw - 12);
+    if (left < 12) left = 12;
+    if (left > maxLeft) left = maxLeft;
+    bubble.classList.toggle('is-below', place === 'below');
+    bubble.classList.toggle('is-above', place === 'above');
+    bubble.style.left = Math.round(left) + 'px';
+    bubble.style.top = Math.round(top) + 'px';
+    // 꼬리 — 대상 가로 가운데를 향하되 말풍선 둥근 모서리 안쪽으로
+    const cx = r.left + r.width / 2 - left;
+    const tailCx = Math.max(20, Math.min(cx, bw - 20));
+    // 꼬리는 테두리 안쪽(padding box) 기준이라 2px 테두리만큼 빼서 중심을 맞춘다
+    tourEls.tail.style.left = Math.round(tailCx - 8) + 'px';
+  }
+
+  function tourShow(idx) {
+    if (!tourActive) return;
+    while (idx < tourSteps.length && !tourFindEl(tourSteps[idx])) idx++;
+    if (idx >= tourSteps.length) { tourTeardown(); return; }
+    tourIdx = idx;
+    const step = tourSteps[idx];
+    tourTarget = tourFindEl(step);
+    const els = tourBuildDom();
+    els.badge.textContent = (idx + 1) + '/' + tourTotal;
+    els.title.textContent = step.title;
+    els.desc.textContent = step.desc;
+    els.next.textContent = (step.id !== 'tab' && idx === tourSteps.length - 1) ? '완료!' : '다음 ›';
+    els.skip.hidden = false;
+    els.bubble.style.visibility = 'hidden';
+    tourScrollTo(tourTarget);
+    tourPosition();
+    els.bubble.style.visibility = '';
+  }
+
+  function tourNext() {
+    if (!tourActive) return;
+    const cur = tourSteps[tourIdx];
+    // ① '성경읽기' 탭 단계에서 다음 → 성경읽기 탭으로 옮긴 뒤 ②부터
+    if (cur && cur.id === 'tab') {
+      setBibleView(true);
+      const rest = TOUR_STEPS_V38.slice(1).filter(function(s) { return !!tourFindEl(s); });
+      tourSteps = [TOUR_STEPS_V38[0]].concat(rest);
+      tourTotal = tourSteps.length;
+      requestAnimationFrame(function() {
+        requestAnimationFrame(function() { tourShow(1); });
+      });
+      return;
+    }
+    if (tourIdx >= tourSteps.length - 1) { tourFinish(); return; }
+    tourShow(tourIdx + 1);
+  }
+
+  function tourOnResize() {
+    if (!tourActive) return;
+    if (tourResizeRaf) return;
+    tourResizeRaf = requestAnimationFrame(function() {
+      tourResizeRaf = 0;
+      if (!tourActive) return;
+      tourPosition();
+    });
+  }
+
+  function tourOnScroll() {
+    if (!tourActive) return;
+    if (tourScrollRaf) return;
+    tourScrollRaf = requestAnimationFrame(function() {
+      tourScrollRaf = 0;
+      if (!tourActive) return;
+      tourPosition();
+    });
+  }
+
+  function tourTeardown() {
+    tourActive = false;
+    if (tourResizeRaf) { try { cancelAnimationFrame(tourResizeRaf); } catch (e) {} tourResizeRaf = 0; }
+    if (tourScrollRaf) { try { cancelAnimationFrame(tourScrollRaf); } catch (e) {} tourScrollRaf = 0; }
+    window.removeEventListener('resize', tourOnResize);
+    window.removeEventListener('orientationchange', tourOnResize);
+    window.removeEventListener('scroll', tourOnScroll);
+    if (tourEls && tourEls.root && tourEls.root.parentNode) tourEls.root.parentNode.removeChild(tourEls.root);
+    tourEls = null;
+    tourTarget = null;
+    tourSteps = [];
+    tourIdx = 0;
+    tourTotal = 0;
+  }
+
+  // '건너뛰기' · '완료!' — 이때만 완료 표시를 남긴다
+  function tourFinish() {
+    tourDoneMark();
+    tourTeardown();
+  }
+
+  function tourStart() {
+    if (tourActive || tourEls || tourIsDone()) return;
+    const startOnBible = !!(wrapEl && wrapEl.classList.contains('show-bible'));
+    if (startOnBible) {
+      const rest = TOUR_STEPS_V38.slice(1).filter(function(s) { return !!tourFindEl(s); });
+      if (!rest.length) return;
+      tourSteps = rest;
+      tourTotal = rest.length;
+    } else {
+      tourSteps = [TOUR_STEPS_V38[0]];
+      tourTotal = TOUR_STEPS_V38.length; // ① + 성경읽기 5단계 = 6
+    }
+    tourActive = true;
+    tourBuildDom();
+    window.addEventListener('resize', tourOnResize);
+    window.addEventListener('orientationchange', tourOnResize);
+    window.addEventListener('scroll', tourOnScroll, { passive: true });
+    try {
+      if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+        document.fonts.ready.then(function() { if (tourActive) tourPosition(); });
+      }
+    } catch (e) {}
+    tourShow(0);
+  }
+
+  function tourBoot() {
+    if (tourActive || tourIsDone()) return;
+    if (tourModalOpen()) {
+      if (tourBootTries < 3) { tourBootTries++; setTimeout(tourBoot, 1200); }
+      return;
+    }
+    tourStart();
+  }
+  setTimeout(tourBoot, 350);
 
   syncTabState();
   updateBibleTabState();
