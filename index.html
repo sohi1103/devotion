@@ -4665,6 +4665,37 @@ h1,
   .tour-next { border-color: #EAB308; }
 }
 
+/* ==========================================================================
+   v39 — 이어 듣기: 잠언 띠 '▶ 1:24 이어 듣기' · 플레이어 '1:24에서 이어서 재생'
+   ========================================================================== */
+.bc-prov-listen.has-resume {
+  padding: 0 9px 0 8px;
+  border-color: #59A5D8;
+  background: #EAF5FE;
+  color: #1F6AA5;
+  font-variant-numeric: tabular-nums;
+}
+.bc-player-resume {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0 4px;
+  text-align: center;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  color: #1F6AA5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-variant-numeric: tabular-nums;
+}
+.bc-player-resume[hidden] { display: none; }
+@media (prefers-color-scheme: dark) {
+  .bc-prov-listen.has-resume { background: #223B50; border-color: #4E93C4; color: #A8D8F5; }
+  .bc-player-resume { color: var(--bc-sky-ink); }
+}
+
 </style>
 </head>
 <body>
@@ -8065,7 +8096,7 @@ h1,
     }
     // 구조가 바뀌면(날짜 이동 · 완독 화면) 재생 중이던 오디오는 정리한다
     bibleCardEl.setAttribute('data-bc-skey', skey);
-    if (biblePlayer || bibleYtPlayer) { bibleYtDestroy(); biblePlayer = null; }
+    if (biblePlayer || bibleYtPlayer) { biblePosFlush(); bibleHideResumeHint(); bibleYtDestroy(); biblePlayer = null; }
 
     // --- 완독 화면 (238일 뒤) ---
     if (st.showCompletion) {
@@ -8167,7 +8198,7 @@ h1,
   function updateBibleReadUI() {
     if (!bibleCardEl) return;
     const st = bibleCurrentState();
-    if (st.showCompletion) { updateBibleTabState(); return; }
+    if (st.showCompletion) { updateBibleTabState(); updateProverbsResumeUI(); return; }
     const data = bibleDayData(st.dayNum);
     const info = bibleProgressInfo(data, st.isToday ? '오늘' : '이 날');
     const readArr = bibleValidRead(info.readKey, info.dayCount);
@@ -8201,6 +8232,7 @@ h1,
     // v34 — 책 위치 미니 표시(구약 · 창세기 2/50장)도 제자리에서 갱신
     const tagEl = bibleCardEl.querySelector('[data-bc-tag]');
     if (tagEl) tagEl.textContent = bibleDayTag(data);
+    updateProverbsResumeUI(); // v39 — 잠언 띠 '1:24 이어 듣기'
     renderBibleActions();
     renderBiblePlayer();
     updateBibleTabState();
@@ -8240,6 +8272,13 @@ h1,
   let bibleYtState = -1;
   let bibleYtRateIdx = 0;
   const BIBLE_RATES = [1, 1.25, 1.5, 2];
+  // v39 — 이어 듣기 위치 저장 (새 저장 키 devotion_audio_pos_v1 하나만)
+  //   {"proverbs:2027-01-01:1":{"t":84,"d":223,"u":1735730000},"bible:2027-01-01:1":{"t":120,"d":310,"u":1735730000}}
+  //   t = 멈춘 자리(초) · d = 영상 길이(초) · u = 마지막 저장 시각(unix 초)
+  const BIBLE_POS_KEY = 'devotion_audio_pos_v1';
+  const BIBLE_POS_MIN = 3;         // 3초 미만은 저장하지 않는다
+  const BIBLE_POS_NEAR_END = 5;    // 끝나기 5초 이내면 저장 위치를 지운다
+  const BIBLE_POS_EVERY_MS = 5000; // 재생 중 5초마다 저장
   let bibleYtApiState = 0; // 0 없음 · 1 로딩 · 2 준비
   let bibleYtApiQueue = [];
 
@@ -8295,6 +8334,200 @@ h1,
     return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
   }
 
+  // ==========================================================================
+  // v39 — 이어 듣기: 멈춘 자리를 devotion_audio_pos_v1 에 저장하고 그 지점부터 다시 재생
+  //   · 잠언  proverbs:{YYYY-MM-DD}:{장}            예) proverbs:2027-01-01:1
+  //   · 성경  bible:{YYYY-MM-DD}:{그날 장 번호 1..5}  예) bible:2027-01-01:1 = 창세기 1장
+  //   · 저장: 재생 중 5초마다 · 일시정지 · ↺10 / 10↻ · 닫기 · 장 전환 · 화면 숨김 · pagehide
+  //   · 3초 미만은 저장 안 함 · 끝나기 5초 이내 · ENDED 면 지운다
+  // ==========================================================================
+  let bibleResumeHintTimer = null;
+
+  // m:ss — 1:24 · 0:07 (버튼 글자 · 플레이어 안내용)
+  function bibleFmtClock(sec) {
+    sec = Math.max(0, Math.floor(sec || 0));
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  function biblePosMap() {
+    try {
+      const raw = localStorage.getItem(BIBLE_POS_KEY);
+      if (!raw) return {};
+      const obj = JSON.parse(raw);
+      return (obj && typeof obj === 'object' && !Array.isArray(obj)) ? obj : {};
+    } catch (e) { return {}; }
+  }
+
+  function biblePosClean(e) {
+    if (!e || typeof e !== 'object') return null;
+    const t = e.t, d = e.d;
+    if (typeof t !== 'number' || !isFinite(t) || t < BIBLE_POS_MIN) return null;
+    if (typeof d === 'number' && d > 0 && t >= d - BIBLE_POS_NEAR_END) return null;
+    return { t: Math.floor(t), d: (typeof d === 'number' && d > 0 ? Math.floor(d) : 0), u: (typeof e.u === 'number' ? e.u : 0) };
+  }
+
+  function biblePosGet(key) {
+    const m = biblePosMap();
+    return biblePosClean(m[key]);
+  }
+
+  function biblePosWrite(map) {
+    try {
+      if (Object.keys(map).length) localStorage.setItem(BIBLE_POS_KEY, JSON.stringify(map));
+      else localStorage.removeItem(BIBLE_POS_KEY);
+    } catch (e) {}
+  }
+
+  function biblePosClear(key) {
+    if (!key) return;
+    const map = biblePosMap();
+    if (Object.prototype.hasOwnProperty.call(map, key)) {
+      delete map[key];
+      biblePosWrite(map);
+    }
+  }
+
+  function biblePosStore(key, t, d) {
+    if (!key) return;
+    const tv = Math.floor(t || 0);
+    const dv = (typeof d === 'number' && d > 0) ? Math.round(d) : 0;
+    if (tv < BIBLE_POS_MIN) return; // 3초 미만은 저장하지 않는다
+    if (dv > 0 && tv >= dv - BIBLE_POS_NEAR_END) { biblePosClear(key); return; }
+    const map = biblePosMap();
+    map[key] = { t: tv, d: dv, u: Math.floor(Date.now() / 1000) };
+    biblePosWrite(map);
+  }
+
+  // 잠언 띠의 듣기 버튼 글자 — 저장한 자리가 있으면 '▶ 1:24 이어 듣기'
+  function updateProverbsResumeUI() {
+    if (!bibleCardEl || !BIBLE_PWA) return;
+    const box = bibleCardEl.querySelector('[data-bc-prov]');
+    if (!box) return;
+    const key = box.getAttribute('data-bc-prov-date');
+    const ch = parseInt(box.getAttribute('data-bc-prov-ch'), 10);
+    const btn = box.querySelector('.bc-prov-listen');
+    const go = btn ? btn.querySelector('.bc-prov-go') : null;
+    if (!btn || !go || btn.tagName !== 'BUTTON' || !key || !(ch >= 1)) return;
+    const pos = biblePosGet('proverbs:' + key + ':' + ch);
+    const label = '잠언 ' + ch + '장';
+    const txt = pos ? (bibleFmtClock(pos.t) + ' 이어 듣기') : '듣기';
+    if (go.textContent !== txt) go.textContent = txt;
+    btn.classList.toggle('has-resume', !!pos);
+    btn.setAttribute('data-prov-resume', pos ? String(pos.t) : '');
+    btn.setAttribute('aria-label', pos ? (label + ' ' + bibleFmtClock(pos.t) + ' 이어 듣기') : (label + ' 듣기'));
+  }
+
+  function bibleYtCurrentVid() {
+    try {
+      if (bibleYtPlayer && bibleYtReady && bibleYtPlayer.getVideoData) {
+        const vd = bibleYtPlayer.getVideoData();
+        return (vd && vd.video_id) ? vd.video_id : '';
+      }
+    } catch (e) {}
+    return '';
+  }
+
+  // 장을 바꾸는 순간 예전 영상의 시간이 잠깐 읽힐 수 있어, 지금 영상이 이 항목의 영상일 때만 저장한다
+  function biblePosVidOk() {
+    const cur = bibleYtCurrentVid();
+    if (!cur) return true;
+    if (!biblePlayer || !biblePlayer.vid) return true;
+    return cur === biblePlayer.vid;
+  }
+
+  // 지금 재생 중인 영상의 (지난 자리 초, 길이 초)
+  function biblePosNow() {
+    let t = 0, d = 0;
+    try {
+      if (bibleYtPlayer && bibleYtReady) {
+        t = bibleYtPlayer.getCurrentTime ? (bibleYtPlayer.getCurrentTime() || 0) : 0;
+        d = bibleYtPlayer.getDuration ? (bibleYtPlayer.getDuration() || 0) : 0;
+      }
+    } catch (e) { t = 0; d = 0; }
+    if (!t && biblePlayer && typeof biblePlayer.t === 'number') t = biblePlayer.t;
+    if (!d && biblePlayer && typeof biblePlayer.d === 'number') d = biblePlayer.d;
+    return { t: t, d: d };
+  }
+
+  // 지금 자리를 바로 저장 (일시정지 · ±10초 · 닫기 · 장 전환 · 화면 숨김 · pagehide)
+  function biblePosFlush(ended) {
+    if (!biblePlayer || !biblePlayer.posKey) return;
+    if (!ended && bibleYtState === 0) return; // 이미 끝난 영상은 다시 저장하지 않는다
+    if (ended) { // ENDED — 다 들었으니 다음엔 처음부터
+      biblePosClear(biblePlayer.posKey);
+      updateProverbsResumeUI();
+      return;
+    }
+    if (!biblePosVidOk()) { updateProverbsResumeUI(); return; }
+    const now = biblePosNow();
+    const t = now.t, d = now.d;
+    if (d > 0 && t >= d - BIBLE_POS_NEAR_END) {
+      if (!biblePlayer.posNearCleared) { biblePlayer.posNearCleared = true; biblePosClear(biblePlayer.posKey); }
+    } else if (t >= BIBLE_POS_MIN) {
+      biblePosStore(biblePlayer.posKey, t, d);
+      biblePlayer.posSavedAt = Date.now();
+      biblePlayer.posNearCleared = false;
+    }
+    updateProverbsResumeUI();
+  }
+
+  // 재생 중 0.5초마다 도는 시계에서 5초마다 한 번씩 저장 · 끝에 가까워지면 지운다
+  function biblePosTick(t, d) {
+    if (!biblePlayer || !biblePlayer.posKey) return;
+    if (!(d > 0)) return;
+    if (!(bibleYtState === 1 || bibleYtState === 3)) return;
+    if (!biblePosVidOk()) return;
+    if (t >= d - BIBLE_POS_NEAR_END) {
+      if (!biblePlayer.posNearCleared) {
+        biblePlayer.posNearCleared = true;
+        biblePosClear(biblePlayer.posKey);
+        updateProverbsResumeUI();
+      }
+      return;
+    }
+    if (t >= BIBLE_POS_MIN) {
+      const nowMs = Date.now();
+      if (!biblePlayer.posSavedAt || (nowMs - biblePlayer.posSavedAt) >= BIBLE_POS_EVERY_MS) {
+        biblePosStore(biblePlayer.posKey, t, d);
+        biblePlayer.posSavedAt = nowMs;
+        biblePlayer.posNearCleared = false;
+      }
+    }
+  }
+
+  function bibleShowResumeHint(at) {
+    const el = document.querySelector('#bcPlayerSlot [data-bc-presume]');
+    if (!el) return;
+    el.textContent = bibleFmtClock(at) + '에서 이어서 재생';
+    el.hidden = false;
+    if (bibleResumeHintTimer) clearTimeout(bibleResumeHintTimer);
+    bibleResumeHintTimer = setTimeout(function() {
+      bibleResumeHintTimer = null;
+      const e2 = document.querySelector('#bcPlayerSlot [data-bc-presume]');
+      if (e2) e2.hidden = true;
+    }, 3200);
+  }
+
+  function bibleHideResumeHint() {
+    if (bibleResumeHintTimer) { clearTimeout(bibleResumeHintTimer); bibleResumeHintTimer = null; }
+    const el = document.querySelector('#bcPlayerSlot [data-bc-presume]');
+    if (el) { el.hidden = true; el.textContent = ''; }
+  }
+
+  // 플레이어가 준비되면 저장한 지점으로 이동해서 재생 (pv.start 와 함께 이중으로)
+  function bibleYtApplyResume() {
+    if (!biblePlayer) return;
+    const at = Math.floor(biblePlayer.resumeAt || 0);
+    biblePlayer.resumeAt = 0;
+    if (!(at >= BIBLE_POS_MIN)) return;
+    if (!bibleYtPlayer || !bibleYtReady) return;
+    try { bibleYtPlayer.seekTo(at, true); bibleYtPlayer.playVideo(); } catch (e) {}
+    bibleShowResumeHint(at);
+    updateBiblePlayerTime();
+  }
+
   function updateBiblePlayerTime() {
     const slot = document.getElementById('bcPlayerSlot');
     if (!slot || !biblePlayer) return;
@@ -8312,6 +8545,7 @@ h1,
     if (bibleYtReady) bibleYtUpdateVideoInfo();
     biblePlayer.t = t;
     biblePlayer.d = d;
+    biblePosTick(t, d); // v39 — 재생 중 5초마다 위치 저장 · 끝에 가까우면 지움
     const tEl = slot.querySelector('[data-bc-ptime]');
     if (tEl) tEl.textContent = bibleFmtTime(t);
     const dEl = slot.querySelector('[data-bc-pdur]');
@@ -8360,7 +8594,8 @@ h1,
     bibleYtApplyState(state);
     bibleYtUpdateVideoInfo();
     if (state === 1 || state === 2) updateBiblePlayerTime();
-    if (state === 0) bibleYtAutoNext(); // v34 — 한 장이 끝나면 같은 날 다음 장으로
+    if (state === 2) biblePosFlush(); // v39 — 일시정지하면 바로 위치 저장
+    if (state === 0) { biblePosFlush(true); bibleYtAutoNext(); } // v39 — 끝나면 위치를 지우고 다음 장으로
   }
 
   function bibleYtOnError(code) {
@@ -8392,6 +8627,9 @@ h1,
     if (!wrap) return;
     wrap.innerHTML = '<div id="bcYtHost"></div>';
     const pv = { autoplay: 1, controls: 0, disablekb: 1, modestbranding: 1, rel: 0, playsinline: 1, fs: 0, iv_load_policy: 3 };
+    // v39 — 이어 듣기 지점이 있으면 그곳부터 시작 (pv.start + onReady seekTo 이중으로)
+    const resumeAt0 = (biblePlayer && biblePlayer.resumeAt) ? Math.floor(biblePlayer.resumeAt) : 0;
+    if (resumeAt0 >= BIBLE_POS_MIN) pv.start = resumeAt0;
     const opts = {
       width: '200',
       height: '113',
@@ -8408,7 +8646,9 @@ h1,
             const srcNow = biblePlayer.source;
             if (bibleYtCurrentKey !== wantKey) {
               if (srcNow.playlist && !srcNow.videoId && listNow === srcNow.playlist) {
-                bibleYtLoadSource(srcNow, wantKey);
+                const rAtNow = Math.floor(biblePlayer.resumeAt || 0);
+                bibleYtLoadSource(srcNow, wantKey, rAtNow); // v39 — 이어 듣기 지점
+                if (rAtNow >= BIBLE_POS_MIN) { bibleShowResumeHint(rAtNow); biblePlayer.resumeAt = 0; }
               } else {
                 bibleYtStart(biblePlayer);
                 return;
@@ -8416,6 +8656,7 @@ h1,
             }
           }
           try { e.target.playVideo(); } catch (err) {}
+          bibleYtApplyResume(); // v39 — 저장한 지점으로 바로 이동
           updateBiblePlayerTime();
         },
         onStateChange: function(e) { bibleYtOnState(e.data); },
@@ -8442,10 +8683,12 @@ h1,
 
   // v34 — 같은 책 재생목록 안에서 다음 장으로 (이미 만든 플레이어 재사용 · 사용자 탭 안에서 동기 호출)
   //   loadPlaylist 의 index 는 0부터다 (playerVars 의 index 는 1부터)
-  function bibleYtLoadSource(source, key) {
+  function bibleYtLoadSource(source, key, startSec) {
     if (!bibleYtPlayer || !bibleYtReady || !source || !source.playlist) return;
     try {
-      bibleYtPlayer.loadPlaylist({ list: source.playlist, listType: 'playlist', index: Math.max(0, source.index - 1), startSeconds: 0 });
+      // v39 — 이어 듣기: loadPlaylist 의 startSeconds 로 저장한 지점부터
+      const sv = Math.max(0, Math.floor(startSec || 0));
+      bibleYtPlayer.loadPlaylist({ list: source.playlist, listType: 'playlist', index: Math.max(0, source.index - 1), startSeconds: sv >= BIBLE_POS_MIN ? sv : 0 });
       bibleYtCurrentKey = key || null;
       bibleYtState = -1;
     } catch (e) {}
@@ -8465,17 +8708,23 @@ h1,
       if (!biblePlayer || biblePlayer.key !== cfg.key) return;
       const src = cfg.source;
       if (!src || (!src.videoId && !src.playlist)) { bibleYtOnError('no-source'); return; }
+      const rAt = Math.floor(biblePlayer.resumeAt || 0); // v39 — 이어 듣기 지점
       if (bibleYtPlayer && bibleYtReady) {
         if (bibleYtCurrentKey === biblePlayer.key) {
-          // 같은 장을 다시 누르면 처음부터
-          try { bibleYtPlayer.seekTo(0, true); bibleYtPlayer.playVideo(); } catch (e) {}
+          // 같은 장을 다시 누르면 처음부터 · 이어 듣기 지점이 있으면 그곳에서
+          try {
+            bibleYtPlayer.seekTo(rAt >= BIBLE_POS_MIN ? rAt : 0, true);
+            bibleYtPlayer.playVideo();
+          } catch (e) {}
+          if (rAt >= BIBLE_POS_MIN) { bibleShowResumeHint(rAt); biblePlayer.resumeAt = 0; }
           return;
         }
         if (src.playlist && !src.videoId && bibleYtCurrentList === src.playlist) {
           // 같은 책의 다른 장 — 플레이어 재사용 (탭 제스처 안에서 동기 호출)
           bibleYtResetRateUi();
-          bibleYtLoadSource(src, biblePlayer.key);
+          bibleYtLoadSource(src, biblePlayer.key, rAt);
           try { bibleYtPlayer.playVideo(); } catch (e) {}
+          if (rAt >= BIBLE_POS_MIN) { bibleShowResumeHint(rAt); biblePlayer.resumeAt = 0; }
           return;
         }
       }
@@ -8504,6 +8753,10 @@ h1,
     const data = bibleDayData(st.dayNum);
     const c = data.chips[chipIdx];
     if (!c) return;
+    biblePosFlush(); // v39 — 듣고 있던 장의 자리를 먼저 저장
+    bibleHideResumeHint();
+    const posKey = 'bible:' + fmtKey(data.date) + ':' + (chipIdx + 1); // v39 — bible:2027-01-01:1
+    const saved = biblePosGet(posKey);
     biblePlayer = {
       key: 'ch|' + c.book + '|' + c.ch,
       kind: kind === 'range' ? 'range' : 'ch',
@@ -8513,7 +8766,11 @@ h1,
       nowTitle: '드라마바이블 · ' + c.book + ' ' + c.ch + '장 재생 중',
       query: c.query,
       url: c.url,
-      source: bibleChapterSource(c.book, c.ch)
+      source: bibleChapterSource(c.book, c.ch),
+      vid: c.videoId || '',         // v39 — 지금 영상 확인용
+      posKey: posKey,               // v39 — 이어 듣기 저장 키
+      resumeAt: saved ? saved.t : 0, // v39 — 저장한 지점(초)
+      t: 0, d: 0, posSavedAt: 0, posNearCleared: false
     };
     renderBiblePlayer();
     renderBibleActions();
@@ -8538,7 +8795,7 @@ h1,
             '<button type="button" class="bc-player-close" data-bc-action="player-close" aria-label="미니 플레이어 닫기">×</button>' +
           '</div>' +
           '<div class="bc-player-prog" role="progressbar" aria-label="재생 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="bc-player-fill" data-bc-pfill></span></div>' +
-          '<div class="bc-player-time"><span data-bc-ptime>00:00</span><span data-bc-pdur>--:--</span></div>' +
+          '<div class="bc-player-time"><span data-bc-ptime>00:00</span><span class="bc-player-resume" data-bc-presume hidden></span><span data-bc-pdur>--:--</span></div>' +
           '<div class="bc-player-controls">' +
             '<a class="bc-player-yt" data-bc-pyt target="_blank" rel="noopener noreferrer">유튜브 ↗</a>' +
             '<span class="bc-player-mid">' +
@@ -8580,17 +8837,24 @@ h1,
   }
 
   function closeBiblePlayer() {
+    biblePosFlush(); // v39 — 플레이어를 닫아도 그 자리를 저장
+    bibleHideResumeHint();
     bibleYtDestroy();
     biblePlayer = null;
     renderBiblePlayer();
     renderBibleActions();
+    updateProverbsResumeUI();
   }
 
   function bibleYtToggle() {
     if (!bibleYtPlayer || !bibleYtReady) return;
     try {
-      if (bibleYtState === 1 || bibleYtState === 3) bibleYtPlayer.pauseVideo();
-      else bibleYtPlayer.playVideo();
+      if (bibleYtState === 1 || bibleYtState === 3) {
+        bibleYtPlayer.pauseVideo();
+        biblePosFlush(); // v39 — 일시정지하면 바로 그 자리를 저장
+      } else {
+        bibleYtPlayer.playVideo();
+      }
     } catch (e) {}
   }
 
@@ -8604,6 +8868,20 @@ h1,
       if (d > 0 && nt > d - 1) nt = Math.max(0, d - 1);
       bibleYtPlayer.seekTo(nt, true);
       updateBiblePlayerTime();
+      // v39 — 10초 이동 뒤 바로 그 자리를 저장 (끝에 가까우면 지운다 · 3초 미만은 저장 안 함)
+      if (biblePlayer && biblePlayer.posKey) {
+        if (nt >= BIBLE_POS_MIN) {
+          if (d > 0 && nt >= d - BIBLE_POS_NEAR_END) {
+            biblePlayer.posNearCleared = true;
+            biblePosClear(biblePlayer.posKey);
+          } else {
+            biblePosStore(biblePlayer.posKey, nt, d);
+            biblePlayer.posSavedAt = Date.now();
+            biblePlayer.posNearCleared = false;
+          }
+        }
+        updateProverbsResumeUI();
+      }
     } catch (e) {}
   }
 
@@ -8684,7 +8962,9 @@ h1,
         apiState: bibleYtApiState, ready: bibleYtReady, state: bibleYtState, playerState: st,
         t: t, d: d, videoId: vd && vd.video_id ? vd.video_id : null, title: vd && vd.title ? vd.title : null,
         playlist: vd && vd.list ? vd.list : null, rate: bibleYtPlayer && bibleYtPlayer.getPlaybackRate ? (function() { try { return bibleYtPlayer.getPlaybackRate(); } catch (e) { return null; } })() : null,
-        player: !!biblePlayer, key: biblePlayer ? biblePlayer.key : null, label: biblePlayer ? biblePlayer.label : null
+        player: !!biblePlayer, key: biblePlayer ? biblePlayer.key : null, label: biblePlayer ? biblePlayer.label : null,
+        posKey: biblePlayer ? biblePlayer.posKey : null, resumeAt: biblePlayer ? (biblePlayer.resumeAt || 0) : null,
+        hint: (function() { const h = document.querySelector('#bcPlayerSlot [data-bc-presume]'); return h ? { text: h.textContent, hidden: h.hidden } : null; })()
       };
     };
   }
@@ -8713,7 +8993,7 @@ h1,
       if (action === 'toggle-ch') { toggleBibleChapter(parseInt(target.getAttribute('data-bc-idx'), 10)); }
       else if (action === 'toggle-all') { toggleBibleAll(); }
       else if (action === 'toggle-prov') { toggleProverbsRead(); }
-      else if (action === 'play-prov') { biblePlayProverbs(parseInt(target.getAttribute('data-prov-ch'), 10)); }
+      else if (action === 'play-prov') { biblePlayProverbs(parseInt(target.getAttribute('data-prov-ch'), 10), target.getAttribute('data-prov-date')); }
       else if (action === 'play-range') { openBiblePlayer('range'); }
       else if (action === 'play-ch') { openBiblePlayer('ch', parseInt(target.getAttribute('data-bc-idx'), 10)); }
       else if (action === 'player-close') { closeBiblePlayer(); }
@@ -9239,8 +9519,12 @@ h1,
     const on = isProverbsRead(key);
     const label = '잠언 ' + ch + '장';
     const url = bibleWatchUrl('잠언', ch);
+    // v39 — 저장한 자리가 있으면 '▶ 1:24 이어 듣기'
+    const pos = BIBLE_PWA ? biblePosGet('proverbs:' + key + ':' + ch) : null;
+    const listenTxt = pos ? (bibleFmtClock(pos.t) + ' 이어 듣기') : '듣기';
+    const listenAria = pos ? (label + ' ' + bibleFmtClock(pos.t) + ' 이어 듣기') : (label + ' 듣기');
     const listen = BIBLE_PWA
-      ? '<button type="button" class="bc-prov-listen" data-bc-action="play-prov" data-prov-ch="' + ch + '" aria-label="' + bibleEsc(label + ' 듣기') + '"><span class="bc-prov-ic" aria-hidden="true">▶</span><span class="bc-prov-go">듣기</span></button>'
+      ? '<button type="button" class="bc-prov-listen' + (pos ? ' has-resume' : '') + '" data-bc-action="play-prov" data-prov-ch="' + ch + '" data-prov-date="' + key + '" data-prov-resume="' + (pos ? String(pos.t) : '') + '" aria-label="' + bibleEsc(listenAria) + '"><span class="bc-prov-ic" aria-hidden="true">▶</span><span class="bc-prov-go">' + bibleEsc(listenTxt) + '</span></button>'
       : '<a class="bc-prov-listen" href="' + bibleEsc(url) + '" target="_blank" rel="noopener noreferrer" data-prov-ch="' + ch + '" aria-label="' + bibleEsc(label + ' 듣기') + '"><span class="bc-prov-ic" aria-hidden="true">▶</span><span class="bc-prov-go">듣기</span></a>';
     return '<div class="bc-prov' + (on ? ' is-read' : '') + '" data-bc-prov data-bc-prov-date="' + key + '" data-bc-prov-ch="' + ch + '" data-bc-prov-read="' + (on ? '1' : '0') + '">' +
       '<span class="bc-prov-label">잠언</span>' +
@@ -9263,9 +9547,18 @@ h1,
   }
 
   // 공유 웹앱 — 잠언 {ch}장을 슬림 플레이어로 (히스플랜 잠언 재생목록 · 같은 목록이면 재사용)
-  function biblePlayProverbs(ch) {
+  //   v39 — dateKey 로 저장 자리를 찾아 이어 듣기 (proverbs:{YYYY-MM-DD}:{ch})
+  function biblePlayProverbs(ch, dateKey) {
     if (!BIBLE_PWA) return;
     if (!(ch >= 1 && ch <= 31)) return;
+    if (!dateKey) {
+      const st0 = bibleCurrentState();
+      dateKey = fmtKey(st0.showCompletion ? today : bibleDayData(st0.dayNum).date);
+    }
+    biblePosFlush(); // v39 — 듣고 있던 자리를 먼저 저장
+    bibleHideResumeHint();
+    const posKey = 'proverbs:' + dateKey + ':' + ch;
+    const saved = biblePosGet(posKey);
     biblePlayer = {
       key: 'prov|잠언|' + ch,
       kind: 'prov',
@@ -9275,7 +9568,11 @@ h1,
       nowTitle: '드라마바이블 · 잠언 ' + ch + '장 재생 중',
       query: '드라마바이블 잠언 ' + ch + '장',
       url: bibleWatchUrl('잠언', ch),
-      source: bibleChapterSource('잠언', ch)
+      source: bibleChapterSource('잠언', ch),
+      vid: bibleVideoId('잠언', ch),    // v39 — 지금 영상 확인용
+      posKey: posKey,                 // v39 — proverbs:2027-01-01:1
+      resumeAt: saved ? saved.t : 0,  // v39 — 저장한 지점(초)
+      t: 0, d: 0, posSavedAt: 0, posNearCleared: false
     };
     renderBiblePlayer();
     renderBibleActions();
@@ -9535,6 +9832,15 @@ h1,
     tourStart();
   }
   setTimeout(tourBoot, 350);
+
+
+  // v39 — 앱을 가리거나 페이지를 떠날 때도 듣던 자리를 저장
+  document.addEventListener('visibilitychange', function() {
+    if (document.visibilityState === 'hidden' && biblePlayer) biblePosFlush();
+  });
+  window.addEventListener('pagehide', function() {
+    if (biblePlayer) biblePosFlush();
+  });
 
   syncTabState();
   updateBibleTabState();
