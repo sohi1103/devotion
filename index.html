@@ -4221,6 +4221,68 @@ h1,
     --bwt-zero-ink: #A1A1AA;
   }
 }
+
+
+/* ==========================================================================
+   v36 — 탭 알약(경건생활 · 성경읽기 · 목표 · 벌금 · 꾸미기 [+ 백업]) ·
+          주보 ↗ 를 성경읽기 카드 안 책 위치 줄 오른쪽으로 · 다음 주 성경읽기 표
+   ========================================================================== */
+
+/* 상단 알약이 4~5개로 줄어 여유가 생겼다 */
+.tab-row { gap: 5px; row-gap: 5px; }
+.tab-row .month-pill { padding: 5px 10px; }
+@media (max-width: 400px) {
+  .tab-row { gap: 4px; }
+  .tab-row .month-pill { padding: 5px 8px; font-size: 11.5px; letter-spacing: -0.02em; }
+  .tab-row .month-pill .mp-dot { width: 6px; height: 6px; }
+}
+
+/* 책 위치 태그 줄 — 왼쪽 태그 · 오른쪽 끝 주보 ↗ (한 줄 고정, 겹침 없음) */
+.bc-tag-row {
+  justify-content: space-between;
+  gap: 8px;
+}
+.bc-tag-row .bc-tag {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: calc(100% - 66px);
+}
+.bc-tag-row-end { justify-content: flex-end; }
+
+/* 주보 ↗ — 연보라 알약 (성경읽기 카드 안 · 새 탭으로 여는 링크) */
+.bc-bulletin {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: auto;
+  min-height: 24px;
+  padding: 0 10px;
+  border: 1.5px solid #C4B5FD;
+  border-radius: 999px;
+  background: #F3EFFE;
+  color: #6D28D9;
+  font-family: var(--item-font);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+.bc-bulletin:active { opacity: 0.65; }
+@media (prefers-color-scheme: dark) {
+  .bc-bulletin {
+    border-color: #4C3F86;
+    background: #241F3A;
+    color: #C4B5FD;
+  }
+}
+
+/* 다음 주 성경읽기 표 — 이번 주 표 바로 아래 같은 모양 카드 · 1독 기간 밖이면 숨김 */
+#bibleNextWeekCard { margin-top: -4px; }
+.bible-week-card[hidden] { display: none !important; }
 </style>
 </head>
 <body>
@@ -4243,9 +4305,8 @@ h1,
       <div class="tab-row" role="group" aria-label="화면 전환">
         <button type="button" class="month-pill" id="mainTab" aria-pressed="true">경건생활</button>
         <button type="button" class="month-pill" id="bibleToggle" aria-expanded="false">성경읽기<span class="mp-dot" aria-hidden="true"></span></button>
-        <a class="month-pill tab-bulletin" id="bulletinLink" href="https://www.segero.org/main/menu_06/bulletin.php" target="_blank" rel="noopener noreferrer" aria-label="주보 열기">주보 ↗</a>
-        <button type="button" class="month-pill" id="styleToggle" aria-expanded="false">꾸미기</button>
         <button type="button" class="month-pill" id="fineToggle" aria-expanded="false">목표 · 벌금</button>
+        <button type="button" class="month-pill" id="styleToggle" aria-expanded="false">꾸미기</button>
         <button type="button" class="month-pill" id="backupToggle" aria-expanded="false">백업</button>
       </div>
     </div>
@@ -4405,9 +4466,11 @@ h1,
 
   <!-- v34 — 성경읽기 전용 페이지 (주간 표와 분리 · 하루 5장 · 66권 1,189장 · 238일 1독) -->
   <!-- v35 — 페이지 머리(‹ 주간 표 · 성경읽기 · 주보 ↗)는 상단 탭 알약으로 옮기고, 카드 아래에 '이번 주 성경읽기 표'를 더한다 -->
+  <!-- v36 — 주보 ↗ 는 상단 탭에서 빼서 카드 안 책 위치 줄 오른쪽으로, 표 아래에 '다음 주 성경읽기 표'를 더한다 -->
   <section class="bible-page" id="biblePage" aria-label="성경읽기">
     <div class="bible-card" id="bibleCard" aria-label="오늘의 성경읽기"></div>
     <section class="bible-week-card" id="bibleWeekCard" aria-label="이번 주 성경읽기 표"></section>
+    <section class="bible-week-card" id="bibleNextWeekCard" aria-label="다음 주 성경읽기 표"></section>
   </section>
 
   <section class="sheet" id="dailySheet" aria-label="요일별 경건생활 체크표"></section>
@@ -7624,8 +7687,8 @@ h1,
       const cdata = bibleDayData(BIBLE_DAY_TOTAL);
       const cfull = bibleTotalReadCount() >= BIBLE_TOTAL;
       const ctag = cfull
-        ? '<div class="bc-tag-row"><span class="bc-tag" data-bc-tag>' + bibleEsc(bibleDayTag(cdata)) + '</span></div>'
-        : '';
+        ? '<div class="bc-tag-row"><span class="bc-tag" data-bc-tag>' + bibleEsc(bibleDayTag(cdata)) + '</span>' + bibleBulletinPill() + '</div>'
+        : '<div class="bc-tag-row bc-tag-row-end">' + bibleBulletinPill() + '</div>';
       bibleCardEl.innerHTML =
         '<div class="bc-expanded">' +
           ctag +
@@ -7684,7 +7747,7 @@ h1,
           '<button type="button" class="bp-nav-btn bp-next" data-bc-action="next-day" aria-label="다음 날"' + (canNext ? '' : ' disabled') + '>다음 날 <span aria-hidden="true">›</span></button>' +
         '</div>' +
         '<div class="bc-hair"></div>' +
-        '<div class="bc-tag-row"><span class="bc-tag" data-bc-tag>' + bibleEsc(bibleDayTag(data)) + '</span></div>' +
+        '<div class="bc-tag-row"><span class="bc-tag" data-bc-tag>' + bibleEsc(bibleDayTag(data)) + '</span>' + bibleBulletinPill() + '</div>' +
         '<div class="bc-headline">' +
           '<h2 class="bc-title' + (data.groups.length > 1 ? ' is-multi' : '') + '"><span class="bc-title-text">' + bibleEsc(data.label) + '</span></h2>' +
           nextHtml +
@@ -8434,30 +8497,61 @@ h1,
     }).join(' · ');
   }
 
-  function renderBibleWeekTable() {
-    const el = document.getElementById('bibleWeekCard');
-    if (!el) return;
-    const st = bibleCurrentState();
+  // v36 — 성경읽기 표: 지금 보고 있는 주(activeMonday ~ +6일)와 그다음 주(+7 ~ +13일)의 읽기일만
+  function bibleWeekDaysFor(monday) {
     const days = [];
     for (let i = 0; i < 7; i++) {
-      const d = addDays(activeMonday, i);
+      const d = addDays(monday, i);
       const dn = bibleDayNumber(d);
       if (dn >= 1 && dn <= BIBLE_DAY_TOTAL) days.push({ date: d, dayNum: dn });
     }
-    const headTitle = '<span class="bwt-title">이번 주 성경읽기 표</span>';
+    return days;
+  }
+
+  // 다음 주 표 머리 오른쪽 기간 — '1/4~1/10' (하루만 있으면 '8/26')
+  function bibleWeekRangeText(days) {
+    if (!days.length) return '';
+    const a = days[0].date;
+    const b = days[days.length - 1].date;
+    const left = (a.getMonth() + 1) + '/' + a.getDate();
+    const right = (b.getMonth() + 1) + '/' + b.getDate();
+    return left === right ? left : left + '~' + right;
+  }
+
+  // 표 카드 하나를 그린다 (isNext: 다음 주 표 · 1독 기간 밖이면 다음 주 표는 숨긴다)
+  function renderBibleWeekCard(el, monday, isNext) {
+    if (!el) return;
+    const st = bibleCurrentState();
+    const days = bibleWeekDaysFor(monday);
+    const headTitle = '<span class="bwt-title">' + (isNext ? '다음 주 성경읽기 표' : '이번 주 성경읽기 표') + '</span>';
+    el.setAttribute('data-bwt-scope', isNext ? 'next' : 'this');
     if (!days.length) {
+      if (isNext) {
+        el.hidden = true;
+        el.setAttribute('data-bwt-hidden', '1');
+        el.removeAttribute('data-bwt-empty');
+        el.removeAttribute('data-bwt-week');
+        el.removeAttribute('data-bwt-read');
+        el.removeAttribute('data-bwt-total');
+        el.innerHTML = '';
+        return;
+      }
       const lastDay = bibleDate(BIBLE_DAY_TOTAL);
-      const after = activeMonday.getTime() > lastDay.getTime();
+      const after = monday.getTime() > lastDay.getTime();
       const msg = after
         ? '성경읽기 1독이 ' + bibleDateCompact(lastDay) + '에 끝났어요'
         : '성경읽기는 ' + bibleDateCompact(BIBLE_START) + '부터 시작해요';
+      el.hidden = false;
+      el.removeAttribute('data-bwt-hidden');
       el.setAttribute('data-bwt-empty', '1');
-      el.setAttribute('data-bwt-week', fmtKey(activeMonday));
+      el.setAttribute('data-bwt-week', fmtKey(monday));
       el.removeAttribute('data-bwt-read');
       el.removeAttribute('data-bwt-total');
       el.innerHTML = '<div class="bwt-inner"><div class="bwt-head">' + headTitle + '</div><div class="bwt-empty">' + msg + '</div></div>';
       return;
     }
+    el.hidden = false;
+    el.removeAttribute('data-bwt-hidden');
     el.removeAttribute('data-bwt-empty');
     let weekTotal = 0;
     let weekRead = 0;
@@ -8490,43 +8584,59 @@ h1,
         '<span class="bwt-badge ' + badgeCls + '" data-bwt-badge>' + bibleEsc(badgeText) + '</span>' +
       '</button>';
     }).join('');
-    let sumText = '주간 ' + weekRead + '/' + weekTotal + '장';
-    if (days[0].dayNum === 1) sumText = bibleDateCompact(days[0].date) + ' 시작 · ' + sumText;
-    else if (days[days.length - 1].dayNum === BIBLE_DAY_TOTAL) sumText = bibleDateCompact(days[days.length - 1].date) + ' 마침 · ' + sumText;
-    el.setAttribute('data-bwt-week', fmtKey(activeMonday));
+    let sumText;
+    if (isNext) {
+      sumText = bibleWeekRangeText(days) + ' · 주간 ' + weekRead + '/' + weekTotal + '장';
+    } else {
+      sumText = '주간 ' + weekRead + '/' + weekTotal + '장';
+      if (days[0].dayNum === 1) sumText = bibleDateCompact(days[0].date) + ' 시작 · ' + sumText;
+      else if (days[days.length - 1].dayNum === BIBLE_DAY_TOTAL) sumText = bibleDateCompact(days[days.length - 1].date) + ' 마침 · ' + sumText;
+    }
+    el.setAttribute('data-bwt-week', fmtKey(monday));
     el.setAttribute('data-bwt-read', String(weekRead));
     el.setAttribute('data-bwt-total', String(weekTotal));
     el.innerHTML =
       '<div class="bwt-inner">' +
         '<div class="bwt-head">' + headTitle + '<span class="bwt-sum" data-bwt-sum>' + bibleEsc(sumText) + '</span></div>' +
         '<div class="bwt-rows">' + rows + '</div>' +
-        '<div class="bwt-note">※ 표 일을 누르면 그날 성경읽기로 바로 이동해요</div>' +
+        (isNext
+          ? '<div class="bwt-note">※ 줄을 누르면 위 성경읽기 카드가 그날로 바뀌어요</div>'
+          : '<div class="bwt-note">※ 표 일을 누르면 그날 성경읽기로 바로 이동해요</div>') +
       '</div>';
   }
 
-  // 표의 날을 누르면 위 성경읽기 카드를 그날로 바꾸고, 카드가 화면 밖이면 카드 위로 부드럽게 올라간다
-  function pickBibleWeekDay(dayNum) {
+  // 이번 주 표 + 다음 주 표를 함께 그린다 (v35 의 renderBibleWeekTable 자리)
+  function renderBibleWeekTable() {
+    renderBibleWeekCard(document.getElementById('bibleWeekCard'), activeMonday, false);
+    renderBibleWeekCard(document.getElementById('bibleNextWeekCard'), addDays(activeMonday, 7), true);
+  }
+
+  // 표의 날을 누르면 위 성경읽기 카드를 그날로 바꾸고, 카드가 화면 밖이면 카드 위로 부드럽게 올라간다.
+  //   · 다음 주 표에서 누르면 카드가 화면 안에 걸쳐 있어도 카드 맨 위로 올려 준다.
+  function pickBibleWeekDay(dayNum, fromNext) {
     if (typeof dayNum !== 'number' || dayNum < 1 || dayNum > BIBLE_DAY_TOTAL) return;
     bibleView = dayNum;
     renderBibleCard();
     const card = bibleCardEl;
     if (card && card.scrollIntoView) {
       const r = card.getBoundingClientRect();
-      if (r.top < 0 || r.bottom > window.innerHeight || r.top > 140) {
+      if (fromNext || r.top < 0 || r.bottom > window.innerHeight || r.top > 140) {
         try { card.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
         catch (e) { card.scrollIntoView(); }
       }
     }
   }
 
-  const bibleWeekCardEl = document.getElementById('bibleWeekCard');
-  if (bibleWeekCardEl) {
-    bibleWeekCardEl.addEventListener('click', function(e) {
+  function bindBibleWeekCard(el, fromNext) {
+    if (!el) return;
+    el.addEventListener('click', function(e) {
       const t = e.target && e.target.closest ? e.target.closest('[data-bwt-action="pick-day"]') : null;
-      if (!t || !bibleWeekCardEl.contains(t)) return;
-      pickBibleWeekDay(parseInt(t.getAttribute('data-bwt-day'), 10));
+      if (!t || !el.contains(t)) return;
+      pickBibleWeekDay(parseInt(t.getAttribute('data-bwt-day'), 10), fromNext);
     });
   }
+  bindBibleWeekCard(document.getElementById('bibleWeekCard'), false);
+  bindBibleWeekCard(document.getElementById('bibleNextWeekCard'), true);
 
   // 새로고침 ↻ — 저장값(localStorage)은 그대로 두고 최신 파일만 다시 받는다.
   //   · 공유용 웹앱(PWA): 서비스워커 캐시 삭제 → 등록 갱신·해제 → 주소에 _v 시각을 붙여 새로 불러온다
@@ -8573,6 +8683,13 @@ h1,
       Promise.all(jobs).then(finish, finish);
       setTimeout(finish, 900);
     });
+  }
+
+  // ==========================================================================
+  // v36 — 주보 ↗ 연보라 알약 (성경읽기 카드 안 책 위치 태그 줄 오른쪽)
+  // ==========================================================================
+  function bibleBulletinPill() {
+    return '<a class="bc-bulletin" data-bc-bulletin href="' + BIBLE_BULLETIN_URL + '" target="_blank" rel="noopener noreferrer" aria-label="주보 열기">주보 ↗</a>';
   }
 
   syncTabState();
