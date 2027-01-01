@@ -4010,6 +4010,217 @@ h1,
     --bc-tag-ink: #C4C9D1;
   }
 }
+
+
+/* ==========================================================================
+   v35 — 탭 알약(경건생활 · 성경읽기 · 주보 ↗ · 꾸미기 · 목표 · 벌금 [+ 백업]) ·
+          연보라 주보 ↗ · 새로고침 ↻ · 이번 주 성경읽기 표 · 이어 듣기
+   ========================================================================== */
+
+/* 탭 알약 5~6개가 390·360px 모두 한 줄에 들어가게 살짝 조인다 */
+.tab-row { gap: 4px; row-gap: 5px; }
+.tab-row .month-pill { padding: 5px 8px; }
+@media (max-width: 400px) {
+  .tab-row { gap: 3px; }
+  .tab-row .month-pill { padding: 5px 6px; font-size: 11px; letter-spacing: -0.03em; }
+  .tab-row .month-pill .mp-dot { width: 5px; height: 5px; }
+}
+
+/* 주보 ↗ — 연보라 알약 (새 탭으로 여는 링크) */
+.tab-row .month-pill.tab-bulletin {
+  border-color: #C4B5FD;
+  background: #F3EFFE;
+  color: #6D28D9;
+  text-decoration: none;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.tab-row .month-pill.tab-bulletin:active { opacity: 0.65; }
+@media (prefers-color-scheme: dark) {
+  .tab-row .month-pill.tab-bulletin {
+    border-color: #4C3F86;
+    background: #241F3A;
+    color: #C4B5FD;
+  }
+}
+
+/* 새로고침 ↻ — 주간 화살표와 같은 동그란 버튼 */
+.week-btn.refresh-btn { color: var(--ink-muted); }
+.week-btn.refresh-btn.is-spinning .refresh-glyph { animation: v35-spin 0.6s linear infinite; }
+.week-btn.refresh-btn[aria-busy="true"] { opacity: 0.7; }
+@keyframes v35-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .week-btn.refresh-btn.is-spinning .refresh-glyph { animation: none; }
+}
+
+/* 이어 들을 장 칩 — 하늘색 점선 테두리 + 옅은 링 */
+.bc-chip.is-next {
+  border-color: var(--bc-sky-bd);
+  border-style: dashed;
+  box-shadow: 0 0 0 2px rgba(89, 165, 216, 0.16);
+}
+.bc-chip.is-next .bc-chip-listen { color: var(--bc-sky-ink); }
+
+/* 이번 주 성경읽기 표 — 성경읽기 카드 바로 아래 카드 */
+.bible-week-card {
+  --bwt-bg: var(--sheet);
+  --bwt-ink: #1F2937;
+  --bwt-title: #111111;
+  --bwt-hair: #E5E7EB;
+  --bwt-muted: #9CA3AF;
+  --bwt-sub: #6B7280;
+  --bwt-border: #222222;
+  --bwt-today-bg: #F0F8FF;
+  --bwt-today-ink: #2B7BB9;
+  --bwt-sel-bd: #BAE0F7;
+  --bwt-sel-bg: #F8FCFF;
+  --bwt-done-bg: #EEF9F1;
+  --bwt-done-ink: #2F7D4E;
+  --bwt-part-bg: #FEF9C3;
+  --bwt-part-ink: #92400E;
+  --bwt-zero-bg: #F3F4F6;
+  --bwt-zero-ink: #6B7280;
+  background: var(--bwt-bg);
+  border: 2px solid var(--bwt-border);
+  border-radius: 20px;
+  padding: 14px 14px 12px;
+  margin: 0 0 16px;
+  font-family: var(--item-font);
+  color: var(--bwt-ink);
+  -webkit-tap-highlight-color: transparent;
+}
+.bwt-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--bwt-hair);
+}
+.bwt-title {
+  font-family: var(--app-font);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--bwt-title);
+  white-space: nowrap;
+}
+.bwt-sum {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--bwt-sub);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.bwt-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 8px;
+}
+.bwt-row {
+  appearance: none;
+  -webkit-appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 44px;
+  padding: 5px 7px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--bwt-ink);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.bwt-row:active { opacity: 0.65; }
+.bwt-row.is-today { background: var(--bwt-today-bg); }
+.bwt-row.is-today .bwt-day { color: var(--bwt-today-ink); }
+.bwt-row.is-selected:not(.is-today) {
+  background: var(--bwt-sel-bg);
+  box-shadow: inset 0 0 0 1.5px var(--bwt-sel-bd);
+}
+.bwt-day {
+  flex: 0 0 58px;
+  width: 58px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--bwt-sub);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.bwt-passage {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--bwt-title);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bwt-badge {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 46px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.bwt-badge.is-done { background: var(--bwt-done-bg); color: var(--bwt-done-ink); }
+.bwt-badge.is-partial,
+.bwt-badge.is-today { background: var(--bwt-part-bg); color: var(--bwt-part-ink); }
+.bwt-badge.is-zero { background: var(--bwt-zero-bg); color: var(--bwt-zero-ink); }
+.bwt-note {
+  margin-top: 9px;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--bwt-muted);
+  line-height: 1.4;
+}
+.bwt-empty {
+  padding: 18px 4px 10px;
+  text-align: center;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--bwt-sub);
+}
+@media (prefers-color-scheme: dark) {
+  .bible-week-card {
+    --bwt-ink: #E4E4E7;
+    --bwt-title: #F4F4F5;
+    --bwt-hair: #32363D;
+    --bwt-muted: #7C828C;
+    --bwt-sub: #A1A1AA;
+    --bwt-border: #E4E4E7;
+    --bwt-today-bg: rgba(89, 165, 216, 0.16);
+    --bwt-today-ink: #8CC8EF;
+    --bwt-sel-bd: #3F6E92;
+    --bwt-sel-bg: rgba(89, 165, 216, 0.08);
+    --bwt-done-bg: rgba(123, 201, 154, 0.15);
+    --bwt-done-ink: #8FD8A9;
+    --bwt-part-bg: rgba(254, 249, 195, 0.2);
+    --bwt-part-ink: #F1D27A;
+    --bwt-zero-bg: #262A30;
+    --bwt-zero-ink: #A1A1AA;
+  }
+}
 </style>
 </head>
 <body>
@@ -4024,14 +4235,18 @@ h1,
       <button type="button" class="week-btn" id="nextWeek" aria-label="다음주">
         <svg class="glyph" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg>
       </button>
+      <button type="button" class="week-btn refresh-btn" id="refreshBtn" aria-label="새로고침 · 최신 버전으로">
+        <svg class="glyph refresh-glyph" viewBox="0 0 24 24" aria-hidden="true"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+      </button>
       <button type="button" class="today-pill" id="goToday" hidden>이번 주로 ↺</button>
       <span class="week-break" aria-hidden="true"></span>
       <div class="tab-row" role="group" aria-label="화면 전환">
         <button type="button" class="month-pill" id="mainTab" aria-pressed="true">경건생활</button>
+        <button type="button" class="month-pill" id="bibleToggle" aria-expanded="false">성경읽기<span class="mp-dot" aria-hidden="true"></span></button>
+        <a class="month-pill tab-bulletin" id="bulletinLink" href="https://www.segero.org/main/menu_06/bulletin.php" target="_blank" rel="noopener noreferrer" aria-label="주보 열기">주보 ↗</a>
         <button type="button" class="month-pill" id="styleToggle" aria-expanded="false">꾸미기</button>
         <button type="button" class="month-pill" id="fineToggle" aria-expanded="false">목표 · 벌금</button>
         <button type="button" class="month-pill" id="backupToggle" aria-expanded="false">백업</button>
-        <button type="button" class="month-pill" id="bibleToggle" aria-expanded="false">성경읽기<span class="mp-dot" aria-hidden="true"></span></button>
       </div>
     </div>
   </header>
@@ -4189,13 +4404,10 @@ h1,
   </section>
 
   <!-- v34 — 성경읽기 전용 페이지 (주간 표와 분리 · 하루 5장 · 66권 1,189장 · 238일 1독) -->
+  <!-- v35 — 페이지 머리(‹ 주간 표 · 성경읽기 · 주보 ↗)는 상단 탭 알약으로 옮기고, 카드 아래에 '이번 주 성경읽기 표'를 더한다 -->
   <section class="bible-page" id="biblePage" aria-label="성경읽기">
-    <div class="bp-head">
-      <button type="button" class="bp-back" id="bibleBack" aria-label="주간 표로 돌아가기"><span aria-hidden="true">‹</span> 주간 표</button>
-      <h2 class="bp-title">성경읽기</h2>
-      <a class="bp-bulletin" href="https://www.segero.org/main/menu_06/bulletin.php" target="_blank" rel="noopener noreferrer" aria-label="주보 열기">주보 ↗</a>
-    </div>
     <div class="bible-card" id="bibleCard" aria-label="오늘의 성경읽기"></div>
+    <section class="bible-week-card" id="bibleWeekCard" aria-label="이번 주 성경읽기 표"></section>
   </section>
 
   <section class="sheet" id="dailySheet" aria-label="요일별 경건생활 체크표"></section>
@@ -5136,6 +5348,7 @@ h1,
     renderGoals(weekKey);
     renderCounts(weekKey);
     renderBibleCard(); // v33 — 성경읽기 카드(오늘 · 읽음 상태)
+    renderBibleWeekTable(); // v35 — 이번 주 성경읽기 표 (보는 주의 날·진행률)
   }
 
   function roundRect(ctx, x, y, w, h, r) {
@@ -7428,21 +7641,24 @@ h1,
       bibleCardEl.setAttribute('data-bible-total', String(BIBLE_TOTAL));
       bibleCardEl.setAttribute('data-bible-day', String(BIBLE_DAY_TOTAL));
       updateBibleTabState();
+      renderBibleWeekTable(); // v35
       return;
     }
 
     const data = bibleDayData(st.dayNum);
     const info = bibleProgressInfo(data, st.isToday ? '오늘' : '이 날');
     const readArr = bibleValidRead(info.readKey, info.dayCount);
+    const cue = bibleListenCue(data, readArr); // v35 — 이어 듣기(안 읽은 첫 장)
     const chipsHtml = data.chips.map(function(c, i) {
       const on = readArr.indexOf(i + 1) !== -1;
+      const isNext = cue.mode === 'resume' && i === cue.chipIdx; // v35 — 이어 들을 장
       const listen = bibleListenControl(
         'bc-chip-listen', c.url,
         '<span class="bc-chip-label">' + bibleEsc(c.label) + '</span>',
         c.aria, 'play-ch', i
       );
       const check = '<button type="button" class="bc-chip-check" data-bc-action="toggle-ch" data-bc-idx="' + i + '" aria-pressed="' + (on ? 'true' : 'false') + '" aria-label="' + bibleEsc(c.book + ' ' + c.ch + '장 읽음 표시') + '"><span class="bc-chip-ic" aria-hidden="true">' + (on ? '✓' : '▷') + '</span></button>';
-      return '<div class="bc-chip' + (on ? ' is-read' : '') + '" data-bc-chip="' + i + '">' + listen + check + '</div>';
+      return '<div class="bc-chip' + (on ? ' is-read' : '') + (isNext ? ' is-next' : '') + '" data-bc-chip="' + i + '">' + listen + check + '</div>';
     }).join('');
     const nextHtml = data.dayNum < BIBLE_DAY_TOTAL
       ? '<div class="bc-next">내일 · ' + bibleEsc(bibleDayData(data.dayNum + 1).label) + '</div>'
@@ -7494,6 +7710,7 @@ h1,
     renderBibleActions();
     renderBiblePlayer();
     updateBibleTabState();
+    renderBibleWeekTable(); // v35
   }
 
   // 읽음 상태만 제자리에서 갱신 (카드 전체를 다시 그리지 않아 오디오가 끊기지 않는다)
@@ -7511,11 +7728,13 @@ h1,
     bibleCardEl.setAttribute('data-bc-total-read', String(info.totalRead));
     bibleCardEl.setAttribute('data-bc-all-read', info.allRead ? '1' : '0');
 
+    const cue = bibleListenCue(data, readArr); // v35 — 이어 들을 장
     const cells = bibleCardEl.querySelectorAll('[data-bc-chip]');
     for (let i = 0; i < cells.length; i++) {
       const idx = parseInt(cells[i].getAttribute('data-bc-chip'), 10);
       const on = readArr.indexOf(idx + 1) !== -1;
       cells[i].classList.toggle('is-read', on);
+      cells[i].classList.toggle('is-next', cue.mode === 'resume' && idx === cue.chipIdx); // v35
       const btn = cells[i].querySelector('.bc-chip-check');
       if (btn) btn.setAttribute('aria-pressed', on ? 'true' : 'false');
       const ic = cells[i].querySelector('.bc-chip-ic');
@@ -7535,6 +7754,7 @@ h1,
     renderBibleActions();
     renderBiblePlayer();
     updateBibleTabState();
+    renderBibleWeekTable(); // v35 — 표 배지·주간 합계도 바로 갱신
   }
 
   function renderBibleActions() {
@@ -7544,15 +7764,18 @@ h1,
     if (st.showCompletion) return;
     const data = bibleDayData(st.dayNum);
     const info = bibleProgressInfo(data);
+    const readArr = bibleValidRead(info.readKey, info.dayCount);
+    const cue = bibleListenCue(data, readArr); // v35 — 0장 듣기 · 읽는 중 N장 이어 듣기 · 다 읽으면 다시 듣기
+    const target = data.chips[cue.chipIdx] || data.chips[0];
     const playing = BIBLE_PWA && !!biblePlayer;
     el.classList.toggle('is-playing', playing);
     let left = '';
     if (BIBLE_PWA) {
       if (!playing) {
-        left = '<button type="button" class="bc-btn bc-btn-play" data-bc-action="play-range" aria-label="' + bibleEsc(data.label) + ' 드라마바이블 듣기"><span class="bc-play-ic" aria-hidden="true">▶</span><span>듣기 · 드라마</span></button>';
+        left = '<button type="button" class="bc-btn bc-btn-play" data-bc-action="play-range" data-bc-mode="' + cue.mode + '" aria-label="' + bibleEsc(cue.aria) + '"><span class="bc-play-ic" aria-hidden="true">▶</span><span>' + bibleEsc(cue.btnText) + '</span></button>';
       }
     } else {
-      left = '<a class="bc-btn bc-btn-play" href="' + data.url + '" target="_blank" rel="noopener noreferrer" aria-label="' + bibleEsc(data.label) + ' 드라마바이블 듣기"><span class="bc-play-ic" aria-hidden="true">▶</span><span>듣기 · 드라마</span></a>';
+      left = '<a class="bc-btn bc-btn-play" href="' + target.url + '" target="_blank" rel="noopener noreferrer" data-bc-mode="' + cue.mode + '" aria-label="' + bibleEsc(cue.aria) + '"><span class="bc-play-ic" aria-hidden="true">▶</span><span>' + bibleEsc(cue.btnText) + '</span></a>';
     }
     const right = '<button type="button" class="bc-btn bc-btn-readall' + (info.allRead ? ' is-read' : '') + '" data-bc-action="toggle-all" aria-pressed="' + (info.allRead ? 'true' : 'false') + '">' + (info.allRead ? '읽음 ✓' : '전체 읽음') + '</button>';
     el.innerHTML = left + right;
@@ -7895,7 +8118,14 @@ h1,
     if (st.showCompletion) return;
     const data = bibleDayData(st.dayNum);
     let chipIdx = 0;
-    if (kind === 'ch' && typeof idx === 'number' && data.chips[idx]) chipIdx = idx;
+    if (kind === 'ch' && typeof idx === 'number' && data.chips[idx]) {
+      chipIdx = idx;
+    } else if (kind === 'range') {
+      // v35 — 메인 버튼: 0장이면 1장 · 읽는 중이면 안 읽은 첫 장(이어 듣기) · 다 읽었으면 1장(다시 듣기)
+      const info = bibleProgressInfo(data);
+      const readArr = bibleValidRead(info.readKey, info.dayCount);
+      chipIdx = bibleListenCue(data, readArr).chipIdx;
+    }
     biblePlayChip(chipIdx, kind === 'ch' ? 'ch' : 'range');
   }
 
@@ -8055,7 +8285,6 @@ h1,
   // ==========================================================================
   const mainTabBtn = document.getElementById('mainTab');
   const bibleToggleBtn = document.getElementById('bibleToggle');
-  const bibleBackBtn = document.getElementById('bibleBack');
 
   function closeHeaderDrawers() {
     if (styleDrawer && styleDrawer.classList.contains('open')) {
@@ -8133,12 +8362,6 @@ h1,
       syncTabState();
     });
   }
-  if (bibleBackBtn) {
-    bibleBackBtn.addEventListener('click', function() {
-      setBibleView(false);
-      window.scrollTo(0, 0);
-    });
-  }
   (function() {
     const bt = document.getElementById('backupToggle');
     if (!bt) return;
@@ -8155,6 +8378,203 @@ h1,
     });
     if (location.hash === '#bible') setBibleView(true, true);
   }
+  // ==========================================================================
+  // v35 — 이어 듣기 · 이번 주 성경읽기 표 · 새로고침 ↻
+  //   · 새 저장 키 없음 (메모리 변수만)
+  // ==========================================================================
+
+  // 이어 듣기: 아직 안 읽은 첫 장 번호(1부터), 다 읽었으면 0
+  function bibleNextUnread(readArr, dayCount) {
+    for (let i = 1; i <= dayCount; i++) {
+      if (readArr.indexOf(i) === -1) return i;
+    }
+    return 0;
+  }
+
+  // 이어 들을 장 이름 — 한 권짜리 날은 '3장' · 책이 바뀌는 날은 '민 1장'
+  function bibleNextChapterLabel(data, chip) {
+    if (data.single) return chip.ch + '장';
+    let short = chip.book;
+    for (let i = 0; i < data.groups.length; i++) {
+      if (data.groups[i].name === chip.book) { short = data.groups[i].short; break; }
+    }
+    return short + ' ' + chip.ch + '장';
+  }
+
+  // 메인 듣기 버튼 상태 — 0장 '듣기 · 드라마'(1장) / 읽는 중 'N장 이어 듣기'(안 읽은 첫 장) / 완독 '다시 듣기'(1장)
+  function bibleListenCue(data, readArr) {
+    const dayCount = data.chips.length;
+    const count = readArr.length;
+    if (count <= 0) {
+      return { mode: 'start', chipIdx: 0, btnText: '듣기 · 드라마', aria: data.label + ' 드라마바이블 듣기' };
+    }
+    if (count >= dayCount) {
+      return { mode: 'again', chipIdx: 0, btnText: '다시 듣기', aria: data.label + ' 다시 듣기' };
+    }
+    const next = bibleNextUnread(readArr, dayCount);
+    const c = data.chips[next - 1];
+    return { mode: 'resume', chipIdx: next - 1, btnText: bibleNextChapterLabel(data, c) + ' 이어 듣기', aria: c.book + ' ' + c.ch + '장 이어 듣기' };
+  }
+
+  // 이번 주 성경읽기 표 — 지금 보고 있는 주(activeMonday ~ +6일)의 읽기일만
+  function bibleDateCompact(d) {
+    return (d.getMonth() + 1) + '/' + d.getDate() + '(' + KOR_WEEKDAYS[d.getDay()] + ')';
+  }
+
+  function bibleWeekdayLabel(d) {
+    return (d.getDay() === 0 ? '주일' : KOR_WEEKDAYS[d.getDay()]) + ' ' + (d.getMonth() + 1) + '/' + d.getDate();
+  }
+
+  // 표 한 줄 문구 — 책이 바뀌는 날은 짧은 책 이름으로 줄여 360px 에서도 넘치지 않게
+  function bibleRowPassage(data) {
+    if (data.groups.length === 1) return data.label;
+    return data.groups.map(function(g) {
+      if (g.start === g.end) return g.short + ' ' + g.start + '장';
+      return g.short + ' ' + g.start + '–' + g.end + '장';
+    }).join(' · ');
+  }
+
+  function renderBibleWeekTable() {
+    const el = document.getElementById('bibleWeekCard');
+    if (!el) return;
+    const st = bibleCurrentState();
+    const days = [];
+    for (let i = 0; i < 7; i++) {
+      const d = addDays(activeMonday, i);
+      const dn = bibleDayNumber(d);
+      if (dn >= 1 && dn <= BIBLE_DAY_TOTAL) days.push({ date: d, dayNum: dn });
+    }
+    const headTitle = '<span class="bwt-title">이번 주 성경읽기 표</span>';
+    if (!days.length) {
+      const lastDay = bibleDate(BIBLE_DAY_TOTAL);
+      const after = activeMonday.getTime() > lastDay.getTime();
+      const msg = after
+        ? '성경읽기 1독이 ' + bibleDateCompact(lastDay) + '에 끝났어요'
+        : '성경읽기는 ' + bibleDateCompact(BIBLE_START) + '부터 시작해요';
+      el.setAttribute('data-bwt-empty', '1');
+      el.setAttribute('data-bwt-week', fmtKey(activeMonday));
+      el.removeAttribute('data-bwt-read');
+      el.removeAttribute('data-bwt-total');
+      el.innerHTML = '<div class="bwt-inner"><div class="bwt-head">' + headTitle + '</div><div class="bwt-empty">' + msg + '</div></div>';
+      return;
+    }
+    el.removeAttribute('data-bwt-empty');
+    let weekTotal = 0;
+    let weekRead = 0;
+    const rows = days.map(function(it) {
+      const data = bibleDayData(it.dayNum);
+      const readKey = fmtKey(it.date);
+      const dayCount = data.chips.length;
+      const readArr = bibleValidRead(readKey, dayCount);
+      const readCount = readArr.length;
+      weekTotal += dayCount;
+      weekRead += readCount;
+      const isToday = it.dayNum === st.todayDay && !st.showCompletion;
+      const isSelected = !st.showCompletion && it.dayNum === st.dayNum;
+      const next = (readCount > 0 && readCount < dayCount) ? bibleNextUnread(readArr, dayCount) : 0;
+      let badgeCls = 'is-zero';
+      let badgeText = readCount + '/' + dayCount;
+      if (readCount >= dayCount) {
+        badgeCls = 'is-done';
+        badgeText = dayCount + '/' + dayCount + ' ✓';
+      } else if (readCount > 0) {
+        badgeCls = 'is-partial';
+        badgeText = readCount + '/' + dayCount + ' · ' + bibleNextChapterLabel(data, data.chips[next - 1]) + '부터';
+      } else if (isToday) {
+        badgeCls = 'is-today';
+      }
+      const rowCls = 'bwt-row' + (isToday ? ' is-today' : '') + (isSelected ? ' is-selected' : '');
+      return '<button type="button" class="' + rowCls + '" data-bwt-action="pick-day" data-bwt-day="' + it.dayNum + '" data-bwt-date="' + readKey + '" aria-pressed="' + (isSelected ? 'true' : 'false') + '">' +
+        '<span class="bwt-day">' + bibleWeekdayLabel(it.date) + '</span>' +
+        '<span class="bwt-passage">' + bibleEsc(bibleRowPassage(data)) + '</span>' +
+        '<span class="bwt-badge ' + badgeCls + '" data-bwt-badge>' + bibleEsc(badgeText) + '</span>' +
+      '</button>';
+    }).join('');
+    let sumText = '주간 ' + weekRead + '/' + weekTotal + '장';
+    if (days[0].dayNum === 1) sumText = bibleDateCompact(days[0].date) + ' 시작 · ' + sumText;
+    else if (days[days.length - 1].dayNum === BIBLE_DAY_TOTAL) sumText = bibleDateCompact(days[days.length - 1].date) + ' 마침 · ' + sumText;
+    el.setAttribute('data-bwt-week', fmtKey(activeMonday));
+    el.setAttribute('data-bwt-read', String(weekRead));
+    el.setAttribute('data-bwt-total', String(weekTotal));
+    el.innerHTML =
+      '<div class="bwt-inner">' +
+        '<div class="bwt-head">' + headTitle + '<span class="bwt-sum" data-bwt-sum>' + bibleEsc(sumText) + '</span></div>' +
+        '<div class="bwt-rows">' + rows + '</div>' +
+        '<div class="bwt-note">※ 표 일을 누르면 그날 성경읽기로 바로 이동해요</div>' +
+      '</div>';
+  }
+
+  // 표의 날을 누르면 위 성경읽기 카드를 그날로 바꾸고, 카드가 화면 밖이면 카드 위로 부드럽게 올라간다
+  function pickBibleWeekDay(dayNum) {
+    if (typeof dayNum !== 'number' || dayNum < 1 || dayNum > BIBLE_DAY_TOTAL) return;
+    bibleView = dayNum;
+    renderBibleCard();
+    const card = bibleCardEl;
+    if (card && card.scrollIntoView) {
+      const r = card.getBoundingClientRect();
+      if (r.top < 0 || r.bottom > window.innerHeight || r.top > 140) {
+        try { card.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+        catch (e) { card.scrollIntoView(); }
+      }
+    }
+  }
+
+  const bibleWeekCardEl = document.getElementById('bibleWeekCard');
+  if (bibleWeekCardEl) {
+    bibleWeekCardEl.addEventListener('click', function(e) {
+      const t = e.target && e.target.closest ? e.target.closest('[data-bwt-action="pick-day"]') : null;
+      if (!t || !bibleWeekCardEl.contains(t)) return;
+      pickBibleWeekDay(parseInt(t.getAttribute('data-bwt-day'), 10));
+    });
+  }
+
+  // 새로고침 ↻ — 저장값(localStorage)은 그대로 두고 최신 파일만 다시 받는다.
+  //   · 공유용 웹앱(PWA): 서비스워커 캐시 삭제 → 등록 갱신·해제 → 주소에 _v 시각을 붙여 새로 불러온다
+  //   · 피클 미니앱: 페이지를 다시 불러온다
+  const refreshBtn = document.getElementById('refreshBtn');
+  let refreshBusy = false;
+  function refreshGo() {
+    if (!BIBLE_PWA) { location.reload(); return; }
+    try {
+      const sep = location.search ? '&' : '?';
+      location.replace(location.pathname + location.search + sep + '_v=' + Date.now() + location.hash);
+    } catch (e) { location.reload(); }
+  }
+  if (refreshBtn) {
+    refreshBtn.addEventListener('click', function() {
+      if (refreshBusy) return;
+      refreshBusy = true;
+      refreshBtn.classList.add('is-spinning');
+      refreshBtn.setAttribute('aria-busy', 'true');
+      if (!BIBLE_PWA) {
+        setTimeout(function() { location.reload(); }, 200);
+        return;
+      }
+      const jobs = [];
+      try {
+        if (window.caches && caches.keys) {
+          jobs.push(caches.keys().then(function(keys) {
+            return Promise.all(keys.map(function(k) { return caches.delete(k); }));
+          }).catch(function() {}));
+        }
+      } catch (e) {}
+      try {
+        if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+          jobs.push(navigator.serviceWorker.getRegistrations().then(function(regs) {
+            return Promise.all(regs.map(function(reg) {
+              try { const u = reg.update ? reg.update() : null; if (u && u.catch) u.catch(function() {}); } catch (e) {}
+              try { return Promise.resolve(reg.unregister()).catch(function() {}); } catch (e) { return null; }
+            }));
+          }).catch(function() {}));
+        }
+      } catch (e) {}
+      let gone = false;
+      function finish() { if (gone) return; gone = true; refreshGo(); }
+      Promise.all(jobs).then(finish, finish);
+      setTimeout(finish, 900);
+    });
+  }
+
   syncTabState();
   updateBibleTabState();
 
