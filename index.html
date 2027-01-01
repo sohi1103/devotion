@@ -4856,10 +4856,359 @@ h1,
   .swu-x { color: #FDE68A; }
 }
 
+/* ==========================================================================
+   v42 — ① 오늘 말씀 인증 저장 ② 이번 주 읽기표 저장 ③ 홈 화면 추가 안내 ④ 벌금 모드 스위치
+   ========================================================================== */
+.bc-cert-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 46px;
+  margin: 10px 0 0;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1.6px solid #EAB308;
+  background: #FEF9C3;
+  color: #854D0E;
+  font-family: 'Pretendard Variable', 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.bc-cert-btn:active { background: #FEF08A; }
+.bwt-save {
+  appearance: none;
+  -webkit-appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 46px;
+  margin: 12px 0 0;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1.6px solid #59B47E;
+  background: #EEF9F1;
+  color: #166534;
+  font-family: 'Pretendard Variable', 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.bwt-save:active { background: #DFF3E6; }
+
+/* ④ 사용 모드 카드 · OFF 안내 */
+.fine-mode-card {
+  margin: 0 0 12px;
+  padding: 12px 12px 12px;
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  background: var(--sheet);
+}
+.fine-mode-title {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0 2px 10px;
+}
+.fine-mode-title b {
+  font-family: 'Pretendard Variable', 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+.fine-mode-title span {
+  font-family: 'Pretendard Variable', 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-muted);
+}
+.fine-mode-btns { display: flex; flex-direction: column; gap: 8px; }
+.fine-mode-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  font-family: 'Pretendard Variable', 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.fine-mode-btn[data-fine-mode-set="off"] {
+  border: 1.6px solid #B7E4C7;
+  background: #EAF7EF;
+  color: #166534;
+}
+.fine-mode-btn[data-fine-mode-set="on"] {
+  border: 1.6px solid var(--divider);
+  background: #F4F4F5;
+  color: #3F3F46;
+}
+.fine-mode-btn[data-fine-mode-set="off"][aria-pressed="true"] {
+  border-color: #2E9E63;
+  background: #D6F2E1;
+  box-shadow: inset 0 0 0 1px #2E9E63;
+}
+.fine-mode-btn[data-fine-mode-set="on"][aria-pressed="true"] {
+  border-color: #18181B;
+  background: #E4E4E7;
+  box-shadow: inset 0 0 0 1px #18181B;
+}
+.fine-mode-btn[aria-pressed="true"]::after { content: '✓'; margin-left: 5px; font-weight: 900; }
+.fine-off-note {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 14px 12px;
+  border: 1.5px solid #BFDBFE;
+  border-radius: 16px;
+  background: #EFF6FF;
+  color: #1E3A8A;
+  text-align: center;
+}
+.fine-off-note[hidden] { display: none; }
+.fine-off-note.fine-off-note-main { margin: 12px 12px 12px; grid-column: 1 / -1; }
+.fine-off-msg {
+  font-family: 'Pretendard Variable', 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+.fine-off-restore {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1.5px solid #59B47E;
+  background: #EEF9F1;
+  color: #166534;
+  font-family: 'Pretendard Variable', 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.fine-off-restore:active { background: #DFF3E6; }
+/* 개인 묵상(벌금 OFF) — 벌금 금액·문구는 화면에서만 숨긴다 (기록·설정은 그대로) */
+body.fine-mode-off #summaryFinalNotice,
+body.fine-mode-off #summaryFinalBar,
+body.fine-mode-off #summaryFines,
+body.fine-mode-off #summaryStep { display: none !important; }
+body.fine-mode-off #finePage .fine-panels { display: none !important; }
+@media (prefers-color-scheme: dark) {
+  .bc-cert-btn { background: #3B3112; border-color: #CA8A04; color: #FEF9C3; }
+  .bc-cert-btn:active { background: #4A3D16; }
+  .bwt-save { background: #143325; border-color: #2E7D55; color: #A7E3C1; }
+  .bwt-save:active { background: #1B4230; }
+  .fine-mode-btn[data-fine-mode-set="off"] { background: #143325; border-color: #2E7D55; color: #A7E3C1; }
+  .fine-mode-btn[data-fine-mode-set="off"][aria-pressed="true"] { background: #1B4230; border-color: #4ADE80; box-shadow: inset 0 0 0 1px #4ADE80; }
+  .fine-mode-btn[data-fine-mode-set="on"] { background: #26292F; border-color: #3F3F46; color: #D4D4D8; }
+  .fine-mode-btn[data-fine-mode-set="on"][aria-pressed="true"] { background: #34343B; border-color: #E4E4E7; box-shadow: inset 0 0 0 1px #E4E4E7; }
+  .fine-off-note { background: #1B2A44; border-color: #3B5B8F; color: #DBEAFE; }
+  .fine-off-restore { background: #143325; border-color: #2E7D55; color: #A7E3C1; }
+}
+
+/* ② 이번 주 읽기표 저장 선택 팝업 (내 체크 포함 / 구역방 공유용(범위만) / 닫기) */
+.bwt-save-hint {
+  margin: 8px 0 0;
+  font-family: 'Pretendard Variable', 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink-muted);
+  text-align: center;
+}
+.wbp-modal {
+  width: 100%;
+  max-width: 390px;
+  max-height: calc(100vh - 44px);
+  overflow-y: auto;
+  padding: 20px 16px 10px;
+  border: 2.5px solid var(--border);
+  border-radius: 24px;
+  background: var(--sheet);
+  color: var(--ink);
+  font-family: 'Pretendard Variable', 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.26);
+  transform: translateY(12px) scale(0.98);
+  transition: transform 0.18s ease;
+}
+.pre-save-backdrop.show .wbp-modal { transform: translateY(0) scale(1); }
+.wbp-title {
+  margin: 2px 2px 0;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  color: var(--ink);
+  text-align: left;
+  word-break: keep-all;
+}
+.wbp-desc {
+  margin: 6px 2px 16px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.4;
+  color: var(--ink-muted);
+  text-align: left;
+  word-break: keep-all;
+}
+.wbp-opt {
+  appearance: none;
+  -webkit-appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  width: 100%;
+  min-height: 62px;
+  margin: 0 0 10px;
+  padding: 13px 16px;
+  border-radius: 16px;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.wbp-opt-title {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  word-break: keep-all;
+}
+.wbp-opt-sub {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+  word-break: keep-all;
+}
+.wbp-opt-personal { border: 1.6px solid #8FD3A8; background: #EAF7EF; color: #166534; }
+.wbp-opt-personal .wbp-opt-sub { color: #2E7D55; }
+.wbp-opt-personal:active { background: #D6F2E1; }
+.wbp-opt-group { border: 1.6px solid #F5A3B0; background: #FFF1F2; color: #BE123C; }
+.wbp-opt-group .wbp-opt-sub { color: #D6336C; }
+.wbp-opt-group:active { background: #FFE4E6; }
+.wbp-close {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.wbp-close:active { opacity: 0.6; }
+@media (prefers-color-scheme: dark) {
+  .wbp-opt-personal { background: #143325; border-color: #2E7D55; color: #A7E3C1; }
+  .wbp-opt-personal .wbp-opt-sub { color: #86D3A8; }
+  .wbp-opt-group { background: #3B1D25; border-color: #8F3A4C; color: #FFB3C1; }
+  .wbp-opt-group .wbp-opt-sub { color: #F59AAE; }
+}
+
+/* ③ 홈 화면 추가 3초 안내 (공유용 PWA 전용 · 맨 위 연파랑 띠) */
+.a2hs-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 12px;
+  padding: 10px 10px 10px 14px;
+  border: 1.5px solid #93C5FD;
+  border-radius: 16px;
+  background: #EAF4FF;
+  color: #1E3A8A;
+  box-shadow: 0 4px 12px rgba(30, 64, 175, 0.08);
+}
+.a2hs-banner[hidden] { display: none; }
+.a2hs-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-family: 'Pretendard Variable', 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+}
+.a2hs-title {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  word-break: keep-all;
+}
+.a2hs-sub {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #3B6CB5;
+  letter-spacing: -0.01em;
+}
+.a2hs-dismiss {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid #93C5FD;
+  background: #FFFFFF;
+  color: #1E40AF;
+  font-family: 'Pretendard Variable', 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.a2hs-dismiss:active { background: #DBEAFE; }
+@media (prefers-color-scheme: dark) {
+  .a2hs-banner { background: #1B2A44; border-color: #3B5B8F; color: #DBEAFE; }
+  .a2hs-sub { color: #A8C4E8; }
+  .a2hs-dismiss { background: #263B5E; border-color: #3B5B8F; color: #DBEAFE; }
+}
+
 </style>
 </head>
 <body>
 <div class="wrap">
+  <div class="a2hs-banner" id="a2hsBanner" hidden role="region" aria-label="홈 화면 추가 안내">
+    <div class="a2hs-text">
+      <span class="a2hs-title">아이폰 홈 화면에 추가해 두면 앱처럼 바로 열려요!</span>
+      <span class="a2hs-sub">① 아래 공유 버튼 → ② 홈 화면에 추가</span>
+    </div>
+    <button type="button" class="a2hs-dismiss" data-a2hs="dismiss">다시 안 보기</button>
+  </div>
   <header class="header">
     <h1 class="editable-title" id="pageTitle" contenteditable="true" spellcheck="false" enterkeyhint="done" aria-label="제목 (고치려면 탭하세요)">경건생활</h1>
     <div class="week-bar">
@@ -4938,6 +5287,18 @@ h1,
   </section>
 
   <section class="goal-sheet fine-page" id="finePage" aria-label="이번 주 목표와 벌금">
+    <div class="fine-mode-card" id="fineModeCard">
+      <div class="fine-mode-title"><b>사용 모드</b><span>언제든 바꿀 수 있어요</span></div>
+      <div class="fine-mode-btns" role="group" aria-label="벌금 사용 모드">
+        <button type="button" class="fine-mode-btn" data-fine-mode-set="off" aria-pressed="false">개인 묵상 (벌금 OFF · 가볍게 체크)</button>
+        <button type="button" class="fine-mode-btn" data-fine-mode-set="on" aria-pressed="true">소모임 함께 (벌금 ON · 기존 사용자 기본)</button>
+      </div>
+    </div>
+    <div class="fine-off-note" id="finePageOffNote" hidden>
+      <span class="fine-off-msg">개인 묵상 모드 중 — 벌금 계산이 잠시 꺼져 있어요</span>
+      <button type="button" class="fine-off-restore" data-fine-restore="fine">소모임 함께로 돌아가기</button>
+    </div>
+    <div class="fine-panels" id="finePanels">
     <div class="goal-header">
       <div class="goal-title-wrap">
         <span class="goal-title">이번 주 목표</span>
@@ -5035,6 +5396,7 @@ h1,
         </ul>
       </div>
     </div>
+    </div>
   </section>
 
   <!-- v34 — 성경읽기 전용 페이지 (주간 표와 분리 · 하루 5장 · 66권 1,189장 · 238일 1독) -->
@@ -5096,6 +5458,10 @@ h1,
       <div class="summary-step-track"><span class="summary-step-fill" id="summaryStepFill"></span></div>
       <div class="summary-step-sub" id="summaryStepSub"><span id="summaryStepSubText">하나님과 함께 한 주를 열어 봐요</span><svg class="summary-step-heart" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="currentColor"/></svg></div>
     </div>
+    <div class="fine-off-note fine-off-note-main" id="mainFineOffNote" hidden>
+      <span class="fine-off-msg">개인 묵상 모드 중 — 벌금 계산이 잠시 꺼져 있어요</span>
+      <button type="button" class="fine-off-restore" data-fine-restore="main">소모임 함께로 돌아가기</button>
+    </div>
   </section>
 
   <div class="actions-bar">
@@ -5126,6 +5492,36 @@ h1,
     <div class="pre-save-actions">
       <button type="button" class="pre-save-btn primary" id="preSavePrimaryBtn">선택하러 가기</button>
       <button type="button" class="pre-save-btn secondary" id="preSaveSecondaryBtn" hidden>돌아가서 체크하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- v42 — 이번 주 읽기표 저장 선택 팝업 -->
+<div class="pre-save-backdrop" id="weekSavePicker" hidden aria-hidden="true">
+  <div class="wbp-modal" id="weekSavePickerModal" role="dialog" aria-modal="true" aria-labelledby="wbpTitle" aria-describedby="wbpDesc">
+    <h2 class="wbp-title" id="wbpTitle">어떤 이미지로 저장할까요?</h2>
+    <p class="wbp-desc" id="wbpDesc">'이번 주 읽기표 저장' 버튼을 누르면 이 창만 쏙 떠요!</p>
+    <button type="button" class="wbp-opt wbp-opt-personal" id="wbpPersonal">
+      <span class="wbp-opt-title">내 체크 포함 저장</span>
+      <span class="wbp-opt-sub">완료 ✓ · 0/5 · 2/5 내 진행 현황 그대로</span>
+    </button>
+    <button type="button" class="wbp-opt wbp-opt-group" id="wbpGroup">
+      <span class="wbp-opt-title">구역방 공유용 저장 (범위만)</span>
+      <span class="wbp-opt-sub">내 체크 빼고 월~주일 성경 범위 + 잠언만 깔끔하게!</span>
+    </button>
+    <button type="button" class="wbp-close" id="wbpClose">닫기</button>
+  </div>
+</div>
+
+<!-- v42 — 개인 묵상(벌금 OFF)으로 바꿀 때 확인 팝업 (연노랑 톤 · 취소 / 바꾸기) -->
+<div class="pre-save-backdrop" id="fineConfirmBackdrop" hidden aria-hidden="true">
+  <div class="pre-save-modal" id="fineConfirmModal" role="dialog" aria-modal="true" aria-labelledby="fineConfirmTitle" aria-describedby="fineConfirmDesc">
+    <div class="pre-save-badge">개인 묵상 모드</div>
+    <h2 class="pre-save-title" id="fineConfirmTitle">개인 묵상(벌금 OFF)으로 바꿀까요?</h2>
+    <p class="pre-save-desc" id="fineConfirmDesc">기존 체크 기록과 벌금 설정은 그대로 남아 있어서, 언제든 다시 '소모임 함께(벌금 ON)'로 돌아올 수 있어요!</p>
+    <div class="pre-save-actions">
+      <button type="button" class="pre-save-btn secondary" id="fineConfirmCancel">취소</button>
+      <button type="button" class="pre-save-btn primary" id="fineConfirmOk">바꾸기</button>
     </div>
   </div>
 </div>
@@ -6026,6 +6422,433 @@ h1,
     ctx.restore();
   }
 
+  // ==========================================================================
+  // v42 — ① 오늘 말씀 인증 PNG (1080×1080) · ② 이번 주 읽기표 PNG (1080×1080)
+  //   · 캔버스에 직접 그려 toDataURL(Base64) → downloadCanvasPng(기존 표 저장과 같은 길)
+  //   · 외부 이미지 URL 없음(캔버스 오염 없음) · blob 전용 길 아님 · 새 저장 키 없음
+  // ==========================================================================
+  const V42_GOTHIC = '"Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
+  const V42_SITE = 'sohi1103.github.io/devotion/';
+
+  function v42FitSize(ctx, text, maxW, weight, family, sizes) {
+    for (let i = 0; i < sizes.length; i++) {
+      ctx.font = weight + ' ' + sizes[i] + 'px ' + family;
+      if (ctx.measureText(text).width <= maxW) return sizes[i];
+    }
+    return sizes[sizes.length - 1];
+  }
+
+  // 책 묶음 경계(' · ')에서만 줄을 바꾼다 — 줄 끝의 ' ·' 는 남긴다
+  function v42WrapGroups(ctx, groups, maxW, weight, family, size) {
+    ctx.font = weight + ' ' + size + 'px ' + family;
+    const lines = [];
+    let cur = '';
+    for (let i = 0; i < groups.length; i++) {
+      const piece = groups[i] + (i < groups.length - 1 ? ' · ' : '');
+      if (cur && ctx.measureText((cur + piece).trim()).width > maxW) {
+        lines.push(cur.replace(/\s+$/, ''));
+        cur = piece;
+      } else {
+        cur += piece;
+      }
+    }
+    if (cur.trim()) lines.push(cur.replace(/\s+$/, ''));
+    return lines;
+  }
+
+  function v42DateYmd(dateObj) {
+    const p2 = function(n) { return (n < 10 ? '0' : '') + n; };
+    return dateObj.getFullYear() + '.' + p2(dateObj.getMonth() + 1) + '.' + p2(dateObj.getDate()) +
+      ' (' + KOR_WEEKDAYS[dateObj.getDay()] + ')';
+  }
+
+  function v42WeekdayDate(dateObj) {
+    const wd = dateObj.getDay() === 0 ? '주일' : KOR_WEEKDAYS[dateObj.getDay()];
+    return wd + ' ' + (dateObj.getMonth() + 1) + '/' + dateObj.getDate();
+  }
+
+  // ① 오늘 말씀 인증 저장 — 지금 카드에 보이는 날(오늘이면 오늘)의 1080×1080 인증 카드
+  function exportBibleDailyCertPng() {
+    const st = bibleCurrentState();
+    if (st.showCompletion) return;
+    const data = bibleDayData(st.dayNum);
+    const dayCount = data.chips.length;
+    const readArr = bibleValidRead(fmtKey(data.date), dayCount);
+    const info = bibleProgressInfo(data, '오늘');
+    const provOn = isProverbsRead(info.readKey);
+    const provCh = data.date.getDate();
+    const W = 1080, H = 1080;
+    const canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    const HAND = activeFont.exportFont;
+    const diag = { kind: 'daily-cert', dayNum: st.dayNum, dateKey: info.readKey, todayRead: info.todayRead,
+      dayCount: dayCount, totalRead: info.totalRead, provCh: provCh, provOn: provOn,
+      titleLines: 0, titleSize: 0, title: '', overflows: [], pills: [] };
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, W, H);
+    // 바깥 검은 둥근 테두리 (기존 주간 표 PNG 와 같은 결)
+    ctx.strokeStyle = '#18181B';
+    ctx.lineWidth = 5;
+    roundRect(ctx, 54, 54, W - 108, H - 108, 46);
+    ctx.stroke();
+
+    const innerL = 104, innerR = W - 104, innerW = innerR - innerL;
+
+    // 머리줄 — 오늘의 말씀 인증 · 날짜
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#18181B';
+    ctx.font = '800 42px ' + V42_GOTHIC;
+    ctx.fillText('오늘의 말씀 인증', innerL, 148);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#6B7280';
+    ctx.font = '600 28px ' + V42_GOTHIC;
+    ctx.fillText(v42DateYmd(data.date), innerR, 148);
+    ctx.strokeStyle = '#E5E7EB';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(innerL, 184); ctx.lineTo(innerR, 184); ctx.stroke();
+
+    // 제목 — 책 묶음 경계에서만 줄바꿈 · 노란 형광펜 하이라이트 (긴 224일차도 2줄 안에)
+    const titleGroups = data.groups.map(function(g) {
+      return g.name + ' ' + ((g.start === g.end) ? (g.start + '장') : (g.start + '–' + g.end + '장'));
+    });
+    let titleSize = 0, titleLines = [];
+    const titleSizes = [72, 64, 56, 50, 44, 40, 36];
+    for (let i = 0; i < titleSizes.length; i++) {
+      const sz = titleSizes[i];
+      const lines = v42WrapGroups(ctx, titleGroups, innerW - 16, '700', HAND, sz);
+      ctx.font = '700 ' + sz + 'px ' + HAND;
+      const ok = lines.length <= 2 && lines.every(function(l) { return ctx.measureText(l).width <= innerW - 8; });
+      if (ok) { titleSize = sz; titleLines = lines; break; }
+    }
+    if (!titleSize) { titleSize = 36; titleLines = v42WrapGroups(ctx, titleGroups, innerW - 16, '700', HAND, 36); }
+    diag.titleLines = titleLines.length; diag.titleSize = titleSize; diag.title = titleLines.join(' / ');
+    const titleBoxTop = 200, titleBoxH = 176, titleLH = Math.round(titleSize * 1.18);
+    const titleBlockH = titleLines.length * titleLH;
+    const titleTop = titleBoxTop + Math.round((titleBoxH - titleBlockH) / 2);
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'left';
+    for (let li = 0; li < titleLines.length; li++) {
+      const ly = titleTop + li * titleLH + Math.round(titleLH / 2) + 4;
+      ctx.font = '700 ' + titleSize + 'px ' + HAND;
+      const tw = ctx.measureText(titleLines[li]).width;
+      if (tw > innerW - 4) diag.overflows.push('title-line-' + li + ':' + Math.round(tw));
+      // 노란 형광펜 — 글자 뒤 아래쪽에 둥근 막대
+      ctx.save();
+      ctx.fillStyle = '#FEF08A';
+      roundRect(ctx, innerL - 6, ly - titleSize * 0.12, Math.min(tw + 22, innerW + 10), titleSize * 0.62, Math.min(18, titleSize * 0.22));
+      ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = '#18181B';
+      ctx.fillText(titleLines[li], innerL, ly);
+    }
+
+    // 장별 체크 알약 5개 (1장 ✓ … · 책이 바뀌는 날은 '살전 5')
+    let y = 402;
+    const pillGap = 12;
+    const pillW = (innerW - pillGap * (dayCount - 1)) / dayCount;
+    const pillH = 96;
+    for (let i = 0; i < dayCount; i++) {
+      const c = data.chips[i];
+      const on = readArr.indexOf(i + 1) !== -1;
+      const px = innerL + i * (pillW + pillGap);
+      diag.pills.push({ label: c.label, on: on });
+      ctx.save();
+      ctx.fillStyle = on ? '#E8F8F0' : '#F4F4F5';
+      ctx.strokeStyle = on ? '#49B675' : '#D4D4D8';
+      ctx.lineWidth = 2.6;
+      roundRect(ctx, px, y, pillW, pillH, 22);
+      ctx.fill(); ctx.stroke();
+      const labSize = v42FitSize(ctx, c.label, pillW - 18, '700', V42_GOTHIC, [30, 26, 22, 20, 18]);
+      if (ctx.measureText(c.label).width > pillW - 12) diag.overflows.push('pill-' + i + ':' + c.label);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = on ? '#166534' : '#71717A';
+      ctx.font = '700 ' + labSize + 'px ' + V42_GOTHIC;
+      ctx.fillText(c.label, px + pillW / 2, y + 32);
+      ctx.fillStyle = on ? '#1E9E63' : '#A1A1AA';
+      ctx.font = '800 32px ' + V42_GOTHIC;
+      ctx.fillText(on ? '✓' : '○', px + pillW / 2, y + 69);
+      ctx.restore();
+    }
+    y += pillH + 22;
+
+    // 잠언 줄 — 연핑크 둥근 상자 (잠언 배지 + 잠언 X장 + 읽으면 ✓)
+    const provH = 88;
+    ctx.save();
+    ctx.fillStyle = '#FFF1F2';
+    ctx.strokeStyle = '#FECDD3';
+    ctx.lineWidth = 2.6;
+    roundRect(ctx, innerL, y, innerW, provH, 22);
+    ctx.fill(); ctx.stroke();
+    const badgeW2 = 96, badgeH2 = 46;
+    ctx.fillStyle = '#FFE4E6';
+    ctx.strokeStyle = '#FDA4AF';
+    ctx.lineWidth = 2.2;
+    roundRect(ctx, innerL + 22, y + (provH - badgeH2) / 2, badgeW2, badgeH2, 23);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#BE123C';
+    ctx.font = '800 25px ' + V42_GOTHIC;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('잠언', innerL + 22 + badgeW2 / 2, y + provH / 2 + 1);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#18181B';
+    ctx.font = '700 30px ' + V42_GOTHIC;
+    ctx.fillText('잠언 ' + provCh + '장', innerL + 22 + badgeW2 + 18, y + provH / 2 + 1);
+    if (provOn) {
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#1E9E63';
+      ctx.font = '800 38px ' + V42_GOTHIC;
+      ctx.fillText('✓', innerR - 30, y + provH / 2 + 1);
+    }
+    ctx.restore();
+
+    // 진행 요약 — 오늘 X/5장 · 전체 Y / 1,189장 (Z%) + 초록 진행 막대 + 완독 예정
+    const sumCenterY = 664;
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#18181B';
+    const sumText = '오늘 ' + info.todayRead + '/' + dayCount + '장 · 전체 ' + bibleComma(info.totalRead) +
+      ' / ' + bibleComma(BIBLE_TOTAL) + '장 (' + biblePctText(info.totalPct) + ')';
+    const sumSize = v42FitSize(ctx, sumText, innerW, '700', V42_GOTHIC, [30, 27, 24, 21]);
+    ctx.font = '700 ' + sumSize + 'px ' + V42_GOTHIC;
+    if (ctx.measureText(sumText).width > innerW + 0.5) diag.overflows.push('summary');
+    ctx.fillText(sumText, innerL, sumCenterY);
+    const barY = sumCenterY + 32, barH = 16;
+    ctx.fillStyle = '#E5E7EB';
+    roundRect(ctx, innerL, barY, innerW, barH, barH / 2);
+    ctx.fill();
+    if (info.totalPct > 0) {
+      const fw = Math.min(innerW, Math.max(14, innerW * info.totalPct / 100));
+      ctx.save();
+      ctx.fillStyle = '#4EAD72';
+      roundRect(ctx, innerL, barY, innerW, barH, barH / 2);
+      ctx.clip();
+      ctx.fillRect(innerL, barY, fw, barH);
+      ctx.restore();
+    }
+    ctx.fillStyle = '#71717A';
+    const etaSize = v42FitSize(ctx, info.etaText, innerW, '600', V42_GOTHIC, [23, 21, 19]);
+    ctx.font = '600 ' + etaSize + 'px ' + V42_GOTHIC;
+    if (ctx.measureText(info.etaText).width > innerW + 0.5) diag.overflows.push('eta');
+    ctx.fillText(info.etaText, innerL, barY + barH + 34);
+
+    // 바닥줄 — 함께 읽기 · 주소
+    ctx.strokeStyle = '#E5E7EB';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(innerL, 906); ctx.lineTo(innerR, 906); ctx.stroke();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#9CA3AF';
+    ctx.font = '600 23px ' + V42_GOTHIC;
+    ctx.fillText('함께 읽기 · ' + V42_SITE, W / 2, 956);
+
+    window.__v42LastCertDiag = diag;
+    downloadCanvasPng(canvas, '경건생활_말씀인증_' + info.readKey + '.png');
+  }
+
+  // ② 이번 주 읽기표 저장 — 지금 표가 보여 주는 주(3·4·7일)의 1080×1080 읽기표
+  //    mode 'personal' = 내 체크 포함 저장 (완료 ✓ · X/5 · 0/5 · 예정 + 주간 합계)
+  //    mode 'group'    = 구역방 공유용 저장 (범위만 — 내 체크 없이 성경 범위 + 잠언 X장)
+  function bibleWeekPngTitle(days) {
+    for (let i = 0; i < days.length; i++) {
+      if (days[i].date.getDate() === 1) return (days[i].date.getMonth() + 1) + '월 1주차 성경읽기표';
+    }
+    if (!days.length) return '성경읽기표';
+    const a = days[0].date, b = days[days.length - 1].date;
+    const left = (a.getMonth() + 1) + '/' + a.getDate();
+    const right = (b.getMonth() + 1) + '/' + b.getDate();
+    return (left === right ? left : left + '~' + right) + ' 성경읽기표';
+  }
+
+  // 이번 주 범위 — 같은 책이면 '창세기 16–50장', 책이 바뀌면 '엡 4장 ~ 히 2장'
+  function bibleWeekPngRange(days) {
+    if (!days.length) return '';
+    const first = bibleDayData(days[0].dayNum), last = bibleDayData(days[days.length - 1].dayNum);
+    const fg = first.groups[0], lg = last.groups[last.groups.length - 1];
+    if (fg.name === lg.name) {
+      return fg.name + ' ' + (fg.start === lg.end ? (fg.start + '장') : (fg.start + '–' + lg.end + '장'));
+    }
+    return fg.short + ' ' + fg.start + '장 ~ ' + lg.short + ' ' + lg.end + '장';
+  }
+
+  function exportBibleWeekPng(mode) {
+    const isGroup = mode === 'group';
+    const monday = bibleTableWeek();
+    const days = bibleWeekDaysFor(monday);
+    if (!days.length) return;
+    const st = bibleCurrentState();
+    const todayKeyV42 = fmtKey(today);
+    const W = 1080, H = 1080;
+    const canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    const title = bibleWeekPngTitle(days);
+    const weekRange = bibleWeekPngRange(days);
+    let weekRead = 0, weekTotal = 0;
+    days.forEach(function(it) {
+      const d0 = bibleDayData(it.dayNum);
+      weekTotal += d0.chips.length;
+      weekRead += bibleValidRead(fmtKey(it.date), d0.chips.length).length;
+    });
+    const subtitle = isGroup
+      ? ('하루 5장씩 · 이번 주 범위: ' + weekRange)
+      : ('하루 5장씩 · 매일 자정 업데이트 · 주간 ' + weekRead + '/' + weekTotal + '장');
+    const diag = { kind: isGroup ? 'weekly-bible-group' : 'weekly-bible', mode: isGroup ? 'group' : 'personal',
+      weekKey: fmtKey(monday), days: days.length, title: title, subtitle: subtitle, weekRange: weekRange,
+      weekRead: weekRead, weekTotal: weekTotal, rows: [], overflows: [], overlaps: [] };
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, W, H);
+    // 바깥 검은 둥근 테두리
+    ctx.strokeStyle = '#18181B';
+    ctx.lineWidth = 5;
+    roundRect(ctx, 54, 54, W - 108, H - 108, 46);
+    ctx.stroke();
+
+    const innerL = 104, innerR = W - 104, innerW = innerR - innerL;
+
+    // 제목 + 부제
+    diag.title = title;
+    const titleSize = v42FitSize(ctx, title, innerW, '800', V42_GOTHIC, [48, 44, 40, 36, 32]);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#18181B';
+    ctx.font = '800 ' + titleSize + 'px ' + V42_GOTHIC;
+    if (ctx.measureText(title).width > innerW + 0.5) diag.overflows.push('title');
+    ctx.fillText(title, innerL, 138);
+    const subSize = v42FitSize(ctx, subtitle, innerW, '600', V42_GOTHIC, [23, 21, 19, 17]);
+    ctx.fillStyle = '#6B7280';
+    ctx.font = '600 ' + subSize + 'px ' + V42_GOTHIC;
+    if (ctx.measureText(subtitle).width > innerW + 0.5) diag.overflows.push('subtitle');
+    ctx.fillText(subtitle, innerL, 188);
+    ctx.strokeStyle = '#E5E7EB';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(innerL, 222); ctx.lineTo(innerR, 222); ctx.stroke();
+
+    // 줄 — 보여 주는 날들(3·4·7일)에 맞춰 높이를 고르게 편다
+    const n = days.length;
+    const rowX = 96, rowW = W - 192, gap = 10;
+    const areaTop = 252, areaBottom = 884;
+    const rowH = Math.min(104, Math.floor((areaBottom - areaTop - gap * (n - 1)) / n));
+    const startY = areaTop;
+    const pillW = 156, pillH = 54, pillRightPad = 22;
+    const pillX = rowX + rowW - pillRightPad - pillW;
+    const passX = rowX + 196;
+    const passMaxW = pillX - 18 - passX;
+
+    for (let i = 0; i < n; i++) {
+      const it = days[i];
+      const data = bibleDayData(it.dayNum);
+      const readKey = fmtKey(it.date);
+      const dayCount = data.chips.length;
+      const readCount = bibleValidRead(readKey, dayCount).length;
+      const isToday = it.dayNum === st.todayDay && !st.showCompletion;
+      const isFuture = readKey > todayKeyV42;
+      const isDone = readCount >= dayCount;
+      const isPartial = readCount > 0 && !isDone;
+      const ry = startY + i * (rowH + gap);
+      const cy = ry + rowH / 2;
+
+      let rowBg, rowLine, dateInk, badgeText, badgeBg, badgeLine, badgeInk;
+      if (isGroup) {
+        rowBg = isToday ? '#EFF6FF' : '#F8FAFC';
+        rowLine = isToday ? '#BFDBFE' : '#E5E7EB';
+        dateInk = isToday ? '#2563EB' : '#18181B';
+        badgeText = '잠언 ' + it.date.getDate() + '장';
+        badgeBg = '#FFF1F2'; badgeLine = '#FECDD3'; badgeInk = '#BE123C';
+      } else if (isDone) {
+        rowBg = '#EFFBF3'; rowLine = '#B7E4C7'; dateInk = '#1F7A4C';
+        badgeText = '완료 ✓'; badgeBg = '#DCF5E5'; badgeLine = '#B7E4C7'; badgeInk = '#1F7A4C';
+      } else if (isPartial) {
+        rowBg = '#EFF6FF'; rowLine = '#BFDBFE'; dateInk = '#2563EB';
+        badgeText = readCount + '/' + dayCount; badgeBg = '#DBEAFE'; badgeLine = '#BFDBFE'; badgeInk = '#1D4ED8';
+      } else if (isFuture) {
+        rowBg = '#F8FAFC'; rowLine = '#E5E7EB'; dateInk = '#18181B';
+        badgeText = '예정'; badgeBg = '#EEF0F3'; badgeLine = '#E2E5EA'; badgeInk = '#71717A';
+      } else {
+        rowBg = '#FFFBEB'; rowLine = '#FDE68A'; dateInk = '#B45309';
+        badgeText = '0/' + dayCount; badgeBg = '#FEF3C7'; badgeLine = '#FDE68A'; badgeInk = '#854D0E';
+      }
+
+      ctx.save();
+      ctx.fillStyle = rowBg;
+      ctx.strokeStyle = rowLine;
+      ctx.lineWidth = 2.6;
+      roundRect(ctx, rowX, ry, rowW, rowH, 24);
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+
+      // 날짜/요일
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = dateInk;
+      const dateText = v42WeekdayDate(it.date);
+      const dateSize = v42FitSize(ctx, dateText, 150, '800', V42_GOTHIC, [29, 26, 23, 21]);
+      ctx.font = '800 ' + dateSize + 'px ' + V42_GOTHIC;
+      if (ctx.measureText(dateText).width > 156) diag.overflows.push('date-' + it.dayNum);
+      ctx.fillText(dateText, rowX + 30, cy + 1);
+
+      // 지문 — 한 권인 날은 전체 책 이름('창세기 1–5장'), 여러 권인 날은 짧은 책 이름('살전 5장 · 살후 1–3장 · 딤전 1장')
+      //        긴 여러 권 날은 책 묶음 경계에서만 두 줄 · 글씨는 자동으로 줄여 넘침 0
+      const groups = data.groups.length === 1 ? [data.label] : data.groups.map(function(g) {
+        return (g.start === g.end) ? (g.short + ' ' + g.start + '장') : (g.short + ' ' + g.start + '–' + g.end + '장');
+      });
+      let passSize = 0, passLines = null;
+      const passSizes = [30, 28, 26, 24, 22, 20];
+      for (let si = 0; si < passSizes.length; si++) {
+        const sz = passSizes[si];
+        const lines = v42WrapGroups(ctx, groups, passMaxW, '700', V42_GOTHIC, sz);
+        ctx.font = '700 ' + sz + 'px ' + V42_GOTHIC;
+        const ok = lines.length <= 2 && lines.length <= Math.floor(rowH / (sz * 1.16)) &&
+          lines.every(function(l) { return ctx.measureText(l).width <= passMaxW; });
+        if (ok) { passSize = sz; passLines = lines; break; }
+      }
+      if (!passSize) { passSize = 20; passLines = v42WrapGroups(ctx, groups, passMaxW, '700', V42_GOTHIC, 20); }
+      ctx.font = '700 ' + passSize + 'px ' + V42_GOTHIC;
+      ctx.fillStyle = '#18181B';
+      const lh = Math.round(passSize * 1.18);
+      let widest = 0;
+      for (let li = 0; li < passLines.length; li++) {
+        const lw = ctx.measureText(passLines[li]).width;
+        widest = Math.max(widest, lw);
+        if (lw > passMaxW + 0.5) diag.overflows.push('passage-' + it.dayNum + '-' + li);
+        const ly = cy + 1 + (li - (passLines.length - 1) / 2) * lh;
+        ctx.fillText(passLines[li], passX, ly);
+      }
+      if (passX + widest > pillX - 6) diag.overlaps.push('passage-pill-' + it.dayNum);
+
+      // 오른쪽 알약 — personal: 완료 ✓ / X/5 / 0/5 / 예정 · group: 잠언 X장 (연핑크)
+      ctx.save();
+      ctx.fillStyle = badgeBg;
+      ctx.strokeStyle = badgeLine;
+      ctx.lineWidth = 2.4;
+      roundRect(ctx, pillX, cy - pillH / 2, pillW, pillH, pillH / 2);
+      ctx.fill(); ctx.stroke();
+      const stSize = v42FitSize(ctx, badgeText, pillW - 20, '800', V42_GOTHIC, [25, 23, 21, 19, 18]);
+      ctx.font = '800 ' + stSize + 'px ' + V42_GOTHIC;
+      ctx.fillStyle = badgeInk;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(badgeText, pillX + pillW / 2, cy + 1);
+      ctx.restore();
+
+      if (isGroup) {
+        diag.rows.push({ dayNum: it.dayNum, date: readKey, passage: passLines.join(' / '), passSize: passSize, proverb: badgeText });
+      } else {
+        diag.rows.push({ dayNum: it.dayNum, date: readKey, passage: passLines.join(' / '), passSize: passSize, status: badgeText });
+      }
+    }
+
+    // 바닥줄 — personal: 같이 읽기 · group: 함께 읽기
+    ctx.strokeStyle = '#E5E7EB';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(innerL, 906); ctx.lineTo(innerR, 906); ctx.stroke();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#9CA3AF';
+    ctx.font = '600 23px ' + V42_GOTHIC;
+    ctx.fillText((isGroup ? '함께 읽기 · ' : '같이 읽기 · ') + V42_SITE, W / 2, 956);
+
+    window.__v42LastWeekDiag = diag;
+    downloadCanvasPng(canvas, '경건생활_읽기표_' + (isGroup ? '구역공유_' : '') + fmtKey(monday) + '.png');
+  }
+
   function downloadCanvasPng(canvas, fileName) {
     const dataUrl = canvas.toDataURL('image/png');
     const previewBox = document.getElementById('exportPreview');
@@ -6125,7 +6948,8 @@ h1,
 
     // v21 — 이미지 저장은 항상 닫힌 깔끔한 모습: 벌금 남음이면 닫힌 칩만(말풍선 없음), 0원 달성이면 칩 줄을 생략한다
     const fg = computeGoals(weekKey);
-    const pngChips = fg.total > 0 ? goalReasonChips(fg) : [];
+    const fineOff = isFineModeOff(); // v42 — 개인 묵상(벌금 OFF)이면 금액·이유 칩을 그리지 않는다
+    const pngChips = (!fineOff && fg.total > 0) ? goalReasonChips(fg) : [];
     const chipAreaPadX = 36;
     const chipH = 32, chipGap = 8, chipRowGap = 8;
     const chipPadTop = 12, chipPadBottom = 14;
@@ -6448,15 +7272,17 @@ h1,
     const fFinalOn = isFinalOn(weekKey);
     const fFinalFine = fFinalOn && fg.total > 0;
     const fFinalOk = fFinalOn && fg.total === 0;
-    const fColor = fFinalOn
-      ? (fg.total > 0 ? '#C93443' : '#1F7A4C')
-      : (fAllClear ? '#2F6CB5' : (fg.total > 0 ? '#C93443' : '#1F7A4C'));
-    const fRoleLabel = goalRoleInfo(fg.role).label;
-    const fBandBg = fFinalOk ? '#EAF7EF' : (fFinalFine ? '#FFF0F2' : '#FFFFFF');
+    const fColor = fineOff
+      ? '#71717A'
+      : (fFinalOn
+        ? (fg.total > 0 ? '#C93443' : '#1F7A4C')
+        : (fAllClear ? '#2F6CB5' : (fg.total > 0 ? '#C93443' : '#1F7A4C')));
+    const fRoleLabel = fineOff ? '개인 묵상 모드' : goalRoleInfo(fg.role).label;
+    const fBandBg = fineOff ? '#FFFFFF' : (fFinalOk ? '#EAF7EF' : (fFinalFine ? '#FFF0F2' : '#FFFFFF'));
     const fBandLine = '#18181B'; // v19 — '말씀암송 · 2청자리' 아래 구분선은 세 상태 모두 진한 검정
-    const fBadgeBg = fFinalOn ? 'rgba(255, 255, 255, 0.9)' : '#EEEFF2';
-    const fBadgeLine = fFinalOk ? '#CDE5D6' : (fFinalFine ? '#F1D0D5' : null);
-    const fBadgeInk = fFinalOn ? '#444444' : '#52525B';
+    const fBadgeBg = fineOff ? '#F4F4F5' : (fFinalOn ? 'rgba(255, 255, 255, 0.9)' : '#EEEFF2');
+    const fBadgeLine = fineOff ? '#E4E4E7' : (fFinalOk ? '#CDE5D6' : (fFinalFine ? '#F1D0D5' : null));
+    const fBadgeInk = fineOff ? '#52525B' : (fFinalOn ? '#444444' : '#52525B');
 
     ctx.save();
     // v18(B안) 결과 색 띠 배경 — 카드 둥근 모서리 안쪽만 칠한다
@@ -6499,36 +7325,40 @@ h1,
     ctx.textAlign = 'left';
     ctx.font = '600 22px ' + fineGothic;
     ctx.fillStyle = '#222222';
-    const fineLabelText = fFinalOn ? '최종' : '벌금';
+    const fineLabelText = fineOff ? '' : (fFinalOn ? '최종' : '벌금');
     const fineLabelX = badgeX + badgeW + 14;
     ctx.fillText(fineLabelText, fineLabelX, fineCy + 1);
     const fineLabelW = ctx.measureText(fineLabelText).width;
 
     // 금액 — 꾸미기 글씨체(Gaegu) 굵게 · 빨강(벌금) / 초록(0원 면제) / 파랑(100% 올클리어 · OFF)
-    ctx.font = '700 34px ' + activeFont.exportFont;
+    // v42 — 개인 묵상(벌금 OFF)이면 금액 대신 잔잔한 안내만
+    ctx.font = fineOff ? ('700 26px ' + fineGothic) : ('700 34px ' + activeFont.exportFont);
     ctx.fillStyle = fColor;
-    ctx.fillText(goalWon(fg.total), fineLabelX + fineLabelW + 12, fineCy + 1);
+    ctx.fillText(fineOff ? '벌금 계산 OFF' : goalWon(fg.total), fineLabelX + fineLabelW + 12, fineCy + 1);
 
     // 오른쪽 '최종?' / '✓ 최종' 버튼 — OFF 흰 바탕 + 회색 테두리(#D4D4D4) · ON 결과 색 배지 + 흰 글씨
-    const finalBtnText = fFinalOn ? '✓ 최종' : '최종?';
-    ctx.font = '800 21px ' + fineGothic;
-    const finalBtnTextW = ctx.measureText(finalBtnText).width;
-    const finalBtnH = 38;
-    const finalBtnW = Math.max(76, Math.ceil(finalBtnTextW) + 38);
-    const finalBtnX = tx + tw - 28 - finalBtnW;
-    const finalBtnY = fineCy - finalBtnH / 2;
-    ctx.fillStyle = fFinalOk ? '#52B788' : (fFinalFine ? '#EF6C75' : '#FFFFFF');
-    roundRect(ctx, finalBtnX, finalBtnY, finalBtnW, finalBtnH, finalBtnH / 2);
-    ctx.fill();
-    if (!fFinalOn) {
-      ctx.strokeStyle = '#D4D4D4';
-      ctx.lineWidth = 2.4;
+    // v42 — 개인 묵상(벌금 OFF)이면 버튼 없음
+    if (!fineOff) {
+      const finalBtnText = fFinalOn ? '✓ 최종' : '최종?';
+      ctx.font = '800 21px ' + fineGothic;
+      const finalBtnTextW = ctx.measureText(finalBtnText).width;
+      const finalBtnH = 38;
+      const finalBtnW = Math.max(76, Math.ceil(finalBtnTextW) + 38);
+      const finalBtnX = tx + tw - 28 - finalBtnW;
+      const finalBtnY = fineCy - finalBtnH / 2;
+      ctx.fillStyle = fFinalOk ? '#52B788' : (fFinalFine ? '#EF6C75' : '#FFFFFF');
       roundRect(ctx, finalBtnX, finalBtnY, finalBtnW, finalBtnH, finalBtnH / 2);
-      ctx.stroke();
+      ctx.fill();
+      if (!fFinalOn) {
+        ctx.strokeStyle = '#D4D4D4';
+        ctx.lineWidth = 2.4;
+        roundRect(ctx, finalBtnX, finalBtnY, finalBtnW, finalBtnH, finalBtnH / 2);
+        ctx.stroke();
+      }
+      ctx.fillStyle = fFinalOn ? '#FFFFFF' : '#777777';
+      ctx.textAlign = 'center';
+      ctx.fillText(finalBtnText, finalBtnX + finalBtnW / 2, fineCy + 1);
     }
-    ctx.fillStyle = fFinalOn ? '#FFFFFF' : '#777777';
-    ctx.textAlign = 'center';
-    ctx.fillText(finalBtnText, finalBtnX + finalBtnW / 2, fineCy + 1);
     ctx.restore();
 
     // ---- v21: 벌금 이유 칩(닫힌 모습만 · 말풍선 없음 · 1~2줄 자동 줄바꿈) ----
@@ -6596,6 +7426,14 @@ h1,
     ctx.lineTo(tx + tw - 2, stepTop);
     ctx.stroke();
 
+    if (fineOff) {
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#71717A';
+      ctx.font = '600 20px ' + fineGothic;
+      ctx.fillText('개인 묵상 모드 중 — 벌금 계산이 잠시 꺼져 있어요', tx + tw / 2, stepTop + stepH / 2);
+      ctx.restore();
+    } else {
     const stepPadX = 36;
     const stepLeftX = tx + stepPadX;
     const stepRightX = tx + tw - stepPadX;
@@ -6643,6 +7481,7 @@ h1,
     // v25 — 문구 옆에 글씨와 똑같은 색(#777777)의 작은 벡터 하트 (컬러 이모지 아님)
     drawMiniHeart(ctx, stepLeftX + stepSubW + 9, stepSubY + 0.5, 14, '#777777');
     ctx.restore();
+    }
 
     // v18 — 색 띠·배경 채움이 카드 테두리 안쪽을 덮지 않도록 바깥 테두리를 한 번 더 그려 또렷하게
     ctx.save();
@@ -6799,7 +7638,7 @@ h1,
   function handleSaveImageClick() {
     const weekKey = fmtKey(activeMonday);
     // v28 — 일요일 이번 주가 아니면(토요일·평일·지난 주) 팝업 없이 바로 저장
-    if (!isPreSaveCheckOn(weekKey)) {
+    if (isFineModeOff() || !isPreSaveCheckOn(weekKey)) {
       exportSheetPng();
       return;
     }
@@ -8407,6 +9246,7 @@ h1,
         '<div class="bc-hair bc-hair-actions"></div>' +
         '<div class="bc-actions" id="bcActions"></div>' +
         bibleProverbsStrip(data.date) +
+        '<button type="button" class="bc-cert-btn" data-bc-action="save-cert">오늘 말씀 인증 저장</button>' +
         '<div class="bc-note">※ 짧게 누르면 듣기 · 체크로 장별 읽음 표시</div>' +
         miniHelper +
       '</div>';
@@ -9237,6 +10077,7 @@ h1,
       else if (action === 'today') { bibleView = null; renderBibleCard(); }
       else if (action === 'day1') { bibleView = 1; renderBibleCard(); }
       else if (action === 'done') { bibleView = 'done'; renderBibleCard(); }
+      else if (action === 'save-cert') { exportBibleDailyCertPng(); }
     });
   }
 
@@ -9549,6 +10390,8 @@ h1,
       '<div class="bwt-inner">' +
         headHtml.replace('__SUM__', bibleEsc(sumText)) +
         '<div class="bwt-rows">' + rows + '</div>' +
+        '<button type="button" class="bwt-save" data-bwt-action="save-week-png">이번 주 읽기표 저장</button>' +
+        '<div class="bwt-save-hint">※ 누르면 내 체크 포함 / 구역방 공유용(범위만) 선택!</div>' +
         '<div class="bwt-note">※ 표 일을 누르면 그날 성경읽기로 바로 이동해요</div>' +
       '</div>';
   }
@@ -9619,7 +10462,10 @@ h1,
       const t = e.target && e.target.closest ? e.target.closest('[data-bwt-action]') : null;
       if (!t || !el.contains(t)) return;
       const action = t.getAttribute('data-bwt-action');
-      if (action === 'toggle-day') {
+      if (action === 'save-week-png') {
+        e.stopPropagation();
+        openWeekSavePicker();
+      } else if (action === 'toggle-day') {
         // 동그란 체크는 이 줄만 — 줄 고르기(pick-day)로 번지지 않게 막는다
         e.stopPropagation();
         if (t.disabled) return;
@@ -10083,6 +10929,130 @@ h1,
     if (biblePlayer) biblePosFlush();
   });
 
+  // ==========================================================================
+  // v42 — ② 이번 주 읽기표 저장 선택 팝업
+  //   · '이번 주 읽기표 저장' → 어떤 이미지로 저장할까요? (내 체크 포함 / 구역방 공유용(범위만) / 닫기)
+  //   · 고르면 닫으면서 바로 exportBibleWeekPng('personal' | 'group') → downloadCanvasPng
+  // ==========================================================================
+  const weekSavePicker = document.getElementById('weekSavePicker');
+  let weekSavePickerOpen = false;
+  function openWeekSavePicker() {
+    if (!weekSavePicker) { exportBibleWeekPng('personal'); return; }
+    weekSavePickerOpen = true;
+    weekSavePicker.hidden = false;
+    weekSavePicker.setAttribute('aria-hidden', 'false');
+    void weekSavePicker.offsetWidth;
+    weekSavePicker.classList.add('show');
+    const first = document.getElementById('wbpPersonal');
+    if (first) setTimeout(function() { try { first.focus({ preventScroll: true }); } catch (e) {} }, 30);
+  }
+  function closeWeekSavePicker() {
+    if (!weekSavePicker) return;
+    weekSavePickerOpen = false;
+    weekSavePicker.classList.remove('show');
+    weekSavePicker.setAttribute('aria-hidden', 'true');
+    setTimeout(function() { if (!weekSavePickerOpen) weekSavePicker.hidden = true; }, 180);
+  }
+  if (weekSavePicker) {
+    weekSavePicker.addEventListener('click', function(e) { if (e.target === weekSavePicker) closeWeekSavePicker(); });
+    const wbpP = document.getElementById('wbpPersonal');
+    const wbpG = document.getElementById('wbpGroup');
+    const wbpC = document.getElementById('wbpClose');
+    if (wbpP) wbpP.addEventListener('click', function() { closeWeekSavePicker(); exportBibleWeekPng('personal'); });
+    if (wbpG) wbpG.addEventListener('click', function() { closeWeekSavePicker(); exportBibleWeekPng('group'); });
+    if (wbpC) wbpC.addEventListener('click', closeWeekSavePicker);
+    document.addEventListener('keydown', function(e) {
+      if ((e.key === 'Escape' || e.key === 'Esc') && weekSavePickerOpen) { e.preventDefault(); closeWeekSavePicker(); }
+    });
+  }
+  window.__devotionV42WeekPicker = {
+    open: openWeekSavePicker,
+    close: closeWeekSavePicker,
+    isOpen: function() { return weekSavePickerOpen; }
+  };
+
+  // ==========================================================================
+  // v42 — ④ 개인 묵상 (벌금 OFF) / 소모임 함께 (벌금 ON) 모드 스위치
+  //   · 저장 키: devotion_fine_mode — 'off' 일 때만 OFF · 없거나 'on' 이면 ON (기본 = 기존 그대로)
+  //   · ON → OFF 는 확인 팝업(취소 / 바꾸기)을 거치고, OFF → ON 은 바로
+  //   · 어떤 저장값·벌금 설정·체크 기록도 바꾸지 않는다 — 화면에서만 숨긴다(body.fine-mode-off)
+  // ==========================================================================
+  const FINE_MODE_KEY_V42 = 'devotion_fine_mode';
+  function isFineModeOff() {
+    try { return localStorage.getItem(FINE_MODE_KEY_V42) === 'off'; } catch (e) { return false; }
+  }
+  function fineModeApplyUI() {
+    const off = isFineModeOff();
+    if (document.body) {
+      document.body.classList.toggle('fine-mode-off', off);
+      document.body.setAttribute('data-fine-mode', off ? 'off' : 'on');
+    }
+    document.querySelectorAll('[data-fine-mode-set]').forEach(function(btn) {
+      const active = (btn.getAttribute('data-fine-mode-set') === 'off') === off;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    document.querySelectorAll('.fine-off-note').forEach(function(el) {
+      if (el.hidden !== !off) el.hidden = !off;
+    });
+  }
+  function fineModeSet(off) {
+    try { localStorage.setItem(FINE_MODE_KEY_V42, off ? 'off' : 'on'); } catch (e) {}
+    fineModeApplyUI();
+  }
+  const fineConfirmBackdrop = document.getElementById('fineConfirmBackdrop');
+  let fineConfirmOpen = false;
+  function openFineConfirm() {
+    if (!fineConfirmBackdrop) return;
+    fineConfirmOpen = true;
+    fineConfirmBackdrop.hidden = false;
+    fineConfirmBackdrop.setAttribute('aria-hidden', 'false');
+    void fineConfirmBackdrop.offsetWidth;
+    fineConfirmBackdrop.classList.add('show');
+    const okBtn = document.getElementById('fineConfirmOk');
+    if (okBtn) setTimeout(function() { try { okBtn.focus({ preventScroll: true }); } catch (e) {} }, 30);
+  }
+  function closeFineConfirm() {
+    if (!fineConfirmBackdrop) return;
+    fineConfirmOpen = false;
+    fineConfirmBackdrop.classList.remove('show');
+    fineConfirmBackdrop.setAttribute('aria-hidden', 'true');
+    setTimeout(function() { if (!fineConfirmOpen) fineConfirmBackdrop.hidden = true; }, 180);
+  }
+  document.querySelectorAll('[data-fine-mode-set]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      const wantOff = btn.getAttribute('data-fine-mode-set') === 'off';
+      if (wantOff === isFineModeOff()) return;
+      if (wantOff) { openFineConfirm(); return; }   // ON → OFF 는 확인 팝업을 거친다
+      fineModeSet(false);                            // OFF → ON 은 바로
+    });
+  });
+  document.querySelectorAll('[data-fine-restore]').forEach(function(btn) {
+    btn.addEventListener('click', function() { fineModeSet(false); });
+  });
+  if (fineConfirmBackdrop) {
+    fineConfirmBackdrop.addEventListener('click', function(e) {
+      if (e.target === fineConfirmBackdrop) closeFineConfirm();
+    });
+    const fineCancelBtn = document.getElementById('fineConfirmCancel');
+    if (fineCancelBtn) fineCancelBtn.addEventListener('click', closeFineConfirm);
+    const fineOkBtn = document.getElementById('fineConfirmOk');
+    if (fineOkBtn) fineOkBtn.addEventListener('click', function() { fineModeSet(true); closeFineConfirm(); });
+    document.addEventListener('keydown', function(e) {
+      if ((e.key === 'Escape' || e.key === 'Esc') && fineConfirmOpen) { e.preventDefault(); closeFineConfirm(); }
+    });
+  }
+  fineModeApplyUI();
+
+  // QA · 확인용 작은 훅 (화면만 다룬다)
+  window.__devotionV42 = {
+    isFineModeOff: isFineModeOff,
+    fineModeSet: fineModeSet,
+    applyFineModeUI: fineModeApplyUI,
+    exportBibleDailyCertPng: exportBibleDailyCertPng,
+    exportBibleWeekPng: exportBibleWeekPng
+  };
+
   syncTabState();
   updateBibleTabState();
 
@@ -10226,6 +11196,64 @@ h1,
     isShown: function() { return !!(banner && !banner.hidden); },
     hasWaiting: function() { return !!(reg && reg.waiting); },
     check: function() { gentleUpdate(true); }
+  };
+})();
+</script>
+<script>
+/* v42 — 아이폰 홈 화면 추가 3초 안내 (공유용 PWA 전용 · 미니앱에는 없다)
+   · standalone 이 아니고 devotion_a2hs_dismissed !== '1' 일 때만 맨 위 연파랑 띠를 보여 준다.
+   · '다시 안 보기' 를 눌렀을 때만 localStorage devotion_a2hs_dismissed = '1' 을 저장한다.
+   · v40 업데이트 띠(고정 알약)가 화면에 떠 있으면 업데이트 띠가 우선 — 안내 띠는 잠시 숨긴다. */
+(function() {
+  var KEY = 'devotion_a2hs_dismissed';
+  function isStandalone() {
+    try {
+      if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return true;
+      if (window.navigator && window.navigator.standalone) return true;
+    } catch (e) {}
+    return false;
+  }
+  function hasDismissed() {
+    try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; }
+  }
+  function updateBannerShown() {
+    var ub = document.getElementById('swUpdateBanner');
+    if (!ub) return false;
+    return !ub.hidden && ub.getAttribute('aria-hidden') !== 'true';
+  }
+  function refresh() {
+    var el = document.getElementById('a2hsBanner');
+    if (!el) return false;
+    var show = !isStandalone() && !hasDismissed() && !updateBannerShown();
+    if (el.hidden !== !show) el.hidden = !show;
+    var aria = show ? 'false' : 'true';
+    if (el.getAttribute('aria-hidden') !== aria) el.setAttribute('aria-hidden', aria);
+    return show;
+  }
+  function dismiss() {
+    try { localStorage.setItem(KEY, '1'); } catch (e) {}
+    refresh();
+  }
+  function boot() {
+    var el = document.getElementById('a2hsBanner');
+    if (!el) return;
+    var btn = el.querySelector('[data-a2hs="dismiss"]');
+    if (btn) btn.addEventListener('click', dismiss);
+    try {
+      var mo = new MutationObserver(function() { refresh(); });
+      mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class', 'aria-hidden'] });
+    } catch (e) {}
+    refresh();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+  window.__devotionA2HS = {
+    refresh: refresh,
+    isShown: function() { var el = document.getElementById('a2hsBanner'); return !!(el && !el.hidden); },
+    isStandalone: isStandalone,
+    hasDismissed: hasDismissed,
+    dismiss: dismiss,
+    KEY: KEY
   };
 })();
 </script>
