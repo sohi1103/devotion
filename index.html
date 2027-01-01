@@ -10205,12 +10205,12 @@ body.fine-mode-off #finePage .fine-panels { display: none !important; }
     return short + ' ' + chip.ch + '장';
   }
 
-  // 메인 듣기 버튼 상태 — 0장 '듣기 · 드라마'(1장) / 읽는 중 'N장 이어 듣기'(안 읽은 첫 장) / 완독 '다시 듣기'(1장)
+  // 메인 듣기 버튼 상태 — 0장 '오디오 성경'(1장) / 읽는 중 'N장 이어 듣기'(안 읽은 첫 장) / 완독 '다시 듣기'(1장)
   function bibleListenCue(data, readArr) {
     const dayCount = data.chips.length;
     const count = readArr.length;
     if (count <= 0) {
-      return { mode: 'start', chipIdx: 0, btnText: '듣기 · 드라마', aria: data.label + ' 드라마바이블 듣기' };
+      return { mode: 'start', chipIdx: 0, btnText: '오디오 성경', aria: data.label + ' 오디오 성경' };
     }
     if (count >= dayCount) {
       return { mode: 'again', chipIdx: 0, btnText: '다시 듣기', aria: data.label + ' 다시 듣기' };
