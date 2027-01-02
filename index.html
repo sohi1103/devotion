@@ -605,11 +605,19 @@ h1.editable-title:focus {
   max-width: 100%;
   margin-top: 1px;
   font-size: 12.5px;
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.3;
-  color: var(--ink-muted);
+  /* v47 — 흐릿한 연회색 대신 진하고 또렷한 회색(#475569)으로 */
+  color: #475569;
   overflow-wrap: anywhere;
   word-break: break-word;
+}
+
+@media (prefers-color-scheme: dark) {
+  /* v47 — 다크 모드 사유 글씨: 밝은 회색(#CBD5E1) */
+  .attend-label-reason {
+    color: #CBD5E1;
+  }
 }
 
 .attend-label-reason[hidden] {
@@ -2439,23 +2447,23 @@ h1,
   color: var(--chip-done-ink);
 }
 
-/* v46 — 면제(사유) X 칩: 벌금 0원이어도 선택한 불참 항목을 또렷한 회색 칩으로 보여 준다 */
+/* v47 — 면제(사유) X 칩: 벌금 0원 불참도 완료 칩(is-done-chip)과 같은 초록으로 통일 */
 .fine-chip.is-exempt-chip {
-  background: #E2E8F0;
-  border-color: #94A3B8;
-  color: #1E293B;
+  background: var(--chip-done-bg);
+  border-color: var(--chip-done-line);
+  color: var(--chip-done-ink);
 }
 
 .fine-chip.is-exempt-chip.is-selected {
-  background: #475569;
-  border-color: #475569;
+  background: #1F7A4C;
+  border-color: #1F7A4C;
   color: #FFFFFF;
 }
 
 .fine-chip.is-done-item.is-exempt-chip {
-  background: #E2E8F0;
-  border-color: #94A3B8;
-  color: #1E293B;
+  background: var(--chip-done-bg);
+  border-color: var(--chip-done-line);
+  color: var(--chip-done-ink);
 }
 
 .fine-done-row {
@@ -2514,12 +2522,12 @@ h1,
   --bubble-amt: #1F7A4C;
 }
 
-/* v46 — 면제(사유) X 칩 말풍선 (또렷한 회색) */
+/* v47 — 면제(사유) X 칩 말풍선도 완료 말풍선(is-done)과 같은 초록 */
 .fine-bubble.is-exempt {
-  --bubble-bg: #F1F5F9;
-  --bubble-line: #94A3B8;
-  --bubble-ink: #334155;
-  --bubble-amt: #475569;
+  --bubble-bg: #EAF7EF;
+  --bubble-line: #C2E5CF;
+  --bubble-ink: #2E6B4F;
+  --bubble-amt: #1F7A4C;
 }
 
 .fine-bubble.is-plain {
@@ -2559,24 +2567,24 @@ h1,
     --bubble-amt: #7FE0A8;
   }
 
-  /* v46 — 다크 모드 면제(사유) X 칩 (진한 슬레이트 회색 · 밝은 글자) */
+  /* v47 — 다크 모드 면제(사유) X 칩도 완료 칩과 같은 초록 (진한 초록 바탕 · 밝은 초록 글자) */
   .fine-chip.is-exempt-chip {
-    background: #334155;
-    border-color: #64748B;
-    color: #E2E8F0;
+    background: #16261E;
+    border-color: #2F6B4A;
+    color: #7FE0A8;
   }
 
   .fine-chip.is-exempt-chip.is-selected {
-    background: #E2E8F0;
-    border-color: #E2E8F0;
-    color: #0F172A;
+    background: #1F7A4C;
+    border-color: #1F7A4C;
+    color: #FFFFFF;
   }
 
   .fine-bubble.is-exempt {
-    --bubble-bg: #1E293B;
-    --bubble-line: #64748B;
-    --bubble-ink: #E2E8F0;
-    --bubble-amt: #CBD5E1;
+    --bubble-bg: #16261E;
+    --bubble-line: #2F6B4A;
+    --bubble-ink: #B9E8CD;
+    --bubble-amt: #7FE0A8;
   }
 }
 
@@ -7031,28 +7039,29 @@ body.fine-mode-off #finePage .fine-panels { display: none !important; }
     saveWithAnchor(blob);
   }
 
-  // v22 — 주중 모임 참석 줄: 불참 사유는 항목명 아래 줄에 작은 연회색 글씨(#888888)로 그린다.
+  // v22 — 주중 모임 참석 줄: 불참 사유는 항목명 아래 줄에 작은 글씨로 그린다.
+  // v47 — 흐릿한 연회색(#888888) 대신 진하고 또렷한 회색(#475569) · 500 굵기로 그린다.
   // 자리가 모자라면 글씨를 15px→12px까지 줄이고, 그래도 넘치면 말줄임표로 자른다.
   function drawAttendReasonBelow(ctx, reason, x, y, maxW, itemFont) {
     const text = String(reason || '').replace(/\s+/g, ' ').trim();
     if (!text) return;
     let size = 15;
     const fits = function(s) {
-      ctx.font = '400 ' + s + 'px ' + itemFont;
+      ctx.font = '500 ' + s + 'px ' + itemFont;
       return ctx.measureText(text).width <= maxW;
     };
     while (size > 12 && !fits(size)) size -= 1;
     let shown = text;
     if (!fits(size)) {
       let cut = text;
-      ctx.font = '400 ' + size + 'px ' + itemFont;
+      ctx.font = '500 ' + size + 'px ' + itemFont;
       while (cut.length > 0 && ctx.measureText(cut + '…').width > maxW) cut = cut.slice(0, -1);
       shown = cut + '…';
     }
-    ctx.fillStyle = '#888888';
+    ctx.fillStyle = '#475569';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.font = '400 ' + size + 'px ' + itemFont;
+    ctx.font = '500 ' + size + 'px ' + itemFont;
     ctx.fillText(shown, x, y);
   }
 
@@ -7322,7 +7331,7 @@ body.fine-mode-off #finePage .fine-panels { display: none !important; }
 
     // 2줄 — 주중 모임 참석 O/X (금요새기 | 수요예배 | 제자반)
     // v23 — 항목명은 각 열 왼쪽에 칼정렬(v22 그대로), O/X 버튼은 항목명 바로 오른쪽 14px 간격으로 당긴다(글자 잉크 기준 약 16px).
-    //        불참 사유는 항목명 아래 줄 연회색(#888888) 그대로 두되, O/X 아랫줄이 비어 있으므로
+    //        불참 사유는 항목명 아래 줄 진한 회색(#475569, v47)으로 두되, O/X 아랫줄이 비어 있으므로
     //        사유 글씨만 열 오른쪽 끝까지 넓게 써서 잘림을 줄인다(사유 줄을 버튼 아래로 17px 내려 겹침 방지).
     const attendCy = sy + sRowH + sRowH / 2;
     const btnW2 = 32, btnH2 = 30, btnGap2 = 6;
@@ -7509,14 +7518,15 @@ body.fine-mode-off #finePage .fine-panels { display: none !important; }
         let chipX = tx + chipAreaPadX;
         row.forEach(function(chip) {
           // v22 — 완료 칩은 연초록(#EAF7EF / #C2E5CF / #1F7A4C), 미달 칩은 연핑크(#FFF0F2 / #F5C6CD / #C93443)
-          // v46 — 면제(사유) X 칩은 화면과 같은 또렷한 회색(#E2E8F0 / #94A3B8 / #1E293B)
-          ctx.fillStyle = chip.exempt ? '#E2E8F0' : (chip.done ? '#EAF7EF' : '#FFF0F2');
-          ctx.strokeStyle = chip.exempt ? '#94A3B8' : (chip.done ? '#C2E5CF' : '#F5C6CD');
+          // v47 — 면제(사유) X 칩도 완료 칩과 같은 초록(#EAF7EF / #C2E5CF / #1F7A4C)
+          const chipGreen = chip.done || chip.exempt;
+          ctx.fillStyle = chipGreen ? '#EAF7EF' : '#FFF0F2';
+          ctx.strokeStyle = chipGreen ? '#C2E5CF' : '#F5C6CD';
           ctx.lineWidth = 2;
           roundRect(ctx, chipX, chipY, chip.w, chipH, chipH / 2);
           ctx.fill();
           ctx.stroke();
-          ctx.fillStyle = chip.exempt ? '#1E293B' : (chip.done ? '#1F7A4C' : '#C93443');
+          ctx.fillStyle = chipGreen ? '#1F7A4C' : '#C93443';
           ctx.textAlign = 'center';
           ctx.fillText(chip.label, chipX + chip.w / 2, chipY + chipH / 2 + 1);
           chipX += chip.w + chipGap;
