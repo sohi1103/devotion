@@ -2439,6 +2439,25 @@ h1,
   color: var(--chip-done-ink);
 }
 
+/* v46 — 면제(사유) X 칩: 벌금 0원이어도 선택한 불참 항목을 또렷한 회색 칩으로 보여 준다 */
+.fine-chip.is-exempt-chip {
+  background: #E2E8F0;
+  border-color: #94A3B8;
+  color: #1E293B;
+}
+
+.fine-chip.is-exempt-chip.is-selected {
+  background: #475569;
+  border-color: #475569;
+  color: #FFFFFF;
+}
+
+.fine-chip.is-done-item.is-exempt-chip {
+  background: #E2E8F0;
+  border-color: #94A3B8;
+  color: #1E293B;
+}
+
 .fine-done-row {
   margin-top: 8px;
 }
@@ -2495,6 +2514,14 @@ h1,
   --bubble-amt: #1F7A4C;
 }
 
+/* v46 — 면제(사유) X 칩 말풍선 (또렷한 회색) */
+.fine-bubble.is-exempt {
+  --bubble-bg: #F1F5F9;
+  --bubble-line: #94A3B8;
+  --bubble-ink: #334155;
+  --bubble-amt: #475569;
+}
+
 .fine-bubble.is-plain {
   margin-top: 12px;
 }
@@ -2530,6 +2557,26 @@ h1,
     --bubble-line: #2F6B4A;
     --bubble-ink: #B9E8CD;
     --bubble-amt: #7FE0A8;
+  }
+
+  /* v46 — 다크 모드 면제(사유) X 칩 (진한 슬레이트 회색 · 밝은 글자) */
+  .fine-chip.is-exempt-chip {
+    background: #334155;
+    border-color: #64748B;
+    color: #E2E8F0;
+  }
+
+  .fine-chip.is-exempt-chip.is-selected {
+    background: #E2E8F0;
+    border-color: #E2E8F0;
+    color: #0F172A;
+  }
+
+  .fine-bubble.is-exempt {
+    --bubble-bg: #1E293B;
+    --bubble-line: #64748B;
+    --bubble-ink: #E2E8F0;
+    --bubble-amt: #CBD5E1;
   }
 }
 
@@ -7021,9 +7068,11 @@ body.fine-mode-off #finePage .fine-panels { display: none !important; }
     const fineGothic = '"Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif';
 
     // v21 — 이미지 저장은 항상 닫힌 깔끔한 모습: 벌금 남음이면 닫힌 칩만(말풍선 없음), 0원 달성이면 칩 줄을 생략한다
+    // v46 — 벌금이 0원이어도 '최종' ON 이면 화면과 똑같이 칩 줄을 전부 그린다 (면제 X 칩 포함)
     const fg = computeGoals(weekKey);
     const fineOff = isFineModeOff(); // v42 — 개인 묵상(벌금 OFF)이면 금액·이유 칩을 그리지 않는다
-    const pngChips = (!fineOff && fg.total > 0) ? goalReasonChips(fg) : [];
+    const pngFinalOn = isFinalOn(weekKey);
+    const pngChips = (!fineOff && (fg.total > 0 || pngFinalOn)) ? goalReasonChips(fg) : [];
     const chipAreaPadX = 36;
     const chipH = 32, chipGap = 8, chipRowGap = 8;
     const chipPadTop = 12, chipPadBottom = 14;
@@ -7036,7 +7085,7 @@ body.fine-mode-off #finePage .fine-panels { display: none !important; }
       //   2줄 = 암송 완료/미체크 · 수요예배 · 금요새기 · 제자반 (+ 추가 벌금 칩)
       const maxChipW = W - 56 * 2 - chipAreaPadX * 2;
       const chipItems = pngChips.map(function(chip) {
-        return { label: chip.label, w: Math.ceil(ctx.measureText(chip.label).width) + 30, done: !!chip.done };
+        return { label: chip.label, w: Math.ceil(ctx.measureText(chip.label).width) + 30, done: !!chip.done, exempt: !!chip.exempt };
       });
       const pushChipRow = function(items) {
         let row = [], rowW = 0;
@@ -7460,13 +7509,14 @@ body.fine-mode-off #finePage .fine-panels { display: none !important; }
         let chipX = tx + chipAreaPadX;
         row.forEach(function(chip) {
           // v22 — 완료 칩은 연초록(#EAF7EF / #C2E5CF / #1F7A4C), 미달 칩은 연핑크(#FFF0F2 / #F5C6CD / #C93443)
-          ctx.fillStyle = chip.done ? '#EAF7EF' : '#FFF0F2';
-          ctx.strokeStyle = chip.done ? '#C2E5CF' : '#F5C6CD';
+          // v46 — 면제(사유) X 칩은 화면과 같은 또렷한 회색(#E2E8F0 / #94A3B8 / #1E293B)
+          ctx.fillStyle = chip.exempt ? '#E2E8F0' : (chip.done ? '#EAF7EF' : '#FFF0F2');
+          ctx.strokeStyle = chip.exempt ? '#94A3B8' : (chip.done ? '#C2E5CF' : '#F5C6CD');
           ctx.lineWidth = 2;
           roundRect(ctx, chipX, chipY, chip.w, chipH, chipH / 2);
           ctx.fill();
           ctx.stroke();
-          ctx.fillStyle = chip.done ? '#1F7A4C' : '#C93443';
+          ctx.fillStyle = chip.exempt ? '#1E293B' : (chip.done ? '#1F7A4C' : '#C93443');
           ctx.textAlign = 'center';
           ctx.fillText(chip.label, chipX + chip.w / 2, chipY + chipH / 2 + 1);
           chipX += chip.w + chipGap;
@@ -8004,6 +8054,8 @@ body.fine-mode-off #finePage .fine-panels { display: none !important; }
       fridayState: fridayState, fridayExcused: fridayExcused,
       fridayExcuseKind: excuseKind(fridayReason), wedAttend: wedAttend, wedWork: wedWork,
       wedExcused: wedExcused, wedExemptNow: wedExemptNow, wedExcuseKind: excuseKind(wedReason),
+      // v46 — 면제 X 칩 라벨·설명에 쓸 불참 사유 원문
+      wedReason: wedReason, fridayReason: fridayReason, discipleReason: discipleReason,
       wedToggle: wedToggle, wedAuto: wedAuto, wedOn: wedOn,
       discipleAttend: discipleAttend, discipleExcused: discipleExcused, discipleExemptNow: discipleExemptNow,
       discipleAuto: discipleAuto, discipleNomsg: discipleNomsg, discipleOn: discipleOn,
@@ -8123,6 +8175,23 @@ body.fine-mode-off #finePage .fine-panels { display: none !important; }
     function addAttendOk(key, label, state) {
       if (state === 'O') list.push({ key: key + 'O', label: label + ' O', desc: label + ' · 참석 완료!', amount: 0, done: true });
     }
+    // v46 — 수요예배 · 금요새기 · 제자반은 X(불참)를 골랐는데 벌금이 0원(사유 면제 등)이어도
+    //        최종 칩 줄에서 사라지지 않도록 또렷한 회색 면제 칩으로 보여 준다.
+    //        라벨 '수요예배 X (사유)' (사유가 비면 '(면제)'), 설명 '수요예배 · 불참 (사유, 벌금 0원)'.
+    function addExempt(key, label, state, reason, amount) {
+      if (state === 'X' && !(amount > 0)) {
+        const r = normReason(reason);
+        const shown = r || '면제';
+        list.push({
+          key: key + 'Exempt',
+          label: label + ' X (' + shown + ')',
+          desc: label + ' · 불참 (' + shown + ', 벌금 0원)',
+          amount: 0,
+          done: false,
+          exempt: true
+        });
+      }
+    }
     addGoal('dawnOther', '새기', c.dawnOther || 0, 2, '평일 새벽기도', f.dawnOther || 0);
     addGoal('word', '말씀', c.word || 0, 4, '말씀 읽기', f.word || 0);
     addGoal('qt', '큐티', c.qt || 0, 4, '큐티', f.qt || 0);
@@ -8148,20 +8217,24 @@ body.fine-mode-off #finePage .fine-panels { display: none !important; }
     // v24 — 칩 순서: 수요예배 O/X → 금요새기 O/X → 제자반 O/X
     addExtra('wed', '수요예배 X', '수요예배 · 불참', f.wed || 0);
     addAttendOk('wed', '수요예배', g.wedAttend);
+    addExempt('wed', '수요예배', g.wedAttend, g.wedReason, f.wed || 0);
     // v32 — '금요새기 X' 칩은 직접 X(불참)를 눌러 벌금이 있을 때만 (수요예배 · 제자반과 같음)
     //        미선택('')은 칩 없음
     addExtra('friday', '금요새기 X', '금요새기 불참', f.friday || 0);
     addAttendOk('friday', '금요새기', g.fridayState);
+    addExempt('friday', '금요새기', g.fridayState, g.fridayReason, f.friday || 0);
     addExtra('youth2_am', '2청 오전', '2청자리 오전', f.youth2Am || 0);
     addExtra('youth2_pm', '2청 오후', '2청자리 오후', f.youth2Pm || 0);
     addExtra('disciple', '제자반 X', '제자반 · 불참', f.disciple || 0);
     addAttendOk('disciple', '제자반', g.discipleAttend);
+    addExempt('disciple', '제자반', g.discipleAttend, g.discipleReason, f.disciple || 0);
     addExtra('prayer2', '기도회 X', '2청 기도회 · 불참', f.prayer2 || 0);
     return list;
   }
 
   function completedGoalChips(g) {
-    return goalReasonChips(g).filter(function(x) { return x.done; }).map(function(x) { return x.label; });
+    // v46 — 면제(사유) X 칩도 완료 항목 목록에 포함한다 (칩 객체 그대로)
+    return goalReasonChips(g).filter(function(x) { return x.done || x.exempt; });
   }
 
   function renderSummaryFines(g) {
@@ -8172,9 +8245,15 @@ body.fine-mode-off #finePage .fine-panels { display: none !important; }
       fineChipSel = null;
       completedChipsOpen = false;
     }
+    const escFine = function(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    };
+    // v46 — 벌금이 0원이어도 '최종' ON 이면 칩을 접지 않고 1줄·2줄 칩을 전부 바로 보여 준다.
+    const finalOnNow = isFinalOn(weekKeyNow);
+    const showChips = g.total > 0 || finalOnNow;
     let html = '';
-    if (g.total > 0) {
-      completedChipsOpen = false;
+    if (showChips) {
+      if (g.total > 0) completedChipsOpen = false;
       const chips = goalReasonChips(g);
       if (fineChipSel && !chips.some(function(x) { return x.key === fineChipSel; })) fineChipSel = null;
       // v25 — 칩 2줄 고정 분리:
@@ -8182,9 +8261,9 @@ body.fine-mode-off #finePage .fine-panels { display: none !important; }
       //   2줄 = 암송 미체크/완료 · 수요예배 O/X · 금요새기 O/X · 제자반 O/X (+ 추가 벌금 칩)
       const chipBtn = function(chip) {
         const sel = chip.key === fineChipSel;
-        return '<button type="button" class="fine-chip' + (chip.done ? ' is-done-chip' : '') + (sel ? ' is-selected' : '')
+        return '<button type="button" class="fine-chip' + (chip.done ? ' is-done-chip' : '') + (chip.exempt ? ' is-exempt-chip' : '') + (sel ? ' is-selected' : '')
           + '" data-fine-chip="' + chip.key + '" aria-pressed="' + (sel ? 'true' : 'false') + '">'
-          + chip.label + '</button>';
+          + escFine(chip.label) + '</button>';
       };
       html += '<div class="fine-chip-row chip-row-1">' + chips.slice(0, 5).map(chipBtn).join('') + '</div>';
       if (chips.length > 5) {
@@ -8193,7 +8272,7 @@ body.fine-mode-off #finePage .fine-panels { display: none !important; }
       if (fineChipSel) {
         const selChip = chips.find(function(x) { return x.key === fineChipSel; });
         if (selChip) {
-          html += '<div class="fine-bubble' + (selChip.done ? ' is-done' : '') + '" role="status"><span class="fine-bubble-desc">' + selChip.desc
+          html += '<div class="fine-bubble' + (selChip.done ? ' is-done' : '') + (selChip.exempt ? ' is-exempt' : '') + '" role="status"><span class="fine-bubble-desc">' + escFine(selChip.desc)
             + '</span><span class="fine-bubble-amt">' + goalWon(selChip.amount) + '</span></div>';
         }
       }
@@ -8202,15 +8281,15 @@ body.fine-mode-off #finePage .fine-panels { display: none !important; }
       const doneList = completedGoalChips(g);
       if (completedChipsOpen) {
         html += '<div class="fine-chip-row"><button type="button" class="fine-chip is-done-chip is-open" data-completed-toggle="1" aria-expanded="true">완료 항목 닫기 -</button></div>';
-        html += '<div class="fine-chip-row fine-done-row">' + doneList.map(function(label) {
-          return '<span class="fine-chip is-done-item">' + label + '</span>';
+        html += '<div class="fine-chip-row fine-done-row">' + doneList.map(function(chip) {
+          return '<span class="fine-chip is-done-item' + (chip.exempt ? ' is-exempt-chip' : '') + '">' + escFine(chip.label) + '</span>';
         }).join('') + '</div>';
       } else {
         html += '<div class="fine-chip-row"><button type="button" class="fine-chip is-done-chip" data-completed-toggle="1" aria-expanded="false">완료 항목 ' + doneList.length + '개 보기 +</button></div>';
       }
     }
     summaryFines.innerHTML = html;
-    if (g.total > 0 && fineChipSel) {
+    if (showChips && fineChipSel) {
       const chipEl = summaryFines.querySelector('.fine-chip[data-fine-chip="' + fineChipSel + '"]');
       const bubbleEl = summaryFines.querySelector('.fine-bubble');
       if (chipEl && bubbleEl) {
