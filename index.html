@@ -2095,6 +2095,9 @@ h1,
   line-height: 1.35;
   letter-spacing: -0.01em;
   text-align: left;
+  /* v45 — 한글 단어 중간('확|인')에서 끊지 않고 띄어쓰기 자리에서 두 줄로 */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 .summary-final-notice[hidden] {
@@ -2215,6 +2218,14 @@ h1,
 
 .summary-final-toggle:active {
   transform: scale(0.96);
+}
+
+/* v45 — 토·일요일 이번 주에 아직 '최종' 전(OFF)일 때 '최종?' 버튼을 안내 바와 같은 연노랑으로 강조 */
+.summary-final-bar.is-weekend-hint .summary-final-toggle {
+  border-color: #F59E0B;
+  background: #FEF9C3;
+  color: #92400E;
+  font-weight: 800;
 }
 
 .summary-final-bar.is-final-fine .summary-final-toggle {
@@ -2586,6 +2597,13 @@ h1,
     border-color: #52525B;
     background: transparent;
     color: #A1A1AA;
+  }
+
+  /* v45 — 다크 모드 토·일 '최종?' 강조 (따뜻한 호박색 · 밝은 연노랑 글자) */
+  .summary-final-bar.is-weekend-hint .summary-final-toggle {
+    border-color: #CA8A04;
+    background: #3B3112;
+    color: #FEF9C3;
   }
 }
 
@@ -5482,7 +5500,7 @@ body.fine-mode-off #finePage .fine-panels { display: none !important; }
       </div>
     </div>
 
-    <div class="summary-final-notice" id="summaryFinalNotice" role="status" hidden>토·일요일은 최종 제출일이에요! 확인 후 저장해 주세요</div>
+    <div class="summary-final-notice" id="summaryFinalNotice" role="status" hidden>토·일요일은 최종 제출일이에요! 오른쪽 '최종?' 버튼을 눌러 확인 후 저장해 주세요</div>
 
     <div class="summary-final-bar is-zero" id="summaryFinalBar">
       <button type="button" class="summary-final-main" id="summaryFinalMain" aria-label="종합 벌금 보기 · 목표 · 벌금으로 이동">
@@ -8373,6 +8391,8 @@ body.fine-mode-off #finePage .fine-panels { display: none !important; }
       summaryFinalBar.classList.toggle('is-final', finalOn);
       summaryFinalBar.classList.toggle('is-final-fine', finalOn && g.total > 0);
       summaryFinalBar.classList.toggle('is-final-ok', finalOn && g.total === 0);
+      // v45 — 토·일요일 이번 주 · 아직 '최종' 전(OFF)일 때만 '최종?' 버튼 연노랑 강조 (ON 이면 기존 ✓ 최종 스타일)
+      summaryFinalBar.classList.toggle('is-weekend-hint', !finalOn && isFinalNoticeOn(weekKey));
       if (summaryFinalLabel) summaryFinalLabel.textContent = finalOn ? '최종' : '벌금';
       if (summaryFinalToggle) {
         summaryFinalToggle.textContent = finalOn ? '✓ 최종' : '최종?';
